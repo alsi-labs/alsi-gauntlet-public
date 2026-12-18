@@ -1,0 +1,19 @@
+{
+  "pillar_id": "P3_CROSS_ENGINE",
+  "final_status": "CERTIFIED_GAUNTLET_V2_REAL_READY",
+  "certified": true,
+  "combined_passed": 92,
+  "combined_total": 100,
+  "go2_rough": {
+    "final_status": "CERTIFIED_GAUNTLET_V2_REAL_READY",
+    "passed": 50,
+    "n": 50,
+    "cert_file": "reports/cert_p3_cross_engine_go2_rough.json"
+  },
+  "g1_rough": {
+    "final_status": "CERTIFIED_GAUNTLET_V2_REAL_READY",
+    "passed": 42,
+    "n": 50,
+    "cert_file": "reports/cert_p3_cross_engine_g1_rough.json"
+  }
+}

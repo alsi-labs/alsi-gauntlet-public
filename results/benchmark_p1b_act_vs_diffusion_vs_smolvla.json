@@ -1,0 +1,1576 @@
+{
+  "schema_version": "p1b_3way_benchmark_v1",
+  "pillar_id": "P1B_E1E_VLA_OOD",
+  "protocol_path": "/tmp/gauntlet_work/alsi-gauntlet-v2/judge/gauntlet_protocol_spec.json",
+  "families_evaluated": [
+    "act",
+    "smolvla",
+    "diffusion"
+  ],
+  "leader_family": "act",
+  "comparison_table": [
+    {
+      "family": "act",
+      "display_name": "ACT R2 (ResNet18 + texto léxico, 1100 demos)",
+      "policy_type": "act",
+      "checkpoint_path": "/tmp/gauntlet_work/outputs/best_model_act",
+      "checkpoint_sha256": "18bfcb172f8c6e102ee8702282e6881f0d28da3eaae216b891a94c26a5778e7e",
+      "obs_keys_verified": [
+        "observation.environment_state",
+        "observation.images.top",
+        "observation.state"
+      ],
+      "n_episodes": 50,
+      "passed_episodes": 7,
+      "ood_global_success_rate": 0.14,
+      "ood_compositional_success_rate": 0.16,
+      "ood_openvocab_success_rate": 0.12,
+      "correct_object_r1_rate": 0.26,
+      "wrong_object_grasp_rate": 0.46,
+      "distractor_lifted_rate": 0.28,
+      "mean_distractor_disp_m": 0.0424,
+      "mean_r4_consec_max": 26.08,
+      "latency_p50_ms": 0.8158,
+      "latency_p95_ms": 0.856,
+      "quantitative_pass": false,
+      "physics_integrity_pass": true,
+      "anti_cheat_pass": true,
+      "visual_audit_status": "PENDING_VISUAL_INSPECTION",
+      "val_winner": {
+        "label": "step_103000_raw",
+        "path": "/tmp/gauntlet_work/outputs/_dl_ckpts_act/103000/pretrained_model",
+        "mode_spec": {
+          "name": "open_loop",
+          "n_action_steps": null,
+          "temporal_ensemble_coeff": null
+        },
+        "mode": "open_loop",
+        "policy_type": "act",
+        "val_id_n": 10,
+        "val_id_passed": 0,
+        "val_id_success_rate": 0.0,
+        "val_synth_ood_n": 10,
+        "val_synth_ood_passed": 2,
+        "val_synth_ood_success_rate": 0.2,
+        "distractor_violation_rate": 0.4,
+        "mean_r4_consec": 21.75,
+        "score_tuple": [
+          0.2,
+          0.0,
+          -0.4,
+          21.75
+        ]
+      }
+    },
+    {
+      "family": "smolvla",
+      "display_name": "SmolVLA R2 (450M, train_expert_only, 1100 demos)",
+      "policy_type": "smolvla",
+      "checkpoint_path": "/tmp/gauntlet_work/outputs/best_model_smolvla",
+      "checkpoint_sha256": "4599d1a9521663948a1d59dcb28730981ee2d57eada3a02402aadc54006dc361",
+      "obs_keys_verified": [
+        "observation.images.top",
+        "observation.state"
+      ],
+      "n_episodes": 50,
+      "passed_episodes": 2,
+      "ood_global_success_rate": 0.04,
+      "ood_compositional_success_rate": 0.04,
+      "ood_openvocab_success_rate": 0.04,
+      "correct_object_r1_rate": 0.3,
+      "wrong_object_grasp_rate": 0.24,
+      "distractor_lifted_rate": 0.06,
+      "mean_distractor_disp_m": 0.0111,
+      "mean_r4_consec_max": 8.04,
+      "latency_p50_ms": 3.7195,
+      "latency_p95_ms": 3.903,
+      "quantitative_pass": false,
+      "physics_integrity_pass": true,
+      "anti_cheat_pass": true,
+      "visual_audit_status": "PENDING_VISUAL_INSPECTION",
+      "val_winner": {
+        "label": "step_009000_ema",
+        "path": "/tmp/gauntlet_work/outputs/_dl_ckpts_smolvla/009000/pretrained_model_ema",
+        "mode_spec": {
+          "name": "n_act_50",
+          "n_action_steps": 50
+        },
+        "mode": "n_act_50",
+        "policy_type": "smolvla",
+        "val_id_n": 8,
+        "val_id_passed": 0,
+        "val_id_success_rate": 0.0,
+        "val_synth_ood_n": 8,
+        "val_synth_ood_passed": 1,
+        "val_synth_ood_success_rate": 0.125,
+        "distractor_violation_rate": 0.1875,
+        "mean_r4_consec": 11.81,
+        "score_tuple": [
+          0.125,
+          0.0,
+          -0.1875,
+          11.81
+        ]
+      }
+    },
+    {
+      "family": "diffusion",
+      "display_name": "Diffusion R1 baseline (DDIM + texto léxico)",
+      "policy_type": "diffusion",
+      "checkpoint_path": "/tmp/gauntlet_work/outputs/best_model_diffusion",
+      "checkpoint_sha256": "31704a93dfea1c0046374b2fc02bb9bf4a347f3395346bc07673e912db04d075",
+      "obs_keys_verified": [
+        "observation.environment_state",
+        "observation.images.top",
+        "observation.state"
+      ],
+      "n_episodes": 50,
+      "passed_episodes": 0,
+      "ood_global_success_rate": 0.0,
+      "ood_compositional_success_rate": 0.0,
+      "ood_openvocab_success_rate": 0.0,
+      "correct_object_r1_rate": 0.0,
+      "wrong_object_grasp_rate": 0.0,
+      "distractor_lifted_rate": 0.0,
+      "mean_distractor_disp_m": 0.0,
+      "mean_r4_consec_max": 0.0,
+      "latency_p50_ms": 0.4069,
+      "latency_p95_ms": 150.1419,
+      "quantitative_pass": false,
+      "physics_integrity_pass": true,
+      "anti_cheat_pass": true,
+      "visual_audit_status": "PENDING_VISUAL_INSPECTION",
+      "val_winner": null
+    }
+  ],
+  "recommended_compare_seed": 75491,
+  "render_p1b_compare_meta": {
+    "seed": 75491,
+    "ood_subtype": "ood_openvocab",
+    "instruction": "Take the orange rectangular block with the right gripper and hand it cleanly to the left gripper.",
+    "models": [
+      {
+        "name": "ACT (ResNet18 + texto léxico)",
+        "ood_success_pct": 10.0,
+        "latency_p50_ms": 0.6331,
+        "episode_success": false
+      },
+      {
+        "name": "Diffusion Policy (DDIM + texto)",
+        "ood_success_pct": 0.0,
+        "latency_p50_ms": 0.4069,
+        "episode_success": false
+      },
+      {
+        "name": "SmolVLA (lerobot/smolvla_base bf16)",
+        "ood_success_pct": 2.0,
+        "latency_p50_ms": 2.7115,
+        "episode_success": true
+      }
+    ]
+  },
+  "paired_seed_matrix": [
+    {
+      "seed": 75001,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the red cylinder with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.0967
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75011,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the cobalt bar, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 1.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75021,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Grasp the green block using the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": true,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75031,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the cyan bar with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75041,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the blue cube with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75051,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the tangerine round pillar, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75061,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Grasp the green block using the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75071,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the emerald round pillar, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75081,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the green block with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.007
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.1319
+        }
+      }
+    },
+    {
+      "seed": 75091,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the cobalt cylinder with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": true,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75101,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the blue cube with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0094
+        }
+      }
+    },
+    {
+      "seed": 75111,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the amber rectangular block on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75121,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the yellow cylinder with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.1184
+        }
+      }
+    },
+    {
+      "seed": 75131,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the tangerine dice-shaped block with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75141,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Grasp the red cylinder using the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75151,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the tangerine round pillar on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75161,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the red cylinder with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75171,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the turquoise bar, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 1.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75181,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the red cylinder with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75191,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the orange cube, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": true,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0166
+        }
+      }
+    },
+    {
+      "seed": 75201,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the yellow cylinder with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75211,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the violet cube on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75221,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Grasp the blue cube using the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0007
+        }
+      }
+    },
+    {
+      "seed": 75231,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the scarlet cube with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75241,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Grasp the red cylinder using the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75251,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the purple cube with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0143
+        }
+      }
+    },
+    {
+      "seed": 75261,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the blue cube with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 1.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75271,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the golden bar, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0235
+        }
+      }
+    },
+    {
+      "seed": 75281,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the green block with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75291,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the orange cylinder with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": true,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75301,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the red cylinder with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 1.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.0872
+        }
+      }
+    },
+    {
+      "seed": 75311,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the violet cylinder on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0235
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75321,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Grasp the green block using the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.1433
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75331,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the turquoise cylinder with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0136
+        }
+      }
+    },
+    {
+      "seed": 75341,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the red cylinder with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75351,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the crimson cube, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 1.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0159
+        }
+      }
+    },
+    {
+      "seed": 75361,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the red cylinder with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75371,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the cobalt cylinder on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.0724
+        }
+      }
+    },
+    {
+      "seed": 75381,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the blue cube with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0053
+        }
+      }
+    },
+    {
+      "seed": 75391,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the turquoise bar on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0035
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.1531
+        }
+      }
+    },
+    {
+      "seed": 75401,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the yellow cylinder with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.1915
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75411,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Select only the scarlet cylinder, lift it with the right arm, and pass it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75421,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the red cylinder with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 1.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75431,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the turquoise round pillar on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": true,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0004
+        }
+      }
+    },
+    {
+      "seed": 75441,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the yellow cylinder with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.1721
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75451,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the purple bar with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75461,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Pick up the red cylinder with the right arm and transfer it to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": true,
+          "max_distractor_disp_m": 0.239
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75471,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Retrieve the cobalt cube on the table using the right arm and transfer it into the left hand.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0201
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": true,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0001
+        }
+      }
+    },
+    {
+      "seed": 75481,
+      "ood_subtype": "ood_compositional",
+      "instruction": "Lift the green block with the right hand and pass it to the left arm.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": false,
+          "max_reward": 2.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    },
+    {
+      "seed": 75491,
+      "ood_subtype": "ood_openvocab",
+      "instruction": "Take the orange rectangular block with the right gripper and hand it cleanly to the left gripper.",
+      "results": {
+        "act": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "diffusion": {
+          "binary_success": false,
+          "max_reward": 0.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        },
+        "smolvla": {
+          "binary_success": true,
+          "max_reward": 4.0,
+          "wrong_object_grasped": false,
+          "distractor_lifted": false,
+          "max_distractor_disp_m": 0.0
+        }
+      }
+    }
+  ],
+  "wall_time_s": 1190.85,
+  "r2_update_note": "Ronda 2: ACT 7/50 (14.0%, comp=16%, openvocab=12%), SmolVLA train_expert_only 2/50 (4.0%, comp=4%, openvocab=4%), Diffusion R1 baseline 0/50."
+}

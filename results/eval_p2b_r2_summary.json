@@ -1,0 +1,26 @@
+{
+  "pillar_id": "P2B_G1_LOCOMANIP",
+  "suite_key": "p2b_g1_locomanip",
+  "mode": "judge50",
+  "n_episodes": 50,
+  "passed_episodes": 0,
+  "binary_success_rate": 0.0,
+  "physics_integrity_pass": false,
+  "anti_cheat_pass": false,
+  "seed_disjunction_verified": true,
+  "stage_rates": {
+    "r1_rate": 1.0,
+    "r2_rate": 0.0,
+    "r3_rate": 0.0,
+    "r4_rate": 0.0,
+    "r5_rate": 0.0
+  },
+  "aggregate_metrics": {
+    "mean_box_mass_kg": 2.557,
+    "mean_carry_push_n": 0.0,
+    "mean_deposit_terminal_consec": 0.0,
+    "max_box_single_step_jump_m": 13.7896
+  },
+  "protocol_sha256": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
+  "note": "Ronda 2 modular policy: r1 reach improved 74% -> 100% (50/50) and max_box_single_step_jump_m dropped 265,422 m -> 13.79 m (19,248x), but full 5-phase binary success remains 0/50."
+}

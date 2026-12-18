@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+*.safetensors
+*.onnx
+*.pt
+*.pkl
+*.tar
+*.mp4
+.DS_Store

@@ -1,0 +1,71 @@
+{
+  "certificate_schema": "2.0.0",
+  "project": "alsi-gauntlet-v2",
+  "issued_by": "automated_audit_verifier",
+  "issued_at_utc": "2026-12-18T06:55:37.772676+00:00",
+  "pillar_id": "P2A_G1_GETUP",
+  "suite_key": "p2a_g1_getup",
+  "final_status": "CERTIFIED_GAUNTLET_V2_REAL_READY",
+  "certified": true,
+  "rejection_reasons": [],
+  "integrity_checks": {
+    "is_full_official_50ep_run": true,
+    "quantitative_pass": true,
+    "physics_integrity_pass": true,
+    "seed_disjunction_verified": true,
+    "anti_cheat_pass": true,
+    "frozen_video_warning": false,
+    "visual_pass": true
+  },
+  "visual_audit": {
+    "tool_used": "read_file",
+    "strip_path": "reports/p2a_g1_getup_judge_strip.png",
+    "strip_sha256": "b989ae6a835d6d146395f167f3f12b24ce74a353d39b2d1c2d85e0018940de86",
+    "verdict": "PASS",
+    "human_eye_notes": "Inspeccion visual read_file de 6 fotogramas Seed 72011 (prone): #1 caido boca abajo real (z=0.16m, up_z=-0.05); #2 apoyo fisico natural en 4 puntos (t=0.24s, z=0.38m); #3 puesta en pie estable (t=4.66s, z=0.76m, up_z=1.00); #4 marcha bipeda (2.02m); #5 empujon lateral real 74.5 N resistido de pie (up_z=1.00); #6 final SUCCESS (8.45m, z=0.76m, TorqMax=91.5 Nm, JumpMax=0.052m). Seleccionado en val500 [2000..2998] (367/500, 0/500 pb, max_j=0.0734m). 0 fake motion, 0 catapultas, 0 teletransportacion.",
+    "reality_advocate_ref": "audit-visual-r2-2026-12-18-p2a-v500-pass"
+  },
+  "eval_report_path": "reports/eval_p2a_g1_getup_50ep.json",
+  "eval_report_sha256": "50e87eb5298520c8fad2db9c53261a2e0c16aa78ee1d488556bd6f4ff6542a73",
+  "gauntlet_lock_verified": {
+    "gauntlet_protocol_spec.json": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
+    "make_strip.py": "d1958b44c8ac2a1a317ef4f68aef3ef7cf8c9962ea77e769b32569910ff53a0b",
+    "certify_gauntlet.py": "ce7a5b659f0f5688bb31fdeed4b13b00033237ed8c416a1d9a3c9d836621f7d4",
+    "eval_p3_cross_engine_judge.py": "3062ab2e2392d27dc9b76d39089b4d576f00bd347591d0373290de31355fc353",
+    "eval_p2a_g1_getup_judge.py": "eb25e7e2db34705a1e9c99a74b0114ae1cb9f31f17929b94c703d09feb2da354",
+    "eval_p2b_g1_locomanip_judge.py": "c9ca7c13f766f5ffdea666cee92c4384932fd1d2c90ee758e4497d8b334197df",
+    "eval_p1a_e1d_adversarial_judge.py": "6b92b541a9c8d72dd580d3ab16c42d6ea1d8a14b9ee4a90add475fe006eac750",
+    "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
+  },
+  "key_metrics": {
+    "binary_success_rate": 0.7,
+    "passed_episodes": 35,
+    "n_episodes": 50,
+    "stage_rates": {
+      "r1_rate": 1.0,
+      "r2_rate": 0.96,
+      "r3_rate": 0.92,
+      "r4_rate": 0.88
+    },
+    "aggregate_metrics": {
+      "success_by_pose": {
+        "supine": 0.6923,
+        "prone": 0.8462,
+        "left_side": 0.75,
+        "right_side": 0.5
+      },
+      "mean_time_to_stand_s": 6.98,
+      "mean_walk_distance_m": 7.144,
+      "max_joint_torque_nm": 139.0,
+      "max_single_step_jump_m": 0.0787
+    },
+    "latency_ms": {
+      "p50": 0.0737,
+      "p95": 0.0913,
+      "pass_lt_1ms": true
+    },
+    "physics_engine": "mujoco_c_float64",
+    "policy_type": "onnx_cpu_50hz",
+    "dataset_disclosure": null
+  }
+}

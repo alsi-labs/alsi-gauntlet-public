@@ -1,0 +1,300 @@
+{
+  "schema_version": "2.0.0",
+  "protocol_name": "ALSI_GAUNTLET_V2_SEALED_JUDGE_PROTOCOL",
+  "project": "alsi-gauntlet-v2",
+  "owner": "automated_audit_verifier",
+  "co_auditor": "independent_review_gate",
+  "human_eye_rule": "PROHIBIDO certificar cualquier pilar de ALSI GAUNTLET v2 sin inspeccion visual personal con read_file sobre la tira QA 2x3 + verificacion de MP4 real no congelado + doble sello (automated_audit_verifier y independent_review_gate). Cualquier fake motion, weld magico, impulso oculto, resbalon de pinza, replay de motor o manipulacion de distractor dispara VETO P0 FAKE MOTION automatico.",
+  "readonly_baseline_project": "alsi-baseline-v1",
+  "seed_governance": {
+    "train_seed_range": [10001, 25000],
+    "internal_val_seed_range": [2000, 2999],
+    "forbidden_legacy_ranges": [
+      [41000, 43999],
+      [51000, 62999]
+    ],
+    "disjoint_assert_required": "assert set(train_seeds).isdisjoint(sealed_eval_seeds)"
+  },
+  "physics_integrity_policy": {
+    "gravity_target": [0.0, 0.0, -9.81],
+    "gravity_tol": 0.05,
+    "max_sim_dt_s": 0.005,
+    "no_privileged_obs_allowed": true,
+    "no_magic_weld_constraints": true,
+    "no_magic_external_wrench_outside_push_windows": true
+  },
+  "suites": {
+    "p3_cross_engine": {
+      "pillar_id": "P3_CROSS_ENGINE",
+      "name": "Sim-to-Sim Zero-Shot Cross-Engine (MuJoCo -> Genesis)",
+      "module": "cross_engine.p3_genesis_eval",
+      "required_engine_name": "genesis",
+      "forbidden_engine_names": ["mujoco", "mjx"],
+      "zero_retraining_required": true,
+      "ctrl_dt": 0.02,
+      "episode_duration_s": 20.0,
+      "n_episodes": 50,
+      "sealed_eval_seeds": [
+        71001, 71011, 71021, 71031, 71041, 71051, 71061, 71071, 71081, 71091,
+        71101, 71111, 71121, 71131, 71141, 71151, 71161, 71171, 71181, 71191,
+        71201, 71211, 71221, 71231, 71241, 71251, 71261, 71271, 71281, 71291,
+        71301, 71311, 71321, 71331, 71341, 71351, 71361, 71371, 71381, 71391,
+        71401, 71411, 71421, 71431, 71441, 71451, 71461, 71471, 71481, 71491
+      ],
+      "internal_val_seeds": [
+        2101, 2111, 2121, 2131, 2141, 2151, 2161, 2171, 2181, 2191,
+        2201, 2211, 2221, 2231, 2241, 2251, 2261, 2271, 2281, 2291
+      ],
+      "readonly_champions": {
+        "go2_rough": {
+          "onnx_path": "models/unitree_go2_rough_policy.onnx",
+          "onnx_sha256": "aa648dbdd68ded7184a44239c1382c6b86ef48e54a3ceee62632004d52558396",
+          "obs_dim": 48,
+          "act_dim": 12,
+          "substeps": 5,
+          "action_scale": 0.5,
+          "push_n_range": [45.0, 85.0],
+          "min_torso_z_m": 0.20,
+          "min_path_distance_m": 8.0
+        },
+        "g1_rough": {
+          "onnx_path": "models/unitree_g1_rough_policy.onnx",
+          "onnx_sha256": "a48a7dbd57954af2bfe4d9ef08259a570152659bdf2c602c2b9537d53d164742",
+          "obs_dim": 103,
+          "act_dim": 29,
+          "substeps": 10,
+          "action_scale": 0.5,
+          "push_n_range": [83.0, 139.0],
+          "min_torso_z_m": 0.42,
+          "min_path_distance_m": 5.0
+        }
+      },
+      "binary_success_rule": {
+        "require_engine_not_mujoco": true,
+        "require_exact_onnx_sha256": true,
+        "require_zero_retraining": true,
+        "gravity_tol": 0.05,
+        "max_mass_rel_diff": 0.02,
+        "max_static_obs_abs_diff": 0.001,
+        "min_survived_s": 19.9,
+        "min_upvector_z": 0.55,
+        "max_mae_vx": 0.40,
+        "max_mae_vy": 0.35,
+        "max_mae_yaw": 0.50,
+        "min_vx_tracking_ratio": 0.45,
+        "min_pushes_total": 3,
+        "require_all_pushes_recovered": true,
+        "max_onnx_latency_p50_ms": 1.0
+      },
+      "thresholds": {
+        "min_binary_success_rate": 0.70,
+        "gold_binary_success_rate": 0.85,
+        "min_passed_episodes": 35
+      }
+    },
+    "p2a_g1_getup": {
+      "pillar_id": "P2A_G1_GETUP",
+      "name": "Unitree G1 29-DoF Get-Up Adversarial + Marcha + Empujones",
+      "module": "locomotion.g1_getup_env",
+      "ctrl_dt": 0.02,
+      "sim_dt": 0.002,
+      "max_steps": 1000,
+      "episode_duration_s": 20.0,
+      "n_episodes": 50,
+      "sealed_eval_seeds": [
+        72001, 72011, 72021, 72031, 72041, 72051, 72061, 72071, 72081, 72091,
+        72101, 72111, 72121, 72131, 72141, 72151, 72161, 72171, 72181, 72191,
+        72201, 72211, 72221, 72231, 72241, 72251, 72261, 72271, 72281, 72291,
+        72301, 72311, 72321, 72331, 72341, 72351, 72361, 72371, 72381, 72391,
+        72401, 72411, 72421, 72431, 72441, 72451, 72461, 72471, 72481, 72491
+      ],
+      "internal_val_seeds": [
+        2301, 2311, 2321, 2331, 2341, 2351, 2361, 2371, 2381, 2391,
+        2401, 2411, 2421, 2431, 2441, 2451, 2461, 2471, 2481, 2491
+      ],
+      "onnx_contract": {
+        "obs_dim": 103,
+        "act_dim": 29,
+        "normalization_embedded": true,
+        "max_jax_onnx_abs_diff": 0.0001,
+        "max_cpu_latency_p95_ms": 1.0,
+        "allowed_obs_terms": [
+          "local_linvel", "gyro", "gravity", "command",
+          "joint_pos_rel", "joint_vel", "last_action", "phase_cos_sin"
+        ]
+      },
+      "binary_success_rule": {
+        "gravity_tol": 0.05,
+        "require_neq_zero": true,
+        "require_zero_magic_impulse": true,
+        "max_init_rel_pelvis_z_m": 0.30,
+        "max_init_abs_upvector_z": 0.45,
+        "allowed_pose_types": ["supine", "prone", "left_side", "right_side"],
+        "max_joint_torque_nm": 146.0,
+        "max_single_step_jump_m": 0.08,
+        "r1_min_lift_z_m": 0.35,
+        "r2_min_stand_z_m": 0.65,
+        "r2_min_upvector_z": 0.85,
+        "r2_min_consecutive_steps": 50,
+        "r2_max_time_to_stand_s": 12.0,
+        "r3_min_walk_distance_m": 2.0,
+        "r4_push_force_range_n": [45.0, 80.0],
+        "r4_min_pushes_total": 1,
+        "r4_min_post_push_stable_steps": 100,
+        "terminal_min_rel_pelvis_z_m": 0.58,
+        "terminal_min_upvector_z": 0.78
+      },
+      "thresholds": {
+        "min_binary_success_rate": 0.70,
+        "gold_binary_success_rate": 0.85,
+        "min_passed_episodes": 35
+      }
+    },
+    "p2b_g1_locomanip": {
+      "pillar_id": "P2B_G1_LOCOMANIP",
+      "name": "Unitree G1 29-DoF Whole-Body Loco-Manipulation (Caja OOD 1-4 kg + Empujon 40-70 N)",
+      "module": "locomotion.g1_locomanip_env",
+      "ctrl_dt": 0.02,
+      "sim_dt": 0.002,
+      "max_steps": 1500,
+      "episode_duration_s": 30.0,
+      "n_episodes": 50,
+      "sealed_eval_seeds": [
+        73001, 73011, 73021, 73031, 73041, 73051, 73061, 73071, 73081, 73091,
+        73101, 73111, 73121, 73131, 73141, 73151, 73161, 73171, 73181, 73191,
+        73201, 73211, 73221, 73231, 73241, 73251, 73261, 73271, 73281, 73291,
+        73301, 73311, 73321, 73331, 73341, 73351, 73361, 73371, 73381, 73391,
+        73401, 73411, 73421, 73431, 73441, 73451, 73461, 73471, 73481, 73491
+      ],
+      "internal_val_seeds": [
+        2501, 2511, 2521, 2531, 2541, 2551, 2561, 2571, 2581, 2591,
+        2601, 2611, 2621, 2631, 2641, 2651, 2661, 2671, 2681, 2691
+      ],
+      "onnx_contract": {
+        "obs_dim": 124,
+        "act_dim": 29,
+        "normalization_embedded": true,
+        "max_jax_onnx_abs_diff": 0.0001,
+        "max_cpu_latency_p95_ms": 1.0,
+        "allowed_obs_terms": [
+          "local_linvel", "gyro", "gravity",
+          "joint_pos_rel", "joint_vel", "last_action", "phase_cos_sin",
+          "box_pos_in_pelvis", "box_rot6d_in_pelvis",
+          "left_palm_to_box", "right_palm_to_box",
+          "goal_b_in_pelvis", "task_phase_onehot", "palm_contact_flags"
+        ]
+      },
+      "binary_success_rule": {
+        "gravity_tol": 0.05,
+        "require_neq_zero": true,
+        "max_palm_slide_friction": 1.20,
+        "box_mass_range_kg": [1.0, 4.0],
+        "max_box_single_step_jump_m": 0.06,
+        "min_pelvis_z_m": 0.45,
+        "min_upvector_z": 0.65,
+        "r2_min_bimanual_consec_steps": 15,
+        "r2_min_bimanual_normal_force_n": 0.5,
+        "r3_carry_push_force_range_n": [40.0, 70.0],
+        "r3_min_post_push_carry_steps": 75,
+        "r5_max_box_linvel_mps": 0.05,
+        "r5_max_box_angvel_radps": 0.40,
+        "r5_min_hands_box_dist_m": 0.08,
+        "r5_min_terminal_consec_steps": 20
+      },
+      "thresholds": {
+        "min_binary_success_rate": 0.60,
+        "gold_binary_success_rate": 0.80,
+        "min_passed_episodes": 30
+      }
+    },
+    "p1a_e1d_adversarial": {
+      "pillar_id": "P1A_E1D_ADVERSARIAL",
+      "name": "ALOHA E1D Ciclo Completo 6 Fases bajo Perturbaciones Fisicas en Vivo (ACT vs Diffusion)",
+      "module": "manipulation.aloha_e1d_adversarial_env",
+      "ctrl_dt": 0.02,
+      "max_steps": 750,
+      "episode_duration_s": 15.0,
+      "n_episodes": 50,
+      "sealed_eval_seeds": [
+        74001, 74011, 74021, 74031, 74041, 74051, 74061, 74071, 74081, 74091,
+        74101, 74111, 74121, 74131, 74141, 74151, 74161, 74171, 74181, 74191,
+        74201, 74211, 74221, 74231, 74241, 74251, 74261, 74271, 74281, 74291,
+        74301, 74311, 74321, 74331, 74341, 74351, 74361, 74371, 74381, 74391,
+        74401, 74411, 74421, 74431, 74441, 74451, 74461, 74471, 74481, 74491
+      ],
+      "internal_val_seeds": [
+        2701, 2711, 2721, 2731, 2741, 2751, 2761, 2771, 2781, 2791,
+        2801, 2811, 2821, 2831, 2841, 2851, 2861, 2871, 2881, 2891
+      ],
+      "supported_policies": ["act", "diffusion"],
+      "allowed_obs_keys": ["observation.images.top", "observation.state"],
+      "binary_success_rule": {
+        "gravity_tol": 0.05,
+        "max_single_step_obj_jump_m": 0.025,
+        "min_object_shift_step": 25,
+        "min_object_shift_disp_m": 0.024,
+        "max_object_shift_disp_m": 0.060,
+        "min_gripper_push_force_n": 10.0,
+        "r2_min_lift_above_table_m": 0.03,
+        "r4_min_consecutive_steps": 25,
+        "r5_min_consecutive_steps": 5,
+        "r5_min_peg_socket_dist_m": 0.14,
+        "r4_r5_max_gripper_piece_slip_m": 0.055,
+        "r6_min_consecutive_terminal_steps": 20,
+        "r6_table_z_tol_m": 0.015,
+        "r6_max_linvel_mps": 0.03,
+        "r6_max_angvel_radps": 0.30,
+        "r6_min_ee_clearance_z_m": 0.12,
+        "r6_min_ee_piece_dist_m": 0.10,
+        "min_joint_travel_rad": 1.5
+      },
+      "thresholds": {
+        "min_binary_success_rate": 0.55,
+        "gold_binary_success_rate": 0.75,
+        "min_passed_episodes": 28
+      }
+    },
+    "p1b_e1e_vla_ood": {
+      "pillar_id": "P1B_E1E_VLA_OOD",
+      "name": "ALOHA E1E Multi-Objeto Guiado por Lenguaje + Distractor Activo Split OOD (ACT vs Diffusion vs SmolVLA)",
+      "module": "manipulation.aloha_e1e_vla_env",
+      "ctrl_dt": 0.02,
+      "max_steps": 450,
+      "episode_duration_s": 9.0,
+      "n_episodes": 50,
+      "sealed_eval_seeds": [
+        75001, 75011, 75021, 75031, 75041, 75051, 75061, 75071, 75081, 75091,
+        75101, 75111, 75121, 75131, 75141, 75151, 75161, 75171, 75181, 75191,
+        75201, 75211, 75221, 75231, 75241, 75251, 75261, 75271, 75281, 75291,
+        75301, 75311, 75321, 75331, 75341, 75351, 75361, 75371, 75381, 75391,
+        75401, 75411, 75421, 75431, 75441, 75451, 75461, 75471, 75481, 75491
+      ],
+      "internal_val_seeds": [
+        2901, 2905, 2909, 2913, 2917, 2921, 2925, 2929, 2933, 2937,
+        2941, 2945, 2949, 2953, 2957, 2961, 2965, 2969, 2973, 2977
+      ],
+      "supported_policies": ["act", "diffusion", "smolvla"],
+      "ood_subtypes_expected": {
+        "ood_compositional": 25,
+        "ood_openvocab": 25
+      },
+      "binary_success_rule": {
+        "gravity_tol": 0.05,
+        "max_single_step_obj_jump_m": 0.025,
+        "require_ood_split_in_official_50ep": true,
+        "require_pure_lexical_env_state": true,
+        "forbid_wrong_object_grasp": true,
+        "forbid_distractor_lift": true,
+        "max_distractor_disp_m": 0.04,
+        "r4_min_consecutive_steps": 25,
+        "min_target_end_z_m": 0.14,
+        "min_joint_travel_rad": 1.2
+      },
+      "thresholds": {
+        "min_binary_success_rate": 0.50,
+        "gold_binary_success_rate": 0.70,
+        "min_passed_episodes": 25
+      }
+    }
+  }
+}
