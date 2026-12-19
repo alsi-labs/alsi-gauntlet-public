@@ -21,13 +21,13 @@ All scores below come from unmodified single-shot executions of the sealed judge
 | **P3 · Cross-Engine `Go2 Rough`** | MuJoCo C → **Genesis 1.5.1** zero-shot (`12-DoF`, no retraining) | `50/50 (100.0%)` | **`50/50 (100.0%)`** | `push_recovery=100%`, `path=16.67 m`, `max_obs_diff=4.77e-8`, `mass_diff=0.0`, CPU `p50=0.052 ms` | **`CERTIFIED`** |
 | **P3 · Cross-Engine `G1 Rough`** | MuJoCo C → **Genesis 1.5.1** zero-shot (`29-DoF`, no retraining) | `42/50 (84.0%)` | **`42/50 (84.0%)`** | `push_recovery=86%`, `path=10.28 m`, `max_obs_diff=2.96e-8`, `mass_diff=0.0`, CPU `p50=0.055 ms` | **`CERTIFIED`** |
 | **P2A · `G1` Get-Up Adversarial** | Stand up from 4 fallen poses (`supine/prone/left/right`) + walk ≥2 m + 2 pushes (`45–80 N`) | `0/50 (0.0%)` | **`35/50 (70.0%)`** | Single hierarchical `.onnx` (`Get-Up` + `Walk-Push`), selected on `val500` (`367/500 = 73.4%`, `0/500` violations). On `judge50`: **`50/50 phys_ok`**, `max_jump=0.0787 m < 0.08 m`, `r1=100%`, `r2=96%`, `r3=92%`, `r4=88%`, `p50=0.074 ms` CPU | **`CERTIFIED`** |
-| **P1A · `E1D` ALOHA Adversarial** | 6-phase bimanual cycle under live object shift (`2.5–5 cm`) + gripper push (`12–22 N`) | `7/50 (14.0%)` | **`21/50 (42.0%)`** | `3×` gain (`ACT ResNet18 c50 te_001`, 860 scripted demos). `48/50 phys_ok`, `regrab=100%`, `r1=100%`, `r2=98%`, `r3=86%`, `max_jump=0.0392 m`. (`ResNet34 c50` tied `21/50`, `r4=r5=50%`, `41/50 phys_ok`.) | `REJECTED` *(below 28/50 & 2/50 jumps > 25 mm)* |
+| **P1A · `E1D` ALOHA Adversarial** | 6-phase bimanual cycle under live object shift (`2.5–5 cm`) + gripper push (`12–22 N`) | `7/50 (14.0%)` | **`23/50 (46.0%)`** *(R3; R2: 21/50)* | `3.3×` gain (`ACT ResNet34 c50 kl=1.2 te_002`, 1,330 scripted demos incl. 450 hard-coaxial). `48/50 phys_ok`, `r1=r2=100%`, `r3=94%`, `r4=r5=48%`, `regrab=100%`, `max_jump=0.0318 m` (`val20: 12/20, 20/20 phys`). | `REJECTED` *(below 28/50 & 2/50 jumps > 25 mm)* |
 | **P1B · `E1E` VLA OOD (3-Way)** | Language-conditioned manipulation + active distractor (`25` compositional + `25` open-vocab OOD) | `5/50 (10.0%)` | **`7/50 (14.0%)`** | `ACT 7/50` > `SmolVLA 2/50` (`2×`) > `Diffusion 0/50` (1,100 scripted ID demos). All `phys=True`, `anti_cheat=True`. See §2. | `REJECTED` *(below 25/50)* |
 | **P2B · `G1` Loco-Manipulation** | Rough walk → weld-free (`neq=0`, `μ≤1.20`) bimanual grasp of `1–4 kg` box → push → deposit | `0/50 (0.0%)` | **`0/50 (0.0%)`** | `r1` reach improved `74% → 100% (50/50)`; `max_box_single_step_jump_m` reduced **`19,248×`** (`265,422 m → 13.79 m`) | `REJECTED` *(0/50 full cycle)* |
 
-- **Aggregate episodes solved:** `104 / 300 (34.7%)` → **`155 / 300 (51.7%)`** (`+51` episodes, `+17.0 pp`).
+- **Aggregate episodes solved:** `104 / 300 (34.7%)` → **`157 / 300 (52.3%)`** (`+53` episodes, `+17.6 pp`).
 - **Certified suites:** `3 / 6` (`P3_GO2`, `P3_G1`, `P2A`) — `2 / 5` complete pillars (`P3` and `P2A`).
-- *(Note: A Round-3 targeted push on `P1A` with 1,330 demos / hard-coaxial mining is audited separately; see `results/cert_p1a_e1d_adversarial.json` for the latest sealed digest.)*
+- *(Note: Round 3 completed on `P1A` (1,330 demos incl. 450 hard-coaxial): `ResNet34 c50 kl=1.2` `23/50` (`48/50 phys_ok`), `ResNet18 c50 kl=0.5` `23/50` (`47/50 phys_ok`), `ResNet18 c50 kl=1.2` `22/50` (`48/50 phys_ok`).)*
 
 ---
 
@@ -95,9 +95,9 @@ alsi-gauntlet-public/
 
 | P3 Cross-Engine (Go2 50/50 · G1 42/50) | P2A G1 Get-Up (35/50 CERTIFIED) |
 | :---: | :---: |
-| ![Showcase R2 Strip](evidence/showcase_v2_r2_strip.png) | ![P2A Strip](evidence/p2a_g1_getup_judge_strip.png) |
+| ![Showcase R2 Strip](evidence/showcase_v2_r3_strip.png) | ![P2A Strip](evidence/p2a_g1_getup_judge_strip.png) |
 
-| P1A Adversarial (21/50, 0-slip) | P1B VLA OOD (ACT 7/50) |
+| P1A Adversarial (23/50, 0-slip) | P1B VLA OOD (ACT 7/50) |
 | :---: | :---: |
 | ![P1A Strip](evidence/p1a_e1d_adversarial_strip.png) | ![P1B Strip](evidence/p1b_e1e_vla_ood_strip.png) |
 

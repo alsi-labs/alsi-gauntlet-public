@@ -2,7 +2,7 @@
   "certificate_schema": "2.0.0",
   "project": "alsi-gauntlet-v2",
   "issued_by": "automated_audit_verifier",
-  "issued_at_utc": "2026-12-18T14:44:20.010781+00:00",
+  "issued_at_utc": "2026-12-19T04:07:00.967109+00:00",
   "pillar_id": "P1A_E1D_ADVERSARIAL",
   "suite_key": "p1a_e1d_adversarial",
   "final_status": "REJECTED_INTEGRITY_OR_ANTI_CHEAT_VIOLATION",
@@ -24,13 +24,13 @@
   "visual_audit": {
     "tool_used": "read_file",
     "strip_path": "reports/p1a_e1d_adversarial_strip.png",
-    "strip_sha256": "09edb5f1e5e43258c22ef565355d8837eb45109936f5c629a7b0bbab5e183b97",
+    "strip_sha256": "707f89d220b792fdda0bb9e319441d5b64ae195534ac1f1b036f83f2eb12f123",
     "verdict": "PASS",
-    "human_eye_notes": "Ronda 2 ACT ResNet18 chunk=50 te_001 (21/50=42.0%, 3x vs R1 7/50; 48/50 phys_ok, max_jump=0.0392m, regrab=100%). Seed 74001 (Shift=3.4cm, Push=15.0N): 6/6 fases reales verificadas (#1 perturbacion activa, #2 re-agarre firme, #3 push pinza con sujecion continua, #4 insercion coaxial r4 sin resbalon, #5 extraccion limpia r5, #6 deposito estable r6_consec=126 con brazos retirados). Cero fake motion. Veredicto cuantitativo honesto: bajo umbral 28/50 y 2/50 saltos >0.025m.",
-    "reality_advocate_ref": "ec98ed3c-r2-read_file-2026-12-18"
+    "human_eye_notes": "Ronda 3 ACT ResNet34 chunk=50 kl=1.2 te_002 (step_105000_ema, 1330 demos incl. 450 hard-coaxial). Nuevo record 23/50 (46.0%, 3.3x vs R1 7/50, +2 eps vs R2 21/50); 48/50 phys_ok, max_jump=0.0318m, r1=100%, r2=100%, r3=94%, r4=48%, r5=48%, r6=46%, regrab=100%. Val20 [2000..2999]: 12/20 phys=20/20. Seed 74001 (Shift=3.4cm, Push=15.0N): 6/6 fases reales verificadas, insercion r4 sin resbalon, extraccion r5 limpia, deposito r6_consec=127 con brazos arriba. Cero fake motion. Veredicto honesto: bajo umbral 28/50 y 2/50 saltos >0.025m.",
+    "reality_advocate_ref": "ec98ed3c-r3-read_file-2026-12-18"
   },
   "eval_report_path": "reports/eval_p1a_e1d_adversarial_50ep.json",
-  "eval_report_sha256": "d87942360f250e80843e8428b3ad8d7b12632f793bc5458adf9cce67787b1b48",
+  "eval_report_sha256": "7036a4a013aaf82773cb65a036d211525b064f6e65e2c65bee2f7f9d18ac9d82",
   "gauntlet_lock_verified": {
     "gauntlet_protocol_spec.json": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
     "make_strip.py": "d1958b44c8ac2a1a317ef4f68aef3ef7cf8c9962ea77e769b32569910ff53a0b",
@@ -42,31 +42,31 @@
     "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
   },
   "key_metrics": {
-    "binary_success_rate": 0.42,
-    "passed_episodes": 21,
+    "binary_success_rate": 0.46,
+    "passed_episodes": 23,
     "n_episodes": 50,
     "stage_rates": {
       "r1_rate": 1.0,
-      "r2_rate": 0.98,
-      "r3_rate": 0.86,
-      "r4_rate": 0.42,
-      "r5_rate": 0.42,
-      "r6_rate": 0.42
+      "r2_rate": 1.0,
+      "r3_rate": 0.94,
+      "r4_rate": 0.48,
+      "r5_rate": 0.48,
+      "r6_rate": 0.46
     },
     "aggregate_metrics": {
       "mean_object_shift_cm": 3.78,
       "mean_gripper_push_n": 17.04,
       "regrab_after_shift_rate": 1.0,
-      "mean_r4_consec_max": 31.14,
-      "mean_r6_consec_terminal": 49.02,
-      "max_single_step_obj_jump_m": 0.0392
+      "mean_r4_consec_max": 35.36,
+      "mean_r6_consec_terminal": 52.18,
+      "max_single_step_obj_jump_m": 0.0318
     },
     "latency_ms": {
-      "p50": 7.2094,
-      "p95": 7.2649
+      "p50": 9.8151,
+      "p95": 9.9787
     },
     "physics_engine": "mujoco",
     "policy_type": "act",
-    "dataset_disclosure": "scripted_e1d_860_r2"
+    "dataset_disclosure": "scripted_e1d_1330_r3_hardcoax"
   }
 }
