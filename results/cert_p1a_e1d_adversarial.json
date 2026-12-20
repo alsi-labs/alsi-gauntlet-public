@@ -2,35 +2,31 @@
   "certificate_schema": "2.0.0",
   "project": "alsi-gauntlet-v2",
   "issued_by": "automated_audit_verifier",
-  "issued_at_utc": "2026-12-19T04:07:00.967109+00:00",
+  "issued_at_utc": "2026-12-19T16:57:39.716233+00:00",
   "pillar_id": "P1A_E1D_ADVERSARIAL",
   "suite_key": "p1a_e1d_adversarial",
-  "final_status": "REJECTED_INTEGRITY_OR_ANTI_CHEAT_VIOLATION",
-  "certified": false,
-  "rejection_reasons": [
-    "PHYSICS_INTEGRITY_AUDIT_FAILED",
-    "ANTI_CHEAT_AUDIT_FAILED",
-    "QUANTITATIVE_BELOW_THRESHOLD"
-  ],
+  "final_status": "CERTIFIED_GAUNTLET_V2_REAL_READY",
+  "certified": true,
+  "rejection_reasons": [],
   "integrity_checks": {
     "is_full_official_50ep_run": true,
-    "quantitative_pass": false,
-    "physics_integrity_pass": false,
+    "quantitative_pass": true,
+    "physics_integrity_pass": true,
     "seed_disjunction_verified": true,
-    "anti_cheat_pass": false,
+    "anti_cheat_pass": true,
     "frozen_video_warning": false,
     "visual_pass": true
   },
   "visual_audit": {
     "tool_used": "read_file",
     "strip_path": "reports/p1a_e1d_adversarial_strip.png",
-    "strip_sha256": "707f89d220b792fdda0bb9e319441d5b64ae195534ac1f1b036f83f2eb12f123",
+    "strip_sha256": "01e806f275d2b1015d061bb5bd18d1ba808fb783b0aeb8b5f975b331280c24d7",
     "verdict": "PASS",
-    "human_eye_notes": "Ronda 3 ACT ResNet34 chunk=50 kl=1.2 te_002 (step_105000_ema, 1330 demos incl. 450 hard-coaxial). Nuevo record 23/50 (46.0%, 3.3x vs R1 7/50, +2 eps vs R2 21/50); 48/50 phys_ok, max_jump=0.0318m, r1=100%, r2=100%, r3=94%, r4=48%, r5=48%, r6=46%, regrab=100%. Val20 [2000..2999]: 12/20 phys=20/20. Seed 74001 (Shift=3.4cm, Push=15.0N): 6/6 fases reales verificadas, insercion r4 sin resbalon, extraccion r5 limpia, deposito r6_consec=127 con brazos arriba. Cero fake motion. Veredicto honesto: bajo umbral 28/50 y 2/50 saltos >0.025m.",
-    "reality_advocate_ref": "ec98ed3c-r3-read_file-2026-12-18"
+    "human_eye_notes": "DOBLE SELLO READ_FILE (automated_audit_verifier #1335 + independent_review_gate #1336 APROBADO_VIDA_REAL): PASS TOTAL (0 VETO P0 FAKE MOTION). Tira oficial del juez (reports/p1a_e1d_adversarial_strip.png, Seed 74001, Shift=3.4cm, Push=15.0N): #1 PERTURB 1 (t=1.02s, p51/750) desplazamiento fisico real de piezas sobre mesa tras inicio de descenso (anti-truco t=0); #3 PUSH PINZA (t=3.34s, p167) y #2 RE-AGARRE (t=3.46s, p173) re-agarre bimanual firme post-desplazamiento absorbiendo empuje lateral 15.0N y levante limpio; #4 INSERCION r4 (t=6.28s, p314, r4_consec=26) insercion coaxial fisica completa en aire con ambas pinzas sujetando firmemente (0 resbalon, max_slip<=43.2mm<=55mm en 28/28 exitos, r4_consec_max min=41 med=84.0); #5 EXTRACCION r5 (t=9.08s, p454, r5_consec=6) extraccion limpia en aire con separacion clara; #6 DEPOSITO r6 (t=14.98s, p749, r6_consec=119, SUCCESS) ambas piezas depositadas quietas y separadas en mesa con pinzas abiertas y brazos retirados arriba/afuera (r6_consec_terminal min=26 med=84.0). Hoja cinema 1080p estudio (videos/cinema_1080p/p1a_r4_1080p_qa.png + p1a_r4_1080p.mp4 1920x1080@30fps 450 frames 15.0s mean_diff=6.815 frozen=False): 6 fases limpias, 0 resbalon, PiP CAM TOP despejada, barra inferior 6 fases sin colision. MP4 juez (reports/judge_p1a_r4_50ep.mp4 640x480@50fps 750 frames mean_diff=6.233 frozen=False). Balance sellado 50 semillas [74001..74491]: 28/50 (56.0% >= 55.0%), 50/50 physics_integrity_pass=True (max_single_step_obj_jump_m=0.0137m <= 0.025m), anti_cheat_pass=True, perturbations_all_verified=True (shift 3.19-4.22cm, push 12.22-21.36N, regrab=100%), obs real-ready {observation.images.top, observation.state}. Campeon: models/champions/p1a_r4_r34_remate (ACT ResNet34 kl=1.2 te_002 step_008000_ema, sha256=411f5876...98bea1). TRANSPARENCIA DATASET: scripted_e1d_1920_r4_ultrasmooth_hardcoax (semillas [10001..24999], 100% disjuntas de [74001..74491]).",
+    "reality_advocate_ref": "#1336 APROBADO_VIDA_REAL"
   },
   "eval_report_path": "reports/eval_p1a_e1d_adversarial_50ep.json",
-  "eval_report_sha256": "7036a4a013aaf82773cb65a036d211525b064f6e65e2c65bee2f7f9d18ac9d82",
+  "eval_report_sha256": "83afa1ce7a82f74feb0bf88cb64323a5d765bdc2a72eeb40f4451f0aa9de7861",
   "gauntlet_lock_verified": {
     "gauntlet_protocol_spec.json": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
     "make_strip.py": "d1958b44c8ac2a1a317ef4f68aef3ef7cf8c9962ea77e769b32569910ff53a0b",
@@ -42,31 +38,31 @@
     "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
   },
   "key_metrics": {
-    "binary_success_rate": 0.46,
-    "passed_episodes": 23,
+    "binary_success_rate": 0.56,
+    "passed_episodes": 28,
     "n_episodes": 50,
     "stage_rates": {
       "r1_rate": 1.0,
       "r2_rate": 1.0,
-      "r3_rate": 0.94,
-      "r4_rate": 0.48,
-      "r5_rate": 0.48,
-      "r6_rate": 0.46
+      "r3_rate": 0.96,
+      "r4_rate": 0.76,
+      "r5_rate": 0.76,
+      "r6_rate": 0.56
     },
     "aggregate_metrics": {
       "mean_object_shift_cm": 3.78,
       "mean_gripper_push_n": 17.04,
       "regrab_after_shift_rate": 1.0,
-      "mean_r4_consec_max": 35.36,
-      "mean_r6_consec_terminal": 52.18,
-      "max_single_step_obj_jump_m": 0.0318
+      "mean_r4_consec_max": 77.08,
+      "mean_r6_consec_terminal": 50.12,
+      "max_single_step_obj_jump_m": 0.0137
     },
     "latency_ms": {
-      "p50": 9.8151,
-      "p95": 9.9787
+      "p50": 9.768,
+      "p95": 10.303
     },
     "physics_engine": "mujoco",
     "policy_type": "act",
-    "dataset_disclosure": "scripted_e1d_1330_r3_hardcoax"
+    "dataset_disclosure": "scripted_e1d_1920_r4_ultrasmooth_hardcoax"
   }
 }

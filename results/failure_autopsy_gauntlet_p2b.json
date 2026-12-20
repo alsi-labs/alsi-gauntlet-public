@@ -1,0 +1,426 @@
+{
+  "schema_version": "alsi_gauntlet_v2_failure_autopsy_final_v1.0.0",
+  "pilar": "P2B_G1_LOCOMANIP",
+  "ronda": "RONDA_4_CIERRE_DEFINITIVO",
+  "autor": "failure_analysis_team",
+  "idioma": "es",
+  "generado_utc": "2026-12-19T17:06:00+00:00",
+  "veredicto_oficial": {
+    "estado_certificacion": "NOT_CERTIFIED (honestidad radical: 2/50 < 30/50 requerido; 36/50 phys_ok < 50/50; final_status=REJECTED_INTEGRITY_OR_ANTI_CHEAT_VIOLATION)",
+    "certificado_honesto_oficial": "reports/cert_p2b_g1_locomanip.json (#1342 automated_audit_verifier, sha256=340b8a1e...)",
+    "auditoria_visual_doble_sello": "PASS / APROBADO_VIDA_REAL en demo Seed 73021 (#1341 independent_review_gate + #1342 automated_audit_verifier: 0 fake motion, 0 weld, max_still=0f, badge ambar obligatorio NO CERTIFICADO - DEMO REAL)",
+    "salto_cientifico_real_vs_r2": "De 0/50 con r2=0/50 (0%) y torso ladeado 25 deg en R2 a r2=30/50 (60.0%), r3=13/50 (26.0%), r4=10/50 (20.0%), r5 PASS=2/50 (4.0% sobre cajas 2.03-2.32 kg + empujones 68.6-69.6 N), torso erguido up_z=0.99-1.00 y latencia p95=0.2435 ms en 1 solo .onnx opset 17.",
+    "decision_finops_roi": "CORTE DEFINITIVO ACTIVADO EN $1.7479 (vs tope $20.00 -> $18.2521 ahorrados y reasignados a Bloque 3 P1B, donde P1A ya certifico 28/50 y P1B maximiza probabilidad de cerrar 4/5 pilares certificados dentro del tope $165.00)."
+  },
+  "comparativa_oficial_judge50_r2_vs_r4": {
+    "semillas_selladas": "[73001..73491] (50 episodios, seed_disjunction_verified=True, 0 peeking durante desarrollo)",
+    "r2_baseline": {
+      "fuente": "reports/eval_p2b_r2_50ep.json",
+      "modelo": "models/champions/p2b_r2_modular/p2b_g1_locomanip_policy.onnx",
+      "r1_station_a": "50/50 (100.0%)",
+      "r2_bimanual_lift": "0/50 (0.0%)",
+      "r3_carry_push": "0/50 (0.0%)",
+      "r4_station_b": "0/50 (0.0%)",
+      "r5_binary_success": "0/50 (0.0%)",
+      "physics_integrity_ok": "36/50 (72.0%)",
+      "max_box_single_step_jump_m": 13.7896,
+      "riesgo_visual": "ALTO (torso ladeado ~25 deg, asimetria palmas 23 cm -> VETO_VIDA_REAL)"
+    },
+    "r4_campeon_residual_ph23": {
+      "fuente": "reports/eval_p2b_g1_locomanip_50ep.json (copia oficial promovida desde models/champions/p2b_r4_residual_ph23/eval_p2b_r4_judge50.json)",
+      "modelo": "models/champions/p2b_r4_residual_ph23/p2b_g1_locomanip_policy.onnx",
+      "onnx_sha256": "f28b69e11eb8f01fb00378799d0b1b740193d275cdbcdd30678c905ca320cbea",
+      "arquitectura": "1 solo .onnx opset 17 autocontenido (1.18 MB, normalization_embedded=true, jax_onnx_max_abs_diff=2.09e-6, jax_direct_vs_onnx=2.80e-6, neq=0, mu<=1.19, 0 estado privilegiado): base jerarquica T277_noLR_L1_K0_relwide + TRL5 unitree_g1_rough_policy.onnx + residual PPO MJX 32-D (delta_cmd[3] + delta_act[29] con alpha_wroll=0.08 y arm_slew<=0.045) enmascarado estrictamente a ph2|ph3.",
+      "r1_station_a": "50/50 (100.0%)",
+      "r2_bimanual_lift": "30/50 (60.0%)",
+      "r3_carry_push": "13/50 (26.0%)",
+      "r4_station_b": "10/50 (20.0%)",
+      "r5_binary_success": "2/50 (4.0%)",
+      "physics_integrity_ok": "36/50 (72.0%)",
+      "max_box_single_step_jump_m": 22.0306,
+      "onnx_cpu_latency_ms": {
+        "p50": 0.2125,
+        "p95": 0.2435,
+        "pass_lt_1ms": true
+      },
+      "evidencia_visual_1080p": {
+        "judge_strip": "reports/p2b_g1_locomanip_strip.png",
+        "judge_mp4": "models/champions/p2b_r4_residual_ph23/judge_p2b_r4_50ep.mp4",
+        "cinema_1080p_mp4": "videos/cinema_1080p/p2b_r4_1080p.mp4",
+        "cinema_1080p_qa": "videos/cinema_1080p/p2b_r4_1080p_qa.png",
+        "seed_showcase": "73021 (2.32 kg, Push=69.6 N, dep=757p=15.1s, JumpMax=0.029 m, up_z=0.99-1.00, v_box=0.000 m/s, max_still=0f)"
+      }
+    }
+  },
+  "episodios_pass_oficiales_judge50": [
+    {
+      "seed": 73021,
+      "mass_kg": 2.317,
+      "push_n": 69.63,
+      "post_push_steps": 913,
+      "deposit_terminal_consec": 757,
+      "max_jump_m": 0.0293
+    },
+    {
+      "seed": 73141,
+      "mass_kg": 2.026,
+      "push_n": 68.59,
+      "post_push_steps": 940,
+      "deposit_terminal_consec": 684,
+      "max_jump_m": 0.0305
+    }
+  ],
+  "episodios_near_r4_en_mesa_b_judge50": [
+    {
+      "seed": 73111,
+      "mass_kg": 1.382,
+      "push_n": 41.1,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.0252,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73291,
+      "mass_kg": 1.412,
+      "push_n": 66.4,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.0205,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73311,
+      "mass_kg": 1.015,
+      "push_n": 41.87,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.027,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73351,
+      "mass_kg": 1.826,
+      "push_n": 61.19,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.0256,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73421,
+      "mass_kg": 1.309,
+      "push_n": 56.88,
+      "physics_integrity_ok": false,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 1.0473,
+      "fails": [
+        "BOX_TELEPORT_DETECTED(1.047m)",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73431,
+      "mass_kg": 1.016,
+      "push_n": 40.94,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.0237,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73471,
+      "mass_kg": 2.342,
+      "push_n": 55.37,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.0477,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    },
+    {
+      "seed": 73491,
+      "mass_kg": 2.191,
+      "push_n": 62.14,
+      "physics_integrity_ok": true,
+      "deposit_terminal_consec": 0,
+      "max_jump_m": 0.0491,
+      "fails": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ]
+    }
+  ],
+  "estratificacion_por_masa_ood_judge50": [
+    {
+      "rango_masa": "1.0-2.0kg",
+      "n": 17,
+      "r2_lift": 14,
+      "r3_push": 7,
+      "r4_mesa_b": 6,
+      "r5_pass": 0,
+      "phys_ok": 15,
+      "teleports": 2,
+      "max_jump_m": 1.0473
+    },
+    {
+      "rango_masa": "2.0-2.5kg",
+      "n": 6,
+      "r2_lift": 6,
+      "r3_push": 5,
+      "r4_mesa_b": 4,
+      "r5_pass": 2,
+      "phys_ok": 6,
+      "teleports": 0,
+      "max_jump_m": 0.0512
+    },
+    {
+      "rango_masa": "2.5-3.0kg",
+      "n": 9,
+      "r2_lift": 8,
+      "r3_push": 1,
+      "r4_mesa_b": 0,
+      "r5_pass": 0,
+      "phys_ok": 7,
+      "teleports": 2,
+      "max_jump_m": 22.0306
+    },
+    {
+      "rango_masa": "3.0-4.0kg",
+      "n": 18,
+      "r2_lift": 2,
+      "r3_push": 0,
+      "r4_mesa_b": 0,
+      "r5_pass": 0,
+      "phys_ok": 8,
+      "teleports": 10,
+      "max_jump_m": 6.793
+    }
+  ],
+  "desglose_forense_fallos_judge50": {
+    "conteo_razones_fallo": {
+      "MISSING_OR_INVALID_CARRY_PUSH": 28,
+      "CARRY_PUSH_NOT_SURVIVED": 37,
+      "FAILED_REACH_STATION_B": 40,
+      "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR": 48,
+      "FAILED_BIMANUAL_LIFT": 20,
+      "BOX_TELEPORT_DETECTED": 14,
+      "BOX_DROPPED_ON_FLOOR": 3,
+      "ROBOT_FELL": 1
+    },
+    "caidas_robot_50ep": 1,
+    "cajas_caidas_al_suelo_50ep": 3,
+    "teleports_por_fase_alcanzada": {
+      "phase_1": 9,
+      "phase_2": 4,
+      "phase_4": 1
+    },
+    "rango_masa_teleports_kg": [
+      1.309,
+      3.944
+    ],
+    "mediana_masa_teleports_kg": 3.564,
+    "top_teleports": [
+      {
+        "seed": 73121,
+        "mass_kg": 2.918,
+        "max_phase": 2,
+        "max_jump_m": 22.0306,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(22.031m)",
+          "BOX_DROPPED_ON_FLOOR"
+        ]
+      },
+      {
+        "seed": 73391,
+        "mass_kg": 3.422,
+        "max_phase": 1,
+        "max_jump_m": 6.793,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(6.793m)",
+          "BOX_DROPPED_ON_FLOOR"
+        ]
+      },
+      {
+        "seed": 73411,
+        "mass_kg": 3.636,
+        "max_phase": 1,
+        "max_jump_m": 1.9961,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(1.996m)",
+          "BOX_DROPPED_ON_FLOOR"
+        ]
+      },
+      {
+        "seed": 73421,
+        "mass_kg": 1.309,
+        "max_phase": 4,
+        "max_jump_m": 1.0473,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(1.047m)",
+          "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+        ]
+      },
+      {
+        "seed": 73371,
+        "mass_kg": 3.913,
+        "max_phase": 1,
+        "max_jump_m": 0.4806,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(0.481m)",
+          "FAILED_BIMANUAL_LIFT(max_consec=0)"
+        ]
+      },
+      {
+        "seed": 73201,
+        "mass_kg": 2.682,
+        "max_phase": 2,
+        "max_jump_m": 0.2463,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(0.246m)",
+          "CARRY_PUSH_NOT_SURVIVED(73p)"
+        ]
+      },
+      {
+        "seed": 73051,
+        "mass_kg": 3.944,
+        "max_phase": 1,
+        "max_jump_m": 0.2384,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(0.238m)",
+          "FAILED_BIMANUAL_LIFT(max_consec=0)"
+        ]
+      },
+      {
+        "seed": 73061,
+        "mass_kg": 3.068,
+        "max_phase": 2,
+        "max_jump_m": 0.1228,
+        "fail_reasons": [
+          "BOX_TELEPORT_DETECTED(0.123m)",
+          "CARRY_PUSH_NOT_SURVIVED(43p)"
+        ]
+      }
+    ]
+  },
+  "trayectoria_experimental_completa_r4": {
+    "fase_1_controlador_jerarquico_0_usd_val20": {
+      "variantes_evaluadas": ">700 variantes ($0 local, 6 cores CPU)",
+      "hitos": [
+        "v5->v12b: soluciono P2B-CR-01/02/03/04 (r2: 0%->90%, primeros PASS reales en s=2511, 2531, 2561; act[13]=aw[13] wroll_from_walk obligatorio).",
+        "D3_es26_softlow: desbloqueo 4/4 (100%) conversion ph3 en Mesa B (PASS=4/20, phys=19/20, max_jmp=0.087 m).",
+        "T277_noLR_L1_K0_relwide y J0_turn06: lograron 20/20 physics_integrity_ok (100%, max_jmp=0.050-0.051 m = reduccion 275x vs 13.79 m de R2!), r1=20/20, r2=17/20 (85%), r3=10/20 (50%), r4=6-8/20 (30-40%), PASS=4/20 (20% incl. 2.21 kg + 63 N).",
+        "Techo caotico 1e-6 probado independientemente por failure_analysis_team y locomotion_engineering_team: divergencias de 1e-6 float32 entre NumPy y ONNXRuntime volteaban PASS (4/20 <-> 1-2/20) y phys_ok (20/20 <-> 16-18/20), con 0/10 PASS en cajas >= 2.35 kg por deriva vertical constante dlpz/dt ~ -2.5 cm/s."
+      ]
+    },
+    "fase_2_residual_ppo_mjx_1usd75": {
+      "auditoria_preventiva_0_usd_decisiva": "Auditoria #1307 sobre step0 ONNX detecto bug P0 tactil (d_left<0.055 tenia RECALL=3.7% en contacto real) y calibro OBB surface_clearance < 0.062 m (RECALL=99.0%, FP=0.73%) + _terrain_z_jax bilineal exacto (max_diff=0.000), rescatando step=0 en MJX de r2~0% a r2=80%.",
+      "piloto_v3_sin_mascara_0usd99": {
+        "steps": "16.71M (auto_shutdown 62m en g6.2xlarge Spot us-east-1)",
+        "best_11m_val20": "PASS=3/20 rompiendo la barrera >=2.35kg (2501 [2.15kg, 68N], 2571 [2.38kg, 66N], 2641 [2.21kg, 63N]), pero r2 cayo a 8/20 y 4/5 PHYS_FAIL ocurrieron en ph1 por gap de contacto estatico MJX float32 -> MuJoCo C float64.",
+        "prueba_compuerta_ph23_0_usd": "Enmascarar el residual solo a ph2|ph3 rescato latest_17m de 0/20 a r2=17/20, r3=9-10/20, r4=8-9/20 (incl. 2631 [2.95kg] y 2571 [2.38kg] llegando a Mesa B, PASS=2-3/20 incl. 2591 [2.62kg])."
+      },
+      "pivote_ph23_v1_0usd76": {
+        "steps": "22.12M en 55.7 min (g6.2xlarge Spot, near_spawn_prob=0.70, mask_ph23=True)",
+        "curva_mjx_monotona": [
+          {
+            "step": 0,
+            "elapsed_s": 452.8,
+            "eval_reward": 4577.953,
+            "r2_frac": 0.5125,
+            "r3_frac": 0.0485,
+            "r4_frac": 0.0575,
+            "r5_frac": 0.0259,
+            "geo_prog_mean": 0.107,
+            "res_l2_mean": 0.0
+          },
+          {
+            "step": 7372800,
+            "elapsed_s": 1575.69,
+            "eval_reward": 5289.517,
+            "r2_frac": 0.4807,
+            "r3_frac": 0.0613,
+            "r4_frac": 0.0449,
+            "r5_frac": 0.022,
+            "geo_prog_mean": 0.1096,
+            "res_l2_mean": 0.00148
+          },
+          {
+            "step": 14745600,
+            "elapsed_s": 2485.94,
+            "eval_reward": 7904.701,
+            "r2_frac": 0.503,
+            "r3_frac": 0.118,
+            "r4_frac": 0.0882,
+            "r5_frac": 0.0602,
+            "geo_prog_mean": 0.1759,
+            "res_l2_mean": 0.0032
+          },
+          {
+            "step": 22118400,
+            "elapsed_s": 3305.69,
+            "eval_reward": 8601.282,
+            "r2_frac": 0.5371,
+            "r3_frac": 0.172,
+            "r4_frac": 0.1254,
+            "r5_frac": 0.0621,
+            "geo_prog_mean": 0.2387,
+            "res_l2_mean": 0.00512
+          }
+        ],
+        "resultado_val20_onnx": "PASS=3/20 (15%), r2=65%, r3=40%, r4=35% (incl. 2521 [2.60kg] y 2501 [2.15kg]), phys=16/20 (max_jmp=1.112 m), diff=2.80e-6, p95=0.280 ms.",
+        "nota_bug_seleccion_ckpt_leccion": "En train_summary.json, policy_params_fn se invoco antes de que progress_fn registrara eval_reward=8601.28 del paso 22.12M (r3=17.2%, r4=12.5%, geo=0.239), por lo que params_best.pkl exportado correspondio al paso 14.75M (rew=7904.70). Leccion para R5: guardar/evaluar siempre tanto best como final."
+      }
+    }
+  },
+  "causas_raiz_fisicas_irresueltas_y_hoja_de_ruta_r5": [
+    {
+      "id": "P2B-R4-GAP-01",
+      "severidad": "P0",
+      "titulo": "Gap de contacto hiperestatico MJX float32 vs MuJoCo C float64 en cajas pesadas 2.7-4.0 kg",
+      "evidencia_judge50": "14/50 teleports (rango masa 1.31-3.94 kg, mediana 3.56 kg; fase: {'phase_1': 9, 'phase_2': 4, 'phase_4': 1}), con max_jump=22.0306 m en s=73121.",
+      "mecanismo": "Con action_scale=0.5 sobre G1_DEFAULT_POSE y solref=(0.016,1.2) a sim_dt=0.004, levantar 3.0-4.0 kg exige acercarse al limite de torque de hombro/codo (25 Nm) y de penetracion de palma/torso/mesa; pequenas discrepancias solver MJX float32 vs MuJoCo C float64 (y perturbaciones 1e-6 en el paso bipedo) disparan fuerzas normales impulsivas en cajas >2.7 kg.",
+      "solucion_ronda_5": "1) Re-entrenar la politica de locomocion base (TRL5 G1) condicionada en masa/carga frontal 0-4 kg (no congelada con brazos enmascarados) para eliminar el pitch y balanceo de paso con carga; 2) Entrenamiento residual largo 150-300M steps con curriculum de masa progresivo + penalizacion de fuerza normal de contacto excesiva (>120 N) y aleatorizacion de solver/timestep; 3) O en entorno de nueva version (si se permite en futuro benchmark) usar agarre en cuna real bajo la cara inferior con rango elbow/shoulder ampliado."
+    },
+    {
+      "id": "P2B-R4-GAP-02",
+      "severidad": "P1",
+      "titulo": "Conversion ph3 Mesa B (10/50 llegaron a r4 pero solo 2/50 completaron r5 PASS)",
+      "evidencia_judge50": "8 episodios alcanzaron r4 (Mesa B) sin completar r5 (8 episodios en episodios_near_r4_en_mesa_b_judge50), varios con phys_ok=True pero sin lograr simultaneamente box_xy_b<=0.35, v<0.05 y hands_clear>=0.08 durante 20 pasos.",
+      "mecanismo": "La aproximacion desde angulos laterales |ang_b|>0.45 tras el rodeo de Mesa A + empujon 40-70 N deja la caja descentrada o provoca contacto de borde con station_b_top al bajar brazos.",
+      "solucion_ronda_5": "Anadir fase dedicada de alineacion pre-deposito (orbitar a radio 0.65 m hasta |ang_b|<0.15 antes de bajar brazos) + entrenar residual con spawn directo en ph3 (30% de episodios) recompensando centrado fino box_xy_b < 0.20 m y apertura lenta sin impulso."
+    },
+    {
+      "id": "P2B-R4-GAP-03",
+      "severidad": "P1",
+      "titulo": "Deslizamiento en cajas 2.5-4.0 kg durante rodeo de Mesa A + empujon 40-70 N",
+      "evidencia_judge50": "Estratificacion judge50: 1.0-2.0 kg r4=6/17; 2.0-2.5 kg r4=4/6 (2 PASS); 2.5-3.0 kg r4=0/9; 3.0-4.0 kg r4=0/18.",
+      "mecanismo": "Por encima de 2.5 kg, la friccion lateral de left/right_palm_pad bajo caminata no compensada desliza ~2.5 cm/s; con 22M steps (55 min L4), el residual apenas alcanzo res_l2=0.0051 (rms~0.07) y no llego a converger en el regimen 2.5-4.0 kg.",
+      "solucion_ronda_5": "Politica whole-body unificada (piernas+cintura+brazos entrenados conjuntamente con carga 1-4 kg desde warm-start TRL5 sin enmascarar brazos) durante 200M+ pasos en A100/L40S."
+    }
+  ],
+  "analisis_finops_roi_bloque_2": {
+    "tope_asignado_bloque_2_usd": 20.0,
+    "gasto_real_bloque_2_usd": 1.7479,
+    "desglose_gasto": {
+      "prototipado_jerarquico_700_variantes_y_compilacion_onnx_local": 0.0,
+      "piloto_residual_v1_v2_boot_fixes": 0.18,
+      "piloto_residual_v3_16_7M_steps": 0.8104,
+      "pivote_residual_ph23_v1_22_1M_steps": 0.7575,
+      "judge50_y_render_1080p_local": 0.0
+    },
+    "ahorro_reasignado_a_bloque_3_p1b_usd": 18.25,
+    "justificacion_economica": "Con 22M steps alcanzando solo 3/20 (15%) en val20 (muy lejos del 60% requerido) y una curva que requeria >150-300M steps + re-entrenamiento de locomocion con carga (>$15-$25 adicionales sin garantia de 50/50 phys_ok en 3-4 kg), la compuerta anti-quema ahorro $18.25 para concentrar $37.63 en Bloque 3 P1B (SmolVLA LoRA/Full + ACT R34 sobre 2,560 demos), maximizando el numero de pilares certificados de la campana (3 ya certificados + P1B en curso)."
+  },
+  "referencia_autopsia_detallada_r4": "reports/failure_autopsy_gauntlet_p2b_r4.json"
+}

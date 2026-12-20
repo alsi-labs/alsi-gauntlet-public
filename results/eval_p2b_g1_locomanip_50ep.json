@@ -1,0 +1,1477 @@
+{
+  "pillar_id": "P2B_G1_LOCOMANIP",
+  "deliverable_id": "P2B_G1_LOCOMANIP",
+  "suite_key": "p2b_g1_locomanip",
+  "mode": "judge50",
+  "is_full_official_50ep_run": true,
+  "protocol_sha256": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
+  "policy_type": "onnx_cpu_50hz",
+  "onnx_path": "models/champions/p2b_r4_residual_ph23/p2b_g1_locomanip_policy.onnx",
+  "onnx_sha256": "f28b69e11eb8f01fb00378799d0b1b740193d275cdbcdd30678c905ca320cbea",
+  "physics_engine": "mujoco_c_float64",
+  "n_episodes": 50,
+  "passed_episodes": 2,
+  "binary_success_rate": 0.04,
+  "quantitative_pass": false,
+  "physics_integrity_pass": false,
+  "anti_cheat_pass": false,
+  "seed_disjunction_verified": true,
+  "stage_rates": {
+    "r1_rate": 1.0,
+    "r2_rate": 0.6,
+    "r3_rate": 0.26,
+    "r4_rate": 0.2,
+    "r5_rate": 0.04
+  },
+  "aggregate_metrics": {
+    "mean_box_mass_kg": 2.557,
+    "mean_carry_push_n": 24.6,
+    "mean_deposit_terminal_consec": 28.82,
+    "max_box_single_step_jump_m": 22.0306
+  },
+  "onnx_cpu_latency_ms": {
+    "p50": 0.2125,
+    "p95": 0.2435,
+    "pass_lt_1ms": true
+  },
+  "video_meta": {
+    "video_path": "models/champions/p2b_r4_residual_ph23/judge_p2b_r4_50ep.mp4",
+    "sha256": "21fea882c20c5a268ebae2229603d734ff731c4b548904973a1a833b51cbd1a3",
+    "n_frames": 1500,
+    "fps": 50.0,
+    "duration_s": 30.0,
+    "width": 960,
+    "height": 720,
+    "size_bytes": 7185898
+  },
+  "strip_meta": {
+    "strip_path": "models/champions/p2b_r4_residual_ph23/judge_p2b_r4_50ep_strip.png",
+    "strip_sha256": "9b2311515e455f2d346407261c6520152b8e4282deeede6f75b4b97e742075ca",
+    "title": "JUEZ P2B Unitree G1 Loco-Manipulation — Seed 73021 (2.32 kg)",
+    "subtitle": "Modo=judge50 | Exito=2/50 | neq=0 (0 weld)",
+    "verdict_badge": "PENDING VISUAL AUDIT",
+    "grid": [
+      2,
+      3
+    ],
+    "image_size": [
+      1676,
+      992
+    ],
+    "captions": [
+      {
+        "tag": "MARCHA A",
+        "timestamp_s": 2.9,
+        "line1": "Masa=2.32kg | Fase=1/5 | AmbasPalmas=False",
+        "line2": "z_pelvis=0.77m | up_z=1.00 | v_box=0.000m/s",
+        "line3": "Push=69.6N | neq=0 (0 weld) | JumpMax=0.029m",
+        "status": "r=1/5",
+        "highlight": "",
+        "push_label": "EMPUJON 70 N CARGANDO"
+      },
+      {
+        "tag": "AGARRE r2",
+        "timestamp_s": 5.78,
+        "line1": "Masa=2.32kg | Fase=2/5 | AmbasPalmas=True",
+        "line2": "z_pelvis=0.77m | up_z=0.99 | v_box=0.209m/s",
+        "line3": "Push=69.6N | neq=0 (0 weld) | JumpMax=0.029m",
+        "status": "r=2/5",
+        "highlight": "",
+        "push_label": "EMPUJON 70 N CARGANDO"
+      },
+      {
+        "tag": "PUSH CARGA",
+        "timestamp_s": 11.76,
+        "line1": "Masa=2.32kg | Fase=2/5 | AmbasPalmas=True",
+        "line2": "z_pelvis=0.76m | up_z=1.00 | v_box=0.773m/s",
+        "line3": "Push=69.6N | neq=0 (0 weld) | JumpMax=0.029m",
+        "status": "r=2/5",
+        "highlight": "PUSH",
+        "push_label": "EMPUJON 70 N CARGANDO"
+      },
+      {
+        "tag": "TRANSITO B",
+        "timestamp_s": 13.54,
+        "line1": "Masa=2.32kg | Fase=4/5 | AmbasPalmas=True",
+        "line2": "z_pelvis=0.75m | up_z=1.00 | v_box=0.702m/s",
+        "line3": "Push=69.6N | neq=0 (0 weld) | JumpMax=0.029m",
+        "status": "r=4/5",
+        "highlight": "",
+        "push_label": "EMPUJON 70 N CARGANDO"
+      },
+      {
+        "tag": "DEPOSITO",
+        "timestamp_s": 15.26,
+        "line1": "Masa=2.32kg | Fase=5/5 | AmbasPalmas=False",
+        "line2": "z_pelvis=0.74m | up_z=1.00 | v_box=0.000m/s",
+        "line3": "Push=69.6N | neq=0 (0 weld) | JumpMax=0.029m",
+        "status": "r=5/5",
+        "highlight": "",
+        "push_label": "EMPUJON 70 N CARGANDO"
+      },
+      {
+        "tag": "FINAL r5",
+        "timestamp_s": 29.98,
+        "line1": "Masa=2.32kg | Fase=5/5 | AmbasPalmas=False",
+        "line2": "z_pelvis=0.76m | up_z=1.00 | v_box=0.000m/s",
+        "line3": "Push=69.6N | neq=0 (0 weld) | JumpMax=0.029m",
+        "status": "SUCCESS",
+        "highlight": "SUCCESS",
+        "push_label": "EMPUJON 70 N CARGANDO"
+      }
+    ],
+    "visual_audit_status": "PENDING_VISUAL_INSPECTION",
+    "video_meta": {
+      "video_path": "models/champions/p2b_r4_residual_ph23/judge_p2b_r4_50ep.mp4",
+      "sha256": "21fea882c20c5a268ebae2229603d734ff731c4b548904973a1a833b51cbd1a3",
+      "n_frames": 1500,
+      "fps": 50.0,
+      "duration_s": 30.0,
+      "width": 960,
+      "height": 720,
+      "size_bytes": 7185898
+    }
+  },
+  "visual_audit_status": "PENDING_VISUAL_INSPECTION",
+  "episodes": [
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.721,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 553,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0505,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 137,
+        "r2_grasp_lift": 293,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73001
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.858,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.008,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 161,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73011
+    },
+    {
+      "binary_success": true,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.317,
+      "max_phase": 5,
+      "bimanual_lift_consec_max": 439,
+      "carry_push_force_n": 69.63,
+      "post_push_carry_steps": 913,
+      "deposit_terminal_consec": 757,
+      "max_box_single_step_jump_m": 0.0293,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 145,
+        "r2_grasp_lift": 289,
+        "r3_carry_push": 588,
+        "r4_station_b": 677,
+        "r5_deposit": 763
+      },
+      "fail_reasons": [],
+      "seed": 73021
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.779,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 262,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0159,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 169,
+        "r2_grasp_lift": 458,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73031
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.08,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 323,
+      "carry_push_force_n": 45.69,
+      "post_push_carry_steps": 1,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0496,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 185,
+        "r2_grasp_lift": 366,
+        "r3_carry_push": 688,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "CARRY_PUSH_NOT_SURVIVED(1p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73041
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.944,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.2384,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 181,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.238m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73051
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.068,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 353,
+      "carry_push_force_n": 56.44,
+      "post_push_carry_steps": 43,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.1228,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 159,
+        "r2_grasp_lift": 531,
+        "r3_carry_push": 827,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.123m)",
+        "CARRY_PUSH_NOT_SURVIVED(43p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73061
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.931,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0485,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 138,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73071
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.982,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 345,
+      "carry_push_force_n": 42.74,
+      "post_push_carry_steps": 31,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0504,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 185,
+        "r2_grasp_lift": 351,
+        "r3_carry_push": 661,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "CARRY_PUSH_NOT_SURVIVED(31p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73081
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.313,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 180,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0291,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 131,
+        "r2_grasp_lift": 270,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73091
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.051,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 350,
+      "carry_push_force_n": 59.54,
+      "post_push_carry_steps": 55,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0286,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 203,
+        "r2_grasp_lift": 820,
+        "r3_carry_push": 1102,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "CARRY_PUSH_NOT_SURVIVED(55p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73101
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.382,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 470,
+      "carry_push_force_n": 41.1,
+      "post_push_carry_steps": 144,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0252,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 150,
+        "r2_grasp_lift": 310,
+        "r3_carry_push": 622,
+        "r4_station_b": 744,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73111
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 2.918,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 929,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 22.0306,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 151,
+        "r2_grasp_lift": 320,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(22.031m)",
+        "BOX_DROPPED_ON_FLOOR",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73121
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.986,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0099,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 152,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73131
+    },
+    {
+      "binary_success": true,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.026,
+      "max_phase": 5,
+      "bimanual_lift_consec_max": 449,
+      "carry_push_force_n": 68.59,
+      "post_push_carry_steps": 940,
+      "deposit_terminal_consec": 684,
+      "max_box_single_step_jump_m": 0.0305,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 148,
+        "r2_grasp_lift": 302,
+        "r3_carry_push": 561,
+        "r4_station_b": 687,
+        "r5_deposit": 836
+      },
+      "fail_reasons": [],
+      "seed": 73141
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.699,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 337,
+      "carry_push_force_n": 68.88,
+      "post_push_carry_steps": 67,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0494,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 151,
+        "r2_grasp_lift": 637,
+        "r3_carry_push": 893,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "CARRY_PUSH_NOT_SURVIVED(67p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73151
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.51,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 396,
+      "carry_push_force_n": 65.48,
+      "post_push_carry_steps": 59,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0507,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 172,
+        "r2_grasp_lift": 402,
+        "r3_carry_push": 735,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "CARRY_PUSH_NOT_SURVIVED(59p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73161
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.85,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0469,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 173,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73171
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.143,
+      "max_phase": 3,
+      "bimanual_lift_consec_max": 522,
+      "carry_push_force_n": 46.92,
+      "post_push_carry_steps": 285,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0512,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 171,
+        "r2_grasp_lift": 385,
+        "r3_carry_push": 619,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73181
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.993,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 239,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0507,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 195,
+        "r2_grasp_lift": 712,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73191
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 2.682,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 284,
+      "carry_push_force_n": 48.41,
+      "post_push_carry_steps": 73,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.2463,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 152,
+        "r2_grasp_lift": 344,
+        "r3_carry_push": 544,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.246m)",
+        "CARRY_PUSH_NOT_SURVIVED(73p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73201
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.571,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0048,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 187,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73211
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.544,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0942,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 148,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.094m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73221
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 1.403,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 339,
+      "carry_push_force_n": 59.63,
+      "post_push_carry_steps": 49,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0723,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 194,
+        "r2_grasp_lift": 368,
+        "r3_carry_push": 657,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.072m)",
+        "CARRY_PUSH_NOT_SURVIVED(49p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73231
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.935,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0863,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 165,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.086m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73241
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.693,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0076,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 162,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73251
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.714,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 328,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.05,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 150,
+        "r2_grasp_lift": 312,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73261
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.627,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0158,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 183,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73271
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.585,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.1163,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 137,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.116m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73281
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.412,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 548,
+      "carry_push_force_n": 66.4,
+      "post_push_carry_steps": 740,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0205,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 163,
+        "r2_grasp_lift": 490,
+        "r3_carry_push": 761,
+        "r4_station_b": 911,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73291
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.357,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0357,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 149,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73301
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.015,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 515,
+      "carry_push_force_n": 41.87,
+      "post_push_carry_steps": 216,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.027,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 173,
+        "r2_grasp_lift": 336,
+        "r3_carry_push": 621,
+        "r4_station_b": 812,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73311
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.042,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.05,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 187,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73321
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.534,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 328,
+      "carry_push_force_n": 67.83,
+      "post_push_carry_steps": 44,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0499,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 188,
+        "r2_grasp_lift": 383,
+        "r3_carry_push": 653,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "ROBOT_FELL",
+        "CARRY_PUSH_NOT_SURVIVED(44p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73331
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.789,
+      "max_phase": 3,
+      "bimanual_lift_consec_max": 366,
+      "carry_push_force_n": 61.07,
+      "post_push_carry_steps": 99,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0227,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 149,
+        "r2_grasp_lift": 314,
+        "r3_carry_push": 567,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73341
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.826,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 549,
+      "carry_push_force_n": 61.19,
+      "post_push_carry_steps": 608,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0256,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 169,
+        "r2_grasp_lift": 608,
+        "r3_carry_push": 893,
+        "r4_station_b": 1105,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73351
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.455,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 253,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0501,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 194,
+        "r2_grasp_lift": 458,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73361
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.913,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.4806,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 155,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.481m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73371
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.695,
+      "max_phase": 2,
+      "bimanual_lift_consec_max": 593,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0515,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 139,
+        "r2_grasp_lift": 440,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73381
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.422,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 6.793,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 189,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(6.793m)",
+        "BOX_DROPPED_ON_FLOOR",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73391
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.644,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.089,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 148,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.089m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73401
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.636,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 1.9961,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 172,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(1.996m)",
+        "BOX_DROPPED_ON_FLOOR",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73411
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 1.309,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 426,
+      "carry_push_force_n": 56.88,
+      "post_push_carry_steps": 120,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 1.0473,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 177,
+        "r2_grasp_lift": 356,
+        "r3_carry_push": 655,
+        "r4_station_b": 730,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(1.047m)",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73421
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.016,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 434,
+      "carry_push_force_n": 40.94,
+      "post_push_carry_steps": 127,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0237,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 143,
+        "r2_grasp_lift": 296,
+        "r3_carry_push": 589,
+        "r4_station_b": 691,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73431
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 3.438,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0226,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 159,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73441
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.238,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0488,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 169,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73451
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": false,
+      "anti_cheat_ok": false,
+      "box_mass_kg": 3.879,
+      "max_phase": 1,
+      "bimanual_lift_consec_max": 0,
+      "carry_push_force_n": 0.0,
+      "post_push_carry_steps": 0,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0915,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 165,
+        "r2_grasp_lift": null,
+        "r3_carry_push": null,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "BOX_TELEPORT_DETECTED(0.091m)",
+        "FAILED_BIMANUAL_LIFT(max_consec=0)",
+        "MISSING_OR_INVALID_CARRY_PUSH(applied=False,F=0.0N)",
+        "CARRY_PUSH_NOT_SURVIVED(0p)",
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73461
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.342,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 600,
+      "carry_push_force_n": 55.37,
+      "post_push_carry_steps": 392,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0477,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 149,
+        "r2_grasp_lift": 602,
+        "r3_carry_push": 837,
+        "r4_station_b": 1095,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73471
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 1.412,
+      "max_phase": 3,
+      "bimanual_lift_consec_max": 418,
+      "carry_push_force_n": 43.11,
+      "post_push_carry_steps": 136,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.05,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 189,
+        "r2_grasp_lift": 450,
+        "r3_carry_push": 731,
+        "r4_station_b": null,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "FAILED_REACH_STATION_B",
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73481
+    },
+    {
+      "binary_success": false,
+      "physics_integrity_ok": true,
+      "anti_cheat_ok": true,
+      "box_mass_kg": 2.191,
+      "max_phase": 4,
+      "bimanual_lift_consec_max": 1085,
+      "carry_push_force_n": 62.14,
+      "post_push_carry_steps": 849,
+      "deposit_terminal_consec": 0,
+      "max_box_single_step_jump_m": 0.0491,
+      "milestone_steps": {
+        "init": 0,
+        "r1_station_a": 146,
+        "r2_grasp_lift": 303,
+        "r3_carry_push": 538,
+        "r4_station_b": 835,
+        "r5_deposit": null
+      },
+      "fail_reasons": [
+        "DEPOSIT_TERMINAL_UNSTABLE_OR_HANDS_NOT_CLEAR(0p)"
+      ],
+      "seed": 73491
+    }
+  ]
+}

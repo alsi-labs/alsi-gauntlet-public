@@ -1,0 +1,166 @@
+{
+  "schema_version": "alsi_gauntlet_v2_failure_autopsy_final_v1.0.0",
+  "pilar": "P1B_E1E_VLA_OOD",
+  "ronda": "RONDA_4_CIERRE_DEFINITIVO",
+  "autor": "failure_analysis_team",
+  "idioma": "es",
+  "generado_utc": "2026-12-20T02:36:00+00:00",
+  "veredicto_oficial": {
+    "estado_certificacion": "NOT_CERTIFIED (honestidad radical: mejor tasa binaria 50ep OOD = 7/50 = 14.0% ACT R2 y 2/50 = 4.0% SmolVLA R2 / 1/50 = 2.0% SmolVLA R4 W2 < 30/50 = 60.0% requerido; physics_integrity_pass=True y anti_cheat_pass=True en 100% de las evaluaciones; se conserva record maximo en reports/cert_p1b_e1e_vla_ood.json: ACT 7/50 > SmolVLA 2/50 [0.0% dlift R4] > Diffusion 0/50)",
+    "auditoria_visual_p1b_r4": "PASS visual en Seed 75231 ('Take the scarlet cube...', ood_openvocab, #1356 independent_review_gate: 0 fake motion, agarre limpio del cubo escarlata, transferencia aerea real r=4/4 r4_consec=202 z=0.2474m y distractor azul intacto wrong=False lifted=False disp=0.000m) + cierre honesto NOT_CERTIFIED",
+    "hallazgo_cientifico_central": "Contraste complementario controlado en las mismas 50 semillas OOD selladas [75001..75491]: SmolVLA domina el entendimiento semantico open-vocab y la seguridad anti-distractor (r1=34.0%, r2=30.0%, wrong_grasp=18.0%, distractor_lifted=0.0%, distractor_disp>4cm=0.0%, logrando PASS real en 'scarlet cube' Seed 75231), pero sufre colapso espacial/handoff (r2=30% -> r3=8% -> pass=2%) por la rejilla visual 8x8 congelada de SigLIP sin camara de muneca; ACT domina la precision motora del handoff (7/8 = 87.5% conversion r4->PASS en R2) pero es ciego al color en el 50% del examen (ood_openvocab) causando wrong_grasp=32-46% y distractor_lifted=22-28%; Diffusion colapsa en 0/50.",
+    "decision_finops_roi": "CORTE ANTI-QUEMA ACTIVADO TRAS ETAPA 1 DE OLA 2 (HARD_CUT_AFTER_STAGE1_VAL16 en $6.9910 vs tope $20.00 -> $13.01 ahorrados en Ola 2; gasto total Bloque 3 P1B = $14.6713 incluyendo dataset 2,560 demos $1.8838 + Ola 1 $5.7965 + Ola 2 $6.9910; campana total en $132.5746 / $165.00 con $32.4254 libres y $5.00 CLOSING_RESERVE intocable)."
+  },
+  "comparativa_controlada_3_vias_judge50": {
+    "semillas_selladas": "[75001..75491] (50 episodios OOD estrictos: 25 ood_compositional + 25 ood_openvocab, 0 peeking)",
+    "arquitecturas": [
+      {
+        "etiqueta": "ACT_R2_Long (mejor tasa binaria global)",
+        "fuente": "reports/eval_p1b_act_r2_long_50ep.json",
+        "dataset": "aloha_e1e_vla_id_1100 (2.35 epocas, loss=0.033)",
+        "passed": "7/50 (14.0%)",
+        "ood_compositional": {"pass": "4/25 (16.0%)", "r1": 6, "r2": 6, "r3": 5, "r4": 5, "wrong_grasp": 11, "distractor_lifted": 5},
+        "ood_openvocab": {"pass": "3/25 (12.0%)", "r1": 7, "r2": 5, "r3": 3, "r4": 3, "wrong_grasp": 12, "distractor_lifted": 9},
+        "stages": {"r1": 0.26, "r2": 0.22, "r3": 0.16, "r4": 0.16},
+        "r0_clean_miss": 14,
+        "r0_wrong_or_ddisp": 23,
+        "r4_conversion_to_pass": "7/8 (87.5%)",
+        "wrong_object_grasp_rate": 0.46,
+        "distractor_lifted_rate": 0.28,
+        "physics_integrity_pass": true,
+        "anti_cheat_pass": true,
+        "latency_ms": {"p50": 0.8158, "p95": 0.856}
+      },
+      {
+        "etiqueta": "ACT_R4_Wave1 (ResNet34 te_001)",
+        "fuente": "reports/eval_p1b_r4_wave1_act_judge50.json",
+        "dataset": "aloha_e1e_vla_id_2560 --clean-handoff (0.34 epocas, loss=0.050)",
+        "passed": "3/50 (6.0%)",
+        "ood_compositional": {"pass": "2/25 (8.0%)", "r1": 8, "r2": 6, "r3": 2, "r4": 2, "wrong_grasp": 5, "distractor_lifted": 4},
+        "ood_openvocab": {"pass": "1/25 (4.0%)", "r1": 2, "r2": 2, "r3": 2, "r4": 2, "wrong_grasp": 11, "distractor_lifted": 7},
+        "stages": {"r1": 0.20, "r2": 0.16, "r3": 0.08, "r4": 0.08},
+        "r0_clean_miss": 24,
+        "r0_wrong_or_ddisp": 16,
+        "r4_conversion_to_pass": "3/4 (75.0%)",
+        "wrong_object_grasp_rate": 0.32,
+        "distractor_lifted_rate": 0.22,
+        "physics_integrity_pass": true,
+        "anti_cheat_pass": true,
+        "latency_ms": {"p50": 11.4687, "p95": 11.6517}
+      },
+      {
+        "etiqueta": "SmolVLA_R4_Wave2_ExpertOnly (mejor r1/r2 y 0% distractor_lifted)",
+        "fuente": "reports/eval_p1b_r4_w2_vla_exp_cut_judge50_judge50.json",
+        "dataset": "aloha_e1e_vla_id_2560 --clean-handoff (0.29 epocas, bs=32, lr=1.5e-4, loss=0.020, n_act_15)",
+        "passed": "1/50 (2.0%)",
+        "ood_compositional": {"pass": "0/25 (0.0%)", "r1": 8, "r2": 7, "r3": 1, "r4": 1, "wrong_grasp": 5, "distractor_lifted": 0},
+        "ood_openvocab": {"pass": "1/25 (4.0%)", "r1": 9, "r2": 8, "r3": 3, "r4": 3, "wrong_grasp": 4, "distractor_lifted": 0},
+        "stages": {"r1": 0.34, "r2": 0.30, "r3": 0.08, "r4": 0.08},
+        "r0_clean_miss": 25,
+        "r0_wrong_or_ddisp": 8,
+        "r4_conversion_to_pass": "1/4 (25.0%: s=75231 PASS 202p; 3 near-misses r4=6p, 14p, 22p)",
+        "wrong_object_grasp_rate": 0.18,
+        "distractor_lifted_rate": 0.0,
+        "physics_integrity_pass": true,
+        "anti_cheat_pass": true,
+        "latency_ms": {"p50": 2.8043, "p95": 212.6525},
+        "episodios_destacados_r4": [
+          {"seed": 75231, "subtype": "ood_openvocab", "instruction": "Take the scarlet cube with the right gripper and hand it cleanly to the left gripper.", "result": "PASS (r4_consec=202, target_end_z=0.2474m, distractor_disp=0.000m)"},
+          {"seed": 75481, "subtype": "ood_compositional", "instruction": "Lift the green block with the right hand and pass it to the left arm.", "result": "NEAR_PASS (r4_consec=22/25, solto a 3 pasos del umbral, distractor_disp=0.000m)"},
+          {"seed": 75351, "subtype": "ood_openvocab", "instruction": "Select only the crimson cube, lift it with the right arm, and pass it to the left gripper.", "result": "NEAR_PASS (r4_consec=14/25, distractor_disp=0.000m)"},
+          {"seed": 75291, "subtype": "ood_openvocab", "instruction": "Take the orange cylinder with the right gripper and hand it cleanly to the left gripper.", "result": "NEAR_PASS (r4_consec=6/25, color completamente nuevo 'orange', distractor_disp=0.000m)"}
+        ]
+      },
+      {
+        "etiqueta": "SmolVLA_R2_ExpertOnly (0.91 epocas, loss=0.012)",
+        "fuente": "reports/eval_p1b_vla_r2_expert_50ep.json",
+        "dataset": "aloha_e1e_vla_id_1100 (0.91 epocas, loss=0.012)",
+        "passed": "2/50 (4.0%)",
+        "ood_compositional": {"pass": "1/25 (4.0%)", "r1": 5, "r2": 3, "r3": 2, "r4": 2, "wrong_grasp": 9, "distractor_lifted": 3},
+        "ood_openvocab": {"pass": "1/25 (4.0%)", "r1": 10, "r2": 8, "r3": 2, "r4": 2, "wrong_grasp": 3, "distractor_lifted": 0},
+        "stages": {"r1": 0.30, "r2": 0.22, "r3": 0.08, "r4": 0.08},
+        "r0_clean_miss": 24,
+        "r0_wrong_or_ddisp": 11,
+        "r4_conversion_to_pass": "2/4 (50.0%)",
+        "wrong_object_grasp_rate": 0.24,
+        "distractor_lifted_rate": 0.06,
+        "physics_integrity_pass": true,
+        "anti_cheat_pass": true,
+        "latency_ms": {"p50": 3.7195, "p95": 3.903}
+      },
+      {
+        "etiqueta": "Diffusion_Policy_R1",
+        "fuente": "models/p1b_prev_judges/eval_p1b_diffusion_judge50.json",
+        "dataset": "aloha_e1e_vla_id_400",
+        "passed": "0/50 (0.0%)",
+        "stages": {"r1": 0.0, "r2": 0.0, "r3": 0.0, "r4": 0.0},
+        "r0_clean_miss": 50,
+        "wrong_object_grasp_rate": 0.0,
+        "distractor_lifted_rate": 0.0,
+        "physics_integrity_pass": true,
+        "anti_cheat_pass": true,
+        "latency_ms": {"p50": 0.4069, "p95": 150.1419}
+      }
+    ]
+  },
+  "resumen_ejecucion_r4_bloque_3": {
+    "dataset_r4": {
+      "s3_uri": "s3://alsi-gauntlet-v2-r4-tmp-286096041308-us-east-2/datasets/aloha_e1e_vla_id_2560.tar",
+      "n_episodes": 2560,
+      "n_frames": 1152000,
+      "flag_calidad": "--clean-handoff (punto encuentro determinista +-4-5mm, hover 17.5cm)",
+      "anti_leak": "disjoint_assert_passed=True, seeds [10001..23444]",
+      "costo_usd": 1.8838
+    },
+    "ola_1_5usd80": {
+      "smolvla_full_b1_b2": "bs=8, lr=5e-5, steps=21K (0.14 ep, SM=79.6%, 31 smp/s, loss=0.022) -> val20 pico 1/10 synth_OOD, 1/10 ID; deriva distr_viol 10% (012k) -> 35% (018k).",
+      "act_r34_b1_b2": "bs=24, SM=98.3%, 66 smp/s, 16K steps (0.34 ep, loss=0.050) -> judge50 3/50 (6.0%), phys=True, ac=True.",
+      "smolvla_lora_b1": "rc=1 en 52s ($0.07) por regex connector\\..* sobre SmolVLMSimpleMLP; diagnosticado en #1348 y corregido en #1349."
+    },
+    "ola_2_6usd99_100pct_smolvla_10_de_10_ok": {
+      "vla_exp_b1_b2": {"gpu_sm_pct": "96.1-97.7%", "vram_gb": "6.0-6.1", "steps": "10K (bs=32, 0.29 ep, loss=0.020)", "val16": "val_synth_ood=2/8, val_id=1/8 (n_act_25), distr_viol=6.25%", "judge50": "1/50 (2.0%), r1=34%, r2=30%, wrong=18%, dlift=0%"},
+      "vla_lora_b1_b2": {"gpu_sm_pct": "94.4-97.1%", "vram_gb": "5.4-5.5", "steps": "11K (bs=32, r=32 alpha=64, 0.29 ep, loss=0.023, regex fijo + auto-merge standalone OK)", "val16": "val_synth_ood=1/8, val_id=0/8 (n_act_15), distr_viol=18.75%"},
+      "vla_full_b1_b2": {"gpu_sm_pct": "97.5%", "vram_gb": "7.3", "steps": "10K desde 012000 (bs=24, lr=3e-5, 0.21 ep, loss=0.018)", "val16": "val_synth_ood=0/8, val_id=0/8 (n_act_15), distr_viol=6.25%"},
+      "decision_compuerta": "HARD_CUT_AFTER_STAGE1_VAL16 (ninguna rama alcanzo val_id>=3/8 AND val_synth_ood>=3/8 -> $13.01 ahorrados del tope $20.00 de Ola 2)"
+    }
+  },
+  "causas_raiz_fisicas_y_arquitectonicas_r5": [
+    {
+      "id": "P1B-R4-GAP-01",
+      "severidad": "P0",
+      "titulo": "Cuello de resolucion espacial 8x8 de SigLIP en SmolVLA sobre camara unica cenital sin camara de muneca",
+      "evidencia": "SmolVLA R4 W2 alcanzo r1=34%, r2=30% con 0% distractor_lifted (superando a ACT en identificacion semantica y seguridad!), pero tuvo 25/50 r0_clean_miss y colapso en transferencia aerea (r2=15 -> r3=4 -> pass=1, con 3 near-misses soltando a r4=6, 14 y 22 pasos). Igual patron en R2 a 0.91 epocas (loss=0.012, r0_miss=24/50, 2/50).",
+      "mecanismo": "SigLIP 512x512 con pixel_shuffle 4x4 entrega ~64 tokens visuales (~8x8 sobre mesa 640x480 = 1 token cada 8-10 cm vs cubo 4 cm). Sin vista cercana de muneca (wrist_right/wrist_left) y sin temporal ensembling (solo receding horizon n_act=15/25), el experto de flujo no resuelve la alineacion sub-centimetrica requerida para el agarre inicial ni el acoplamiento bimanual aereo.",
+      "solucion_ronda_5": "1) Anadir camaras de muneca (wrist_right + wrist_left) en v3 del entorno para precision sub-milimetrica en agarre y entrega; 2) Habilitar temporal ensembling / accion a 10-20 Hz en el flujo VLA o usar VLA de mayor resolucion espacial (pi0/OpenVLA-OFT sin pixel_shuffle agresivo); 3) Arquitectura modular jerarquica: VLM grounding open-vocab -> politica visuo-motora fina (ResNet/ViT sin compresion 4x4)."
+    },
+    {
+      "id": "P1B-R4-GAP-02",
+      "severidad": "P0",
+      "titulo": "Ceguera lexica estructural de ACT en el 50% del examen (25/50 ood_openvocab)",
+      "evidencia": "aloha_e1e_vla_env.py:142-175 solo activa vec[0..3] para {'red','blue','green','yellow'}. En ood_openvocab ('orange','purple','cyan','scarlet','cobalt','emerald','amber',etc.), vec[0..3]=[0,0,0,0], resultando en wrong_grasp=48% (R2 long) y 44% (R4 W1).",
+      "solucion_ronda_5": "Reemplazar encode_instruction_conditioning por embeddings congelados CLIP/SigLIP text + vision (FiLM/cross-attention sobre feature maps espaciales 15x20 de ResNet34) para combinar la precision motora de ACT (87.5% conversion r4->PASS) con generalizacion real de color/forma open-vocab."
+    },
+    {
+      "id": "P1B-R4-GAP-03",
+      "severidad": "P1",
+      "titulo": "Escala de computo en L4/A10G vs 1.152M frames de dataset multi-objeto",
+      "evidencia": "Pese a alcanzar 96-98% SM en Ola 2, b1+b2 sobre 2,560 demos cubrieron solo 0.21-0.29 epocas (~10K pasos). Aun asi, como R2 Expert-Only a 0.91 epocas (loss=0.012) ya confirmo el mismo techo estructural de 2/50 (4.0%), la compuerta anti-quema evito correctamente quemar $13-$24 adicionales sin resolver GAP-01.",
+      "solucion_ronda_5": "Usar L40S/A100/H100 (3x-5x throughput bf16) una vez resuelto GAP-01 (camaras wrist + alta resolucion espacial)."
+    }
+  ],
+  "analisis_finops_roi_bloque_3": {
+    "gasto_dataset_2560_usd": 1.8838,
+    "gasto_ola_1_usd": 5.7965,
+    "gasto_ola_2_usd": 6.991,
+    "gasto_total_bloque_3_usd": 14.6713,
+    "ahorro_compuerta_ola_2_usd": 13.009,
+    "saldo_libre_p1_manipulation_usd": 24.8378,
+    "saldo_libre_campana_total_usd": 32.4254,
+    "closing_reserve_intocable_usd": 5.0
+  },
+  "referencias_previas": [
+    "reports/failure_autopsy_gauntlet_p1b_wave1.json",
+    "reports/PHASE_R4_P1B_DONE.json",
+    "reports/PHASE_R4_P1B_W2_DONE.json"
+  ]
+}

@@ -12,22 +12,22 @@ Every evaluation script and protocol specification in [`judge/`](judge/) is seal
 
 ---
 
-## 1. Sealed Headline Results (Round 1 → Round 2 · 300 Unseen Seeds)
+## 1. Sealed Headline Results (Round 1 → Round 4 Final · 300 Unseen Seeds)
 
 All scores below come from unmodified single-shot executions of the sealed judges on unseen seeds (disjoint from training `[10001..25000]` and internal validation `[2000..2999]`), paired with mandatory frame-strip visual audits (`0` fake motion).
 
-| Pillar / Suite | Task & Physical Regime | Round 1 | Round 2 (Final) | Key Verified Metrics | Official Verdict |
+| Pillar / Suite | Task & Physical Regime | Round 1 | Final (Round 4) | Key Verified Metrics | Official Verdict |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | **P3 · Cross-Engine `Go2 Rough`** | MuJoCo C → **Genesis 1.5.1** zero-shot (`12-DoF`, no retraining) | `50/50 (100.0%)` | **`50/50 (100.0%)`** | `push_recovery=100%`, `path=16.67 m`, `max_obs_diff=4.77e-8`, `mass_diff=0.0`, CPU `p50=0.052 ms` | **`CERTIFIED`** |
 | **P3 · Cross-Engine `G1 Rough`** | MuJoCo C → **Genesis 1.5.1** zero-shot (`29-DoF`, no retraining) | `42/50 (84.0%)` | **`42/50 (84.0%)`** | `push_recovery=86%`, `path=10.28 m`, `max_obs_diff=2.96e-8`, `mass_diff=0.0`, CPU `p50=0.055 ms` | **`CERTIFIED`** |
 | **P2A · `G1` Get-Up Adversarial** | Stand up from 4 fallen poses (`supine/prone/left/right`) + walk ≥2 m + 2 pushes (`45–80 N`) | `0/50 (0.0%)` | **`35/50 (70.0%)`** | Single hierarchical `.onnx` (`Get-Up` + `Walk-Push`), selected on `val500` (`367/500 = 73.4%`, `0/500` violations). On `judge50`: **`50/50 phys_ok`**, `max_jump=0.0787 m < 0.08 m`, `r1=100%`, `r2=96%`, `r3=92%`, `r4=88%`, `p50=0.074 ms` CPU | **`CERTIFIED`** |
-| **P1A · `E1D` ALOHA Adversarial** | 6-phase bimanual cycle under live object shift (`2.5–5 cm`) + gripper push (`12–22 N`) | `7/50 (14.0%)` | **`23/50 (46.0%)`** *(R3; R2: 21/50)* | `3.3×` gain (`ACT ResNet34 c50 kl=1.2 te_002`, 1,330 scripted demos incl. 450 hard-coaxial). `48/50 phys_ok`, `r1=r2=100%`, `r3=94%`, `r4=r5=48%`, `regrab=100%`, `max_jump=0.0318 m` (`val20: 12/20, 20/20 phys`). | `REJECTED` *(below 28/50 & 2/50 jumps > 25 mm)* |
-| **P1B · `E1E` VLA OOD (3-Way)** | Language-conditioned manipulation + active distractor (`25` compositional + `25` open-vocab OOD) | `5/50 (10.0%)` | **`7/50 (14.0%)`** | `ACT 7/50` > `SmolVLA 2/50` (`2×`) > `Diffusion 0/50` (1,100 scripted ID demos). All `phys=True`, `anti_cheat=True`. See §2. | `REJECTED` *(below 25/50)* |
-| **P2B · `G1` Loco-Manipulation** | Rough walk → weld-free (`neq=0`, `μ≤1.20`) bimanual grasp of `1–4 kg` box → push → deposit | `0/50 (0.0%)` | **`0/50 (0.0%)`** | `r1` reach improved `74% → 100% (50/50)`; `max_box_single_step_jump_m` reduced **`19,248×`** (`265,422 m → 13.79 m`) | `REJECTED` *(0/50 full cycle)* |
+| **P1A · `E1D` ALOHA Adversarial** | 6-phase bimanual cycle under live object shift (`2.5–5 cm`) + gripper push (`12–22 N`) | `7/50 (14.0%)` | **`28/50 (56.0%)`** | `4.0×` gain (`ACT ResNet34 kl=1.2 te_002`, `1,920` ultra-smooth scripted demos). **`50/50 phys_ok`** (`max_jump=0.0137 m <= 0.025 m`), `r1=r2=100%`, `r3=96%`, `r4=r5=76%`, `regrab=100%`, `anti_cheat=True`, `p50=9.77 ms` | **`CERTIFIED`** |
+| **P1B · `E1E` VLA OOD (3-Way)** | Language-conditioned manipulation + active distractor (`25` compositional + `25` open-vocab OOD) | `5/50 (10.0%)` | **`7/50 (14.0%)`** | `ACT 7/50` > `SmolVLA 2/50` *(R4 2,560-demo ablation: `0.0%` distractor lifts, `r1=34%`, `r2=30%`)* > `Diffusion 0/50`. All `phys=True`, `anti_cheat=True`. See §2 & [`failure_autopsy_gauntlet_p1b_r4.json`](results/failure_autopsy_gauntlet_p1b_r4.json). | `NOT CERTIFIED` *(below 25/50)* |
+| **P2B · `G1` Loco-Manipulation** | Rough walk → weld-free (`neq=0`, `μ≤1.20`) bimanual grasp of `1–4 kg` box → push → deposit | `0/50 (0.0%)` | **`2/50 (4.0%)`** | `r1=100%`, `r2=60%`, `r3=26%`, `r4=20%`; 2 verified full physical demos (`s=73021`: `2.32 kg + 69.6 N` push; `s=73141`: `2.03 kg + 68.6 N` push; ONNX CPU `p50=0.21 ms`); `36/50` physics-clean (`14/50` box jumps on `2.68–3.94 kg`). See [`failure_autopsy_gauntlet_p2b.json`](results/failure_autopsy_gauntlet_p2b.json). | `NOT CERTIFIED` *(below 30/50 & 14/50 box jumps)* |
 
-- **Aggregate episodes solved:** `104 / 300 (34.7%)` → **`157 / 300 (52.3%)`** (`+53` episodes, `+17.6 pp`).
-- **Certified suites:** `3 / 6` (`P3_GO2`, `P3_G1`, `P2A`) — `2 / 5` complete pillars (`P3` and `P2A`).
-- *(Note: Round 3 completed on `P1A` (1,330 demos incl. 450 hard-coaxial): `ResNet34 c50 kl=1.2` `23/50` (`48/50 phys_ok`), `ResNet18 c50 kl=0.5` `23/50` (`47/50 phys_ok`), `ResNet18 c50 kl=1.2` `22/50` (`48/50 phys_ok`).)*
+- **Aggregate episodes solved:** `104 / 300 (34.7%)` → **`164 / 300 (54.7%)`** (`+60` episodes, `+20.0 pp`).
+- **Certified suites:** **`4 / 6`** (`P3_GO2`, `P3_G1`, `P2A`, `P1A`) — **`3 / 5` complete pillars** (`P3`, `P2A`, `P1A`).
+- **FinOps discipline:** total audited cloud spend across Rounds 1–4 = **`$132.57 / $165.00` cap** (`$32.43` saved via early anti-burn cutoffs on `P2B` at `$1.75` and `P1B` Wave 2 at `$6.99`; post-campaign burn = **`$0.00/h`** and **`$0.00/mo`**).
 
 ---
 
@@ -41,7 +41,7 @@ Source: [`results/benchmark_p1b_act_vs_diffusion_vs_smolvla.json`](results/bench
 | **SmolVLA** | `lerobot/smolvla_base` (`450M`, **`train_expert_only=True`**, no LoRA, `bs=24`) | **`2/50 (4.0%)`** *(R1: 1/50, `2×`)* | `4.0%` *(R1: 0.0%)* | `4.0%` *(R1: 4.0%)* | **`30.0%`** | **`24.0%`** | **`6.0%`** | `3.72 ms` |
 | **Diffusion Policy** | UNet DDIM (`12` steps, R1 baseline) | `0/50 (0.0%)` | `0.0%` | `0.0%` | `0.0%` | `0.0%` | `0.0%` | `0.41 ms` |
 
-**Key scientific takeaway:** Although `ACT` won overall completion (`7/50` vs `2/50`) because of superior mid-air bimanual handover (`r3=r4=16%` vs `8%`), **`SmolVLA` with a frozen VLM (`train_expert_only=True`) achieved the highest correct-object grasp rate (`30.0%` vs `26.0%`) and lifted `4.7×` fewer distractors (`6.0%` vs `28.0%`)**. Unfreezing `SmolVLM2` at `lr=1e-4` (`train_expert_only=False`) caused catastrophic forgetting of OOD language grounding (`r1` dropped from `28% → 10%`, `0/50`).
+**Key scientific takeaway:** Although `ACT` won overall completion (`7/50` vs `2/50`) because of superior mid-air bimanual handover (`r3=r4=16%` vs `8%`), **`SmolVLA` with a frozen VLM (`train_expert_only=True`) achieved stronger semantic grounding and distractor safety (`30.0%` `r1`, `4.7×` fewer distractor lifts in R2; and in Round 4 on `2,560` clean-handoff demos, `r1=34.0%`, `r2=30.0%`, `wrong_grasp=18.0%`, and `0.0%` distractor lifts across all 50 OOD seeds)**. Full Round 4 ablation (Expert-Only, LoRA `r=32`, and Full Ultra-Low-LR) confirmed that `SmolVLA`'s frozen `8×8` SigLIP spatial grid without wrist cameras bottlenecks fine mid-air handover (`r2=30% → r3=8%`), documented in [`results/failure_autopsy_gauntlet_p1b_r4.json`](results/failure_autopsy_gauntlet_p1b_r4.json).
 
 ---
 
@@ -53,10 +53,10 @@ Source: [`results/benchmark_p1b_act_vs_diffusion_vs_smolvla.json`](results/bench
    Removing a spurious `Clip[-5, 5]` node (since Brax `running_statistics.normalize` defaults to `max_abs_value=None`) restored exact numerical parity (`1.0e-6 – 2.5e-5`) at `0.03–0.07 ms` CPU inference.
 3. **Single-ONNX Hierarchical Control for `P2A` (`0/50 → 35/50` `CERTIFIED`):**
    Mixing a high-gain stand-up policy (`action_scale=1.5`) with push-resistant locomotion in one flat network caused instability during standing transitions. Packaging two skills (`Get-Up` + frozen `TRL5 G1_ROUGH`, with `3×` / `1/3` action-scale matching) inside a **single self-contained ONNX graph** with smooth gating (`up_thresh=0.78`, `up_slope=22.0`), immediate handoff (`cmd_ramp=0.0`), reinforced catapult penalty (`-80` above `0.028 m`), and a causal slew-rate limiter (`max_delta=0.095`) eliminated catapult violations (`0/500` on `val500`, `50/50 phys_ok` on `judge50`, `max_jump=0.0787 m < 0.08 m`).
-4. **Adversarial Recovery & Temporal Ensembling (`P1A`, `7/50 → 21/50`):**
-   Scaling clean demonstrations to `860` episodes, using `chunk_size=50` (outperforming `75`), and switching from open-loop / `receding_25` to `temporal_ensemble_coeff=0.01` (`n_action_steps=1`) tripled full-cycle completion (`7/50 → 21/50`), achieved `100%` `r4→r6` conversion (`21/21`), and cut single-step object-jump violations (`> 25 mm`) from `14/50` (R1) to `2/50` (`48/50 phys_ok`).
-5. **Weld-Free Contact Stability (`P2B`):**
-   Softening box-contact `solref` to `0.016 1.2` (`neq=0`, `μ=1.15`) and decoupling approach (`TRL5 G1_ROUGH`) from bimanual grasp raised `r1` reach from `74% → 100% (50/50)` and lowered peak single-step box jump by **`19,248×`** (`265,422 m → 13.79 m`), while full-cycle lift-carry-deposit remains an open research problem (`0/50`).
+4. **Adversarial Recovery, Ultra-Smooth Data & Temporal Ensembling (`P1A`, `7/50 → 28/50` `CERTIFIED`):**
+   Scaling to `1,920` ultra-smooth coaxial demonstrations (`--max-jump-m 0.014`) with `ACT ResNet34` (`kl=1.2`, `chunk_size=50`) and `temporal_ensemble_coeff=0.02` quadrupled full-cycle completion (`7/50 → 28/50 = 56.0%`), achieved `100%` re-grasp after live `2.5–5 cm` object shifts, and eliminated **100%** of single-step jump violations (**`50/50 phys_ok`**, `max_single_step_obj_jump_m = 0.0137 m <= 0.025 m`).
+5. **Weld-Free Contact Stability & Phase-Masked Residual Control (`P2B`, `0/50 → 2/50` Honest Demo):**
+   Decoupling approach (`TRL5 G1_ROUGH`) from bimanual friction grasp (`neq=0`, `μ<=1.19`) with a phase-masked residual ONNX controller (`0.21 ms` CPU) lifted `r1` reach to `100%`, `r2` bimanual grasp from `0% → 60%`, `r3` lift to `26%`, and proved the first two weld-free full-cycle physical carries and deposits (`s=73021`: `2.32 kg + 69.6 N` push; `s=73141`: `2.03 kg + 68.6 N` push), while remaining honestly `NOT CERTIFIED` (`2/50 < 30/50`, `14/50` box jumps on `2.68–3.94 kg` boxes; see [`results/failure_autopsy_gauntlet_p2b.json`](results/failure_autopsy_gauntlet_p2b.json)).
 
 ---
 
@@ -82,7 +82,7 @@ bash verify_locks.sh
 ```text
 alsi-gauntlet-public/
 ├── judge/                  # 8 byte-for-byte SHA-256 sealed judge scripts + GAUNTLET_LOCK.sha256
-├── results/                # Sealed certificates (cert_*.json), P1B 3-way benchmark, P2B R2 summary
+├── results/                # Sealed certificates (cert_*.json), P1B 3-way benchmark, P2B/P1B R4 autopsies
 ├── evidence/               # 2x3 audited visual strips (matching strip_sha256 where applicable)
 ├── verify_locks.sh         # One-command cryptographic integrity verifier
 ├── LICENSE                 # MIT License
@@ -93,13 +93,17 @@ alsi-gauntlet-public/
 
 ## 6. Visual Evidence Strips
 
-| P3 Cross-Engine (Go2 50/50 · G1 42/50) | P2A G1 Get-Up (35/50 CERTIFIED) |
+| Master Showcase 1080p QA (`4/6` Certified · `164/300`) | Pitch 90s Executive Reel QA (`75.9 s`) |
 | :---: | :---: |
-| ![Showcase R2 Strip](evidence/showcase_v2_r3_strip.png) | ![P2A Strip](evidence/p2a_g1_getup_judge_strip.png) |
+| ![Showcase R4 Strip](evidence/showcase_v2_r4_strip.png) | ![Pitch 90s R4 Strip](evidence/pitch_90s_r4_strip.png) |
 
-| P1A Adversarial (23/50, 0-slip) | P1B VLA OOD (ACT 7/50) |
+| P1A Adversarial (`28/50` CERTIFIED · `50/50 phys_ok`) | P2B Loco-Manipulation (`2/50` Honest Demo · `2.32 kg + 69.6 N`) |
 | :---: | :---: |
-| ![P1A Strip](evidence/p1a_e1d_adversarial_strip.png) | ![P1B Strip](evidence/p1b_e1e_vla_ood_strip.png) |
+| ![P1A R4 Strip](evidence/p1a_e1d_adversarial_strip.png) | ![P2B R4 Strip](evidence/p2b_g1_locomanip_strip.png) |
+
+| P2A G1 Get-Up (`35/50` CERTIFIED) | P1B VLA OOD (`ACT 7/50` Honest Demo) |
+| :---: | :---: |
+| ![P2A Strip](evidence/p2a_g1_getup_judge_strip.png) | ![P1B Strip](evidence/p1b_e1e_vla_ood_strip.png) |
 
 ---
 

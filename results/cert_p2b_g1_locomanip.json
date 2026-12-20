@@ -2,7 +2,7 @@
   "certificate_schema": "2.0.0",
   "project": "alsi-gauntlet-v2",
   "issued_by": "automated_audit_verifier",
-  "issued_at_utc": "2026-12-14T22:41:25.218348+00:00",
+  "issued_at_utc": "2026-12-19T17:05:03.124337+00:00",
   "pillar_id": "P2B_G1_LOCOMANIP",
   "suite_key": "p2b_g1_locomanip",
   "final_status": "REJECTED_INTEGRITY_OR_ANTI_CHEAT_VIOLATION",
@@ -23,14 +23,14 @@
   },
   "visual_audit": {
     "tool_used": "read_file",
-    "strip_path": "reports/p2b_g1_locomanip_judge_strip.png",
-    "strip_sha256": "b3641e22fafa12a8622d670df93ac32b70edf82795a7f24b2995a68e43771d27",
+    "strip_path": "reports/p2b_g1_locomanip_strip.png",
+    "strip_sha256": "9b2311515e455f2d346407261c6520152b8e4282deeede6f75b4b97e742075ca",
     "verdict": "PASS",
-    "human_eye_notes": "6/6 fotogramas inspeccionados con read_file (Seed 73001, caja libre 2.72kg, neq=0): G1 camina erguido (z=0.68-0.76m, up_z=0.90-0.98) hacia Estacion A (r1=74% en 50 semillas) sin weld ni pegamento; pierde equilibrio al intentar agarre (0/50 completo honesto, 0 fake motion).",
-    "reality_advocate_ref": "coordinator-visual-audit-read_file-2026-12-14-p2b"
+    "human_eye_notes": "DOBLE SELLO VISUAL READ_FILE (automated_audit_verifier + independent_review_gate #1341): DEMO SEED 73021 PASS (0 VETO P0 FAKE MOTION) | BALANCE OFICIAL 50 SEMILLAS: NO CERTIFICADO (2/50 = 4.0% < 60.0%, physics_integrity_pass=False con 36/50 limpios y 14/50 teleports en cajas 2.68-3.94kg, max_box_single_step_jump_m=22.0306m). Tira oficial judge50 (reports/p2b_g1_locomanip_strip.png, Seed 73021, 2.32kg, Push=69.6N, neq=0, mu<=1.19): #1 MARCHA A (t=2.90s) aproximacion erguida z=0.77m up_z=1.00; #2 AGARRE r2 (t=5.78s) compresion bimanual fisica pura con ambas palmas (0 weld, 0 penetracion, torso erguido up_z=0.99); #3 PUSH CARGA (t=11.76s) rodeo de Mesa A cargando 2.32kg absorbiendo empuje lateral real 69.6N sin caer ni soltar; #4 TRANSITO B (t=13.54s) llegada a Mesa B; #5 DEPOSITO (t=15.26s) apoyo estable v_box=0.000m/s + apertura y retiro de brazos; #6 FINAL r5 (t=29.98s, SUCCESS) caja inmovil 757 pasos (15.1s, JumpMax=0.029m) y G1 de pie. Clip estudio 1080p (videos/cinema_1080p/p2b_r4_1080p.mp4 1920x1080@30fps 540f 18.0s mean_diff=4.352 frozen=False + p2b_r4_1080p_qa.png): 6 fases limpias, 0 colision HUD. Progreso real documentado vs R2: r1 74%->100%, r2 0%->60%, r3 0%->26%, r4 0%->20%, r5 0/50->2/50 (s=73021 2.32kg 69.6N y s=73141 2.03kg 68.6N), ONNX CPU 1 hilo p50=0.2125ms p95=0.2435ms (<1.0ms). Modelo: models/champions/p2b_r4_residual_ph23/p2b_g1_locomanip_policy.onnx (sha256=f28b69e1...320cbea). Badge obligatorio en showcase: AMBAR NO CERTIFICADO - DEMO REAL.",
+    "reality_advocate_ref": "#1341 APROBADO_VIDA_REAL (demo Seed 73021) / NOT_CERTIFIED (50ep)"
   },
   "eval_report_path": "reports/eval_p2b_g1_locomanip_50ep.json",
-  "eval_report_sha256": "ffa9abc9aa415ce640ab71493e80ac4ecd41022bd03174cd39451c7416f61f9c",
+  "eval_report_sha256": "fe3754c95b09aae0ae7f7806c94ad0c54febb559c2a6cdc5130fda1ade05fbfc",
   "gauntlet_lock_verified": {
     "gauntlet_protocol_spec.json": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
     "make_strip.py": "d1958b44c8ac2a1a317ef4f68aef3ef7cf8c9962ea77e769b32569910ff53a0b",
@@ -42,25 +42,25 @@
     "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
   },
   "key_metrics": {
-    "binary_success_rate": 0.0,
-    "passed_episodes": 0,
+    "binary_success_rate": 0.04,
+    "passed_episodes": 2,
     "n_episodes": 50,
     "stage_rates": {
-      "r1_rate": 0.74,
-      "r2_rate": 0.0,
-      "r3_rate": 0.0,
-      "r4_rate": 0.0,
-      "r5_rate": 0.0
+      "r1_rate": 1.0,
+      "r2_rate": 0.6,
+      "r3_rate": 0.26,
+      "r4_rate": 0.2,
+      "r5_rate": 0.04
     },
     "aggregate_metrics": {
       "mean_box_mass_kg": 2.557,
-      "mean_carry_push_n": 0.0,
-      "mean_deposit_terminal_consec": 0.0,
-      "max_box_single_step_jump_m": 265422.433
+      "mean_carry_push_n": 24.6,
+      "mean_deposit_terminal_consec": 28.82,
+      "max_box_single_step_jump_m": 22.0306
     },
     "latency_ms": {
-      "p50": 0.0413,
-      "p95": 0.0474,
+      "p50": 0.2125,
+      "p95": 0.2435,
       "pass_lt_1ms": true
     },
     "physics_engine": "mujoco_c_float64",
