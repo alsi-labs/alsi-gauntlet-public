@@ -1,0 +1,18 @@
+{
+  "certificate_id": "CERT_ALSI_VANGUARD_V3_PARCEL_NEURAL_20261223",
+  "issued_utc": "2026-12-23T22:22:25Z",
+  "status": "CERTIFIED_VANGUARD_V3_NEURAL_READY",
+  "visual_audit": "APROBADO_VIDA_REAL (read_file 6/6 PASS)",
+  "privileged_state_used": false,
+  "run_name": "v3_parcel_r18_c32",
+  "backbone": "resnet18",
+  "chunk_size": 32,
+  "inference_mode": "te_002",
+  "checkpoint": "models_neural/champion_v3_parcel_r18_c32.pt",
+  "checkpoint_sha256": "b46c7b4ccd255701f2776314486c4bb722cb832e5d9b9d562cbae94ab183b285",
+  "ood_shifts_evaluated": 20,
+  "parcels_sorted_ok": "39/40 (97.5%)",
+  "full_shifts_simultaneous_ok": "19/20 (95.0%)",
+  "phys_ok_shifts": "20/20",
+  "video_1080p_sha256": "a9cfc647118e8ad71f83957036f527d8380dbe5103b4d3e84d3bba4aad85c489"
+}

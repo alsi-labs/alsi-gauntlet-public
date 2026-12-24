@@ -1,0 +1,38 @@
+{
+  "certificate_id": "CERT_ALSI_VANGUARD_V3_QUAD_ENGINE_SUPERMIMIC_20261223",
+  "issued_utc": "2026-12-23T22:22:25Z",
+  "status": "CERTIFIED_VANGUARD_V3_QUAD_ENGINE",
+  "visual_audit": "APROBADO_VIDA_REAL (read_file 6/6 PASS)",
+  "policy_onnx": "unitree_g1_rough_policy.onnx",
+  "policy_onnx_sha256": "a48a7dbd57954af2bfe4d9ef08259a570152659bdf2c602c2b9537d53d164742",
+  "zero_weight_changes": true,
+  "seeds_evaluated": 50,
+  "push_range_n": [
+    83.0,
+    139.0
+  ],
+  "engines_summary": {
+    "motor_1_mujoco_c": {
+      "success": "45/50 (90.0%)",
+      "mean_dist_m": 7.63
+    },
+    "motor_2_genesis_1_5_1": {
+      "success": "42/50 (84.0%)",
+      "source_cert": "alsi-gauntlet-v2/reports/cert_p3_cross_engine_g1.json"
+    },
+    "motor_3_nvidia_newton_mjwarp_cuda": {
+      "success": "42/50 (84.0%)",
+      "mean_dist_m": 8.64,
+      "max_obs0_diff_vs_mujoco": 0.0
+    },
+    "motor_4_skild_ai_solver_steel_cuda": {
+      "success": "44/50 (88.0%)",
+      "mean_dist_m": 9.0,
+      "max_obs0_diff_vs_mujoco": 0.0
+    }
+  },
+  "showcase_common_pass_seed": 71021,
+  "common_pass_count_3_live": 39,
+  "quad_2x2_video_1080p_sha256": "3298f05fb831ad7873ccab0ecfc3468d5eb9ecc22a83712dda520bf01845f3f1",
+  "master_showcase_video_1080p_sha256": "13de00c88536017f6f38ac0da4327cba856b61684ac61188aee3556c7ba2dd59"
+}

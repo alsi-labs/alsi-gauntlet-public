@@ -1,0 +1,56 @@
+{
+  "certificate_id": "CERT_ALSI_VANGUARD_V3_DEX_NEURAL_20261223",
+  "issued_utc": "2026-12-23T22:22:25Z",
+  "status": "CERTIFIED_VANGUARD_V3_NEURAL_READY",
+  "visual_audit": "APROBADO_VIDA_REAL (read_file 6/6 PASS)",
+  "vanguard_lock_sha256_intact": true,
+  "privileged_state_used": false,
+  "sensors": [
+    "cam_front_rgb",
+    "cam_wrist_rgb",
+    "tactile_5x8x8",
+    "qpos_24",
+    "qvel_24",
+    "tactile_forces_6"
+  ],
+  "strict_100pct_phys_champion": {
+    "run_name": "v3_dex_r34_c40",
+    "backbone": "resnet34",
+    "chunk_size": 40,
+    "inference_mode": "receding_12",
+    "checkpoint": "models_neural/champion_v3_dex_r34_c40.pt",
+    "checkpoint_sha256": "df555417f400cc2b073ffe45d37cff433432fdc412ba6d5ed71b530473c8890a",
+    "sealed_50eps_success": "46/50 (92.0%)",
+    "phys_ok": "50/50",
+    "tactile_verified": "50/50",
+    "mean_peak_active_fingers": 4.96,
+    "max_bottle_step_jump_m": 0.02762,
+    "stage_rates_pct": {
+      "r1_tactile_grasp": 100.0,
+      "r2_lifted": 100.0,
+      "r3_transported": 100.0,
+      "r4_placed_stable": 92.0
+    },
+    "video_1080p_sha256": "4ed6a6098ebdd3cba401223631f02a4c399825f1f8980836b373abff815781da"
+  },
+  "highest_success_variant": {
+    "run_name": "v3_dex_r18_c32",
+    "backbone": "resnet18",
+    "chunk_size": 32,
+    "inference_mode": "te_002",
+    "checkpoint": "models_neural/champion_v3_dex_r18_c32.pt",
+    "checkpoint_sha256": "b488ce382f8ca696c62987603b33c373f0a83b8dd6659002476537366f609e80",
+    "sealed_50eps_success": "48/50 (96.0%)",
+    "phys_ok": "49/50",
+    "tactile_verified": "50/50",
+    "mean_peak_active_fingers": 5.0,
+    "max_bottle_step_jump_m": 0.0422,
+    "stage_rates_pct": {
+      "r1_tactile_grasp": 100.0,
+      "r2_lifted": 100.0,
+      "r3_transported": 100.0,
+      "r4_placed_stable": 96.0
+    },
+    "video_1080p_sha256": "b6e9bf8d80b44fa0807b70bdd3b1227bf2f6be31cb9924cf73aa589212f341b8"
+  }
+}

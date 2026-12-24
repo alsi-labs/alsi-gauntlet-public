@@ -1,18 +1,37 @@
-# ALSI Gauntlet v2 — Cryptographically Locked Sim2Real & Physical AI Benchmark
+# ALSI Labs — Cryptographically Locked Sim2Real Benchmarks (Gauntlet v2 & Vanguard v3)
 
-[![Protocol Lock](https://img.shields.io/badge/SHA--256%20Lock-8%2F8%20Verified-brightgreen)](#reproducible-cryptographic-verification)
+[![Official Website](https://img.shields.io/badge/Website-alsilabs.com-0ea5e9)](https://alsilabs.com)
+[![Protocol Lock](https://img.shields.io/badge/SHA--256%20Locks-20%2F20%20Verified-brightgreen)](#reproducible-cryptographic-verification)
 [![TRL Ceiling](https://img.shields.io/badge/Sim%20Ceiling-TRL%204.0-blue)](#radical-honesty--scope)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
-**ALSI Gauntlet v2** is an anti-cheat, SHA-256-locked multi-engine evaluation suite for real-physics robotics policies across **5 pillars** (300 unseen, mathematically disjoint evaluation seeds) developed by **ALSI Labs LLC** (Columbus, Ohio).
+Official open-audit benchmark repository of **[ALSI Labs LLC](https://alsilabs.com)** (Columbus, Ohio · NVIDIA Inception Program Member · [Team](https://alsilabs.com/team) · [Investor Room](https://alsilabs.com/investors) · [Live SHA-256 Certificate Bundle](https://alsilabs.com/cert)).
+
+**ALSI Gauntlet v2** and **ALSI Vanguard v3** are anti-cheat, SHA-256-locked multi-engine evaluation suites for real-physics robotics policies across locomotion, quad-engine humanoid parity, 5-finger tactile dexterity, bimanual manipulation, and neural logistics.
 
 Every evaluation script and protocol specification in [`judge/`](judge/) is sealed with [`GAUNTLET_LOCK.sha256`](judge/GAUNTLET_LOCK.sha256) *before* policy training. No privileged object poses, kinematic welds (`neq=0`), or test-seed peeking are allowed. Failed or below-threshold pillars are published unmodified alongside certified suites.
 
-> **Companion Baseline (`alsi-baseline-v1`):** `347 / 350 (99.14%)` across 7/7 certified suites (`6/7` at `50/50 = 100.0%`, locomotion `200/200`, `600/600` adversarial pushes survived, `0.015–0.021 ms` CPU ONNX). The 200/200 locomotion champions (`Unitree Go2` and `Unitree G1`) serve as frozen zero-shot inputs to Pillar 3 and the walking skill of Pillar 2A below.
+> **Companion Baseline (`alsi-baseline-v1`):** `347 / 350 (99.14%)` across 7/7 certified suites (`6/7` at `50/50 = 100.0%`, locomotion `200/200`, `600/600` adversarial pushes survived, `0.015–0.021 ms` CPU ONNX). The 200/200 locomotion champions (`Unitree Go2` and `Unitree G1`) serve as frozen zero-shot inputs to Pillar 3, Pillar 2A, and Vanguard v3's Quad-Engine SuperMimic benchmark below.
 
 ---
 
-## 1. Sealed Headline Results (Round 1 → Round 4 Final · 300 Unseen Seeds)
+## 0. Newest Milestone — ALSI Vanguard v3 (`3/3` Pillars Certified · `$2.79` Audited AWS Spot)
+
+Audited certificates stored in [`results/vanguard_v3/`](results/vanguard_v3/) (`VANGUARD_LOCK.sha256`: `69074b51e5e6eb54...`, `20/20` cumulative locks verified across all three campaigns, `$0.00/hr` idle teardown). Watch the native 1080p showcase at **[alsilabs.com/#vanguard](https://alsilabs.com/#vanguard)**.
+
+| Vanguard v3 Pillar | Physical Regime & Embodiment | Sealed Score | Key Verified Metrics | AWS Spot Cost | Verdict |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| **Pillar 1 · Quad-Engine SuperMimic** | Exact same frozen `unitree_g1_rough_policy.onnx` (**0 weight changes**) on 50 unseen seeds `[71001..71491]` + 3 pushes (`83–139 N`) | **`4 / 4` Engines** | **MuJoCo C:** `45/50 (90%)` *(50/50 TRL-5)* · **Skild AI `SolverSteel` CUDA:** `44/50 (88%, 9.00 m, obs0_diff=0.0)` · **NVIDIA Newton 1.10 `MJWarp` CUDA:** `42/50 (84%, 8.64 m, obs0_diff=0.0)` · **Genesis 1.5.1 CUDA:** `42/50 (84%)` · `39/50` simultaneous 3-engine live pass | **`$0.48`** | **`CERTIFIED`** |
+| **Pillar 2 · `V3-DEX` 5-Finger Tactile Hand** | 100% neural `ACT-Tactile 24-DoF` on **Franka FR3 (7-DoF) + ORCA Hand v2 (17-DoF)** · dual RGB + `5×8×8` tactile arrays (`0` privileged state) on 50 sealed disjoint seeds `[81001..81491]` | **`46/50 (92%)` Strict · `48/50 (96%)` Peak** | `v3_dex_r34_c40` (`ResNet34`, `receding_12`): **`50/50 phys_ok`**, **`50/50 tactile_ok`**, `r1=r2=r3=100%`, `4.96/5` active fingers · `v3_dex_r18_c32` (`ResNet18`, `te_002`): `48/50 (96%)`, `49/50 phys_ok`, `5.0/5` fingers | **`$0.66`** | **`CERTIFIED`** |
+| **Pillar 3 · `V3-PARCEL` Neural Logistics** | 100% neural conveyor-to-dual-AGV sorting (yellow ICONVEY-style AGVs, `0` welds, `0` privileged state) across 20 unseen OOD shifts `[3101..3120]` (`40` parcels) | **`39 / 40 (97.5%)`** | `v3_parcel_r18_c32` (`ResNet18`, `te_002`): **`19/20 (95.0%)`** simultaneous full shifts, **`20/20 phys_ok`** | **`$0.62`** | **`CERTIFIED`** |
+
+| Quad-Engine 2×2 Parity (`4/4` Engines · `0` Weight Changes) | V3-DEX 5-Finger Tactile Neural (`92%` Strict / `96%` Peak) | V3-PARCEL Neural AGV Logistics (`39/40 = 97.5%`) |
+| :---: | :---: | :---: |
+| ![Vanguard v3 Quad-Engine](evidence/vanguard_v3_quad_2x2_qa_2x3.png) | ![Vanguard v3 DEX Neural](evidence/vanguard_v3_dex_r34_qa_2x3.png) | ![Vanguard v3 Parcel Neural](evidence/vanguard_v3_parcel_r18_qa_2x3.png) |
+
+---
+
+## 1. ALSI Gauntlet v2 — Sealed Headline Results (Round 1 → Round 4 Final · 300 Unseen Seeds)
 
 All scores below come from unmodified single-shot executions of the sealed judges on unseen seeds (disjoint from training `[10001..25000]` and internal validation `[2000..2999]`), paired with mandatory frame-strip visual audits (`0` fake motion).
 
