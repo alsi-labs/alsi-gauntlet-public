@@ -1,0 +1,151 @@
+{
+  "certificate_id": "CERT_ALSI_MULTISECTOR_M6_UR10E_ASSEMBLY_20261224",
+  "issued_utc": "2026-12-24T07:36:46Z",
+  "pilot": "M6_UR10E_ASSEMBLY_CAP04",
+  "robot_catalog_id": "#13 / #59",
+  "simulation_trl_ceiling": "TRL 4.0 (strictly simulation; industrial cell deployment requires ISO 10218/TS 15066 validation)",
+  "status": "CERTIFIED_MULTISECTOR_LOCAL",
+  "gate_threshold_pct": 85.0,
+  "sealed_seeds_spec": {
+    "count": 50,
+    "range": [
+      96001,
+      96491
+    ],
+    "disjoint_from_dev": true
+  },
+  "metrics": {
+    "success_count": 50,
+    "total_episodes": 50,
+    "success_rate_pct": 100.0,
+    "phys_ok_count": 50,
+    "force_safe_count": 50,
+    "mean_err_xy_mm": 5.853,
+    "p95_err_xy_mm": 7.487,
+    "mean_tilt_deg": 0.06,
+    "max_insert_force_n": 2.8,
+    "insert_force_limit_n": 35.0,
+    "eval_wall_time_s": 3.89
+  },
+  "visual_qa": {
+    "strip_path": "visuals/m6_ur10e_assembly_qa_2x3.png",
+    "strip_sha256": "debd5e0cf4f235b58377eba229102ef96b84389a27fa6aa30286d2e9556a5bf7",
+    "qa_seed": 96001,
+    "visual_audit_verdict": "APROBADO_VIDA_REAL (read_file 6/6 PASS: S96001 UR10e agarra perno, alinea coaxial a 3.6 mm, inserta y atornilla 180 deg a F_ins=2.0 N y tilt=0.0 deg dentro del bloque)"
+  },
+  "attribution": {
+    "alsi_labs_contribution": "Celda industrial UR10e en MuJoCo 4.2 con inserción coaxial en cavidad física real, giro controlado de husillo, límite mj_contactForce (<=35 N, 0 welds) y juez SHA-256 (50 eps).",
+    "upstream_sources": [
+      {
+        "upstream_repo": "huggingface/lerobot",
+        "upstream_url": "https://github.com/huggingface/lerobot.git",
+        "upstream_commit": "7b8becc3678ce997f3ed942d2f46db538642b266",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "haosulab/ManiSkill",
+        "upstream_url": "https://github.com/haosulab/ManiSkill.git",
+        "upstream_commit": "62ff3a5896b4d5b4cf0ac4c8d79afe600c9404a3",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "google-deepmind/mujoco",
+        "upstream_url": "https://github.com/google-deepmind/mujoco.git",
+        "upstream_commit": "bbfa7659b656209c2fe18b24a8df254b33f9cf15",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "newton-physics/newton",
+        "upstream_url": "https://github.com/newton-physics/newton.git",
+        "upstream_commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      }
+    ]
+  },
+  "episodes_sample_first5": [
+    {
+      "seed": 96001,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "force_safe": true,
+      "torque_turn_ok": true,
+      "seated_ok": true,
+      "err_xy_mm": 5.763,
+      "bolt_z_mm": 45.88,
+      "tilt_deg": 0.05,
+      "roll_delta_deg": 171.8,
+      "max_insert_force_n": 2.01,
+      "max_spindle_torque_nm": 5.727,
+      "final_vel_mps": 0.0003
+    },
+    {
+      "seed": 96011,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "force_safe": true,
+      "torque_turn_ok": true,
+      "seated_ok": true,
+      "err_xy_mm": 5.891,
+      "bolt_z_mm": 45.88,
+      "tilt_deg": 0.07,
+      "roll_delta_deg": 171.8,
+      "max_insert_force_n": 1.92,
+      "max_spindle_torque_nm": 5.727,
+      "final_vel_mps": 0.0001
+    },
+    {
+      "seed": 96021,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "force_safe": true,
+      "torque_turn_ok": true,
+      "seated_ok": true,
+      "err_xy_mm": 7.37,
+      "bolt_z_mm": 45.88,
+      "tilt_deg": 0.07,
+      "roll_delta_deg": 171.8,
+      "max_insert_force_n": 2.22,
+      "max_spindle_torque_nm": 5.727,
+      "final_vel_mps": 0.0004
+    },
+    {
+      "seed": 96031,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "force_safe": true,
+      "torque_turn_ok": true,
+      "seated_ok": true,
+      "err_xy_mm": 4.485,
+      "bolt_z_mm": 45.88,
+      "tilt_deg": 0.05,
+      "roll_delta_deg": 171.8,
+      "max_insert_force_n": 1.86,
+      "max_spindle_torque_nm": 5.727,
+      "final_vel_mps": 0.0005
+    },
+    {
+      "seed": 96041,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "force_safe": true,
+      "torque_turn_ok": true,
+      "seated_ok": true,
+      "err_xy_mm": 4.924,
+      "bolt_z_mm": 45.88,
+      "tilt_deg": 0.07,
+      "roll_delta_deg": 171.8,
+      "max_insert_force_n": 1.9,
+      "max_spindle_torque_nm": 5.727,
+      "final_vel_mps": 0.0001
+    }
+  ]
+}

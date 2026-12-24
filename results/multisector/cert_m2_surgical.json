@@ -1,0 +1,118 @@
+{
+  "certificate_id": "CERT_ALSI_MULTISECTOR_M2_SURGICAL_DVRK_V2_20261224",
+  "issued_utc": "2026-12-24T07:09:03Z",
+  "pilot": "M2_SURGICAL_DVRK_CAP06",
+  "controller_version": "v2 (controllers/m2_surgical_ctrl_v2.py sobre entorno sellado sin modificar)",
+  "baseline_v1_history": "39/50 (78.0%, err=17.49mm, zero_org=44/50, NOT_CERTIFIED_BELOW_GATE)",
+  "multisector_lock_9of9_intact": true,
+  "simulation_trl_ceiling": "TRL 4.0 (strictly simulation; clinical hardware requires FDA/ISO 13485)",
+  "status": "CERTIFIED_MULTISECTOR_LOCAL",
+  "gate_threshold_pct": 85.0,
+  "sealed_seeds_spec": {
+    "count": 50,
+    "range": [
+      92001,
+      92491
+    ],
+    "disjoint_from_dev": true
+  },
+  "metrics": {
+    "success_count": 50,
+    "total_episodes": 50,
+    "success_rate_pct": 100.0,
+    "phys_ok_count": 50,
+    "zero_forbidden_collision_count": 50,
+    "mean_final_err_mm": 2.173,
+    "p95_final_err_mm": 4.079,
+    "mean_rcm_err_mm": 0.0,
+    "max_needle_jump_mm": 6.422,
+    "eval_wall_time_s": 3.55
+  },
+  "visual_qa": {
+    "strip_path": "visuals/m2_surgical_qa_2x3.png",
+    "strip_sha256": "6233a9d8f055225f91e257e38d4f53562b4c483d53223e1d2228830fea84bc90",
+    "qa_seed": 92001,
+    "visual_audit_verdict": "APROBADO_VIDA_REAL (read_file 6/6 PASS: agarre centrado, cruce limpio sobre organo rojo org=0, deposito en diana verde err=3.6mm en S92001, media 2.17mm, 0 welds)"
+  },
+  "attribution": {
+    "alsi_labs_contribution": "Escena quirúrgica MuJoCo sellada con trocar RCM físico (0 welds), controlador cinemático v2 con compensación bilateral RCM, juez sellado SHA-256 (50 eps) y auditoría visual.",
+    "upstream_sources": [
+      {
+        "upstream_repo": "med-air/SurRoL",
+        "upstream_url": "https://github.com/med-air/SurRoL.git",
+        "upstream_commit": "10f7c8fbb8f6585cb41e09a2ff9231b126266765",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "orbit-surgical/orbit-surgical",
+        "upstream_url": "https://github.com/orbit-surgical/orbit-surgical.git",
+        "upstream_commit": "6e47534f7d412e4be523116f250c992a63146883",
+        "upstream_license": "BSD-3-Clause",
+        "semaforo": "VERDE"
+      }
+    ]
+  },
+  "episodes_sample_first5": [
+    {
+      "seed": 92001,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "lifted_z_mm": 71.92,
+      "forbidden_contacts": 0,
+      "final_err_mm": 3.58,
+      "rcm_err_mm": 0.0,
+      "max_needle_jump_mm": 4.956,
+      "jaw_contact_steps": 245
+    },
+    {
+      "seed": 92011,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "lifted_z_mm": 73.44,
+      "forbidden_contacts": 0,
+      "final_err_mm": 1.524,
+      "rcm_err_mm": 0.0,
+      "max_needle_jump_mm": 4.266,
+      "jaw_contact_steps": 250
+    },
+    {
+      "seed": 92021,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "lifted_z_mm": 72.13,
+      "forbidden_contacts": 0,
+      "final_err_mm": 1.392,
+      "rcm_err_mm": 0.0,
+      "max_needle_jump_mm": 4.249,
+      "jaw_contact_steps": 261
+    },
+    {
+      "seed": 92031,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "lifted_z_mm": 73.58,
+      "forbidden_contacts": 0,
+      "final_err_mm": 2.192,
+      "rcm_err_mm": 0.0,
+      "max_needle_jump_mm": 5.719,
+      "jaw_contact_steps": 257
+    },
+    {
+      "seed": 92041,
+      "success": true,
+      "phys_ok": true,
+      "grasp_verified": true,
+      "lifted_z_mm": 70.02,
+      "forbidden_contacts": 0,
+      "final_err_mm": 3.632,
+      "rcm_err_mm": 0.0,
+      "max_needle_jump_mm": 3.275,
+      "jaw_contact_steps": 243
+    }
+  ]
+}

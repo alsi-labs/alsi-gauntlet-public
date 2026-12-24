@@ -1,0 +1,140 @@
+{
+  "certificate_id": "CERT_ALSI_MULTISECTOR_M4_MARINE_MOBILE_V2_20261224",
+  "issued_utc": "2026-12-24T07:10:05Z",
+  "pilot": "M4_MARINE_ROV_AND_HOME_MOBILE_CAP08_CAP10",
+  "controller_version": "v2 (controllers/m4_marine_mobile_ctrl_v2.py sobre entorno sellado sin modificar)",
+  "baseline_v1_history": "ROV 42/50 (84.0%), HOME 38/50 (76.0%, cov=91.92%), BOTH 32/50 (64.0%, NOT_CERTIFIED_BELOW_GATE)",
+  "multisector_lock_9of9_intact": true,
+  "simulation_trl_ceiling": "TRL 4.0 (6-DOF Fossen hydrodynamics + sensor-only LiDAR SLAM home coverage)",
+  "status": "CERTIFIED_MULTISECTOR_LOCAL",
+  "gate_threshold_pct": 85.0,
+  "sealed_seeds_spec": {
+    "count": 50,
+    "range": [
+      94001,
+      94491
+    ],
+    "disjoint_from_dev": true
+  },
+  "metrics": {
+    "m4a_marine_rov_6dof": {
+      "success_count": 50,
+      "total_episodes": 50,
+      "success_rate_pct": 100.0,
+      "zero_collision_count": 50,
+      "mean_current_mps": 0.546
+    },
+    "m4b_home_mobile_lidar": {
+      "success_count": 50,
+      "total_episodes": 50,
+      "success_rate_pct": 100.0,
+      "zero_collision_count": 50,
+      "mean_coverage_pct": 89.06,
+      "docked_count": 50
+    },
+    "combined_both_pass_count": 50,
+    "combined_both_pass_pct": 100.0,
+    "eval_wall_time_s": 62.01
+  },
+  "visual_qa": {
+    "strip_path": "visuals/m4_marine_mobile_qa_2x3.png",
+    "strip_sha256": "4b32f26a32de6276c79e20b88797d4704cc2469610a42ad43665a3b4a1c70f37",
+    "qa_seed": 94001,
+    "visual_audit_verdict": "APROBADO_VIDA_REAL (read_file 6/6 PASS: ROV rodea tuberia con 0 colisiones y station-keeping estable; robot hogar LiDAR 0 privilegios barre 87.7% y regresa a base en 76.5s con 0 colisiones)"
+  },
+  "attribution": {
+    "alsi_labs_contribution": "Simuladores sellados ROV 6-DOF Fossen + cobertura móvil LiDAR sin privilegios, controladores v2 (evasión CBF tubería + barrido boustrophedon con retorno inteligente), juez SHA-256 (50+50 eps) y auditoría visual.",
+    "upstream_sources": [
+      {
+        "upstream_repo": "byu-holoocean/holoocean-ros",
+        "upstream_url": "https://github.com/byu-holoocean/holoocean-ros.git",
+        "upstream_commit": "83f90813ef60007c0df9aeeeaebcc307c3bab38d",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "uuvsimulator/uuv_simulator",
+        "upstream_url": "https://github.com/uuvsimulator/uuv_simulator.git",
+        "upstream_commit": "bfb40cb153684a0703173117b6bbf4258e8e71c5",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "osrf/vrx",
+        "upstream_url": "https://github.com/osrf/vrx.git",
+        "upstream_commit": "7609d1bd90ce7edb29d040a082f949e8b089c864",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "makerspet/oomwoo",
+        "upstream_url": "https://github.com/makerspet/oomwoo.git",
+        "upstream_commit": "56afb89f127311235b8502460cdea22c1bb84d71",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "AtsushiSakai/PythonRobotics",
+        "upstream_url": "https://github.com/AtsushiSakai/PythonRobotics.git",
+        "upstream_commit": "ef64608ceb0012f2a0b3d532fddc80243e807cfa",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      }
+    ]
+  },
+  "m4a_sample_first3": [
+    {
+      "seed": 94001,
+      "success": true,
+      "phys_ok": true,
+      "station_keep_ok": true,
+      "collisions": 0,
+      "current_mps": 0.528,
+      "duration_s": 23.96
+    },
+    {
+      "seed": 94011,
+      "success": true,
+      "phys_ok": true,
+      "station_keep_ok": true,
+      "collisions": 0,
+      "current_mps": 0.328,
+      "duration_s": 25.56
+    },
+    {
+      "seed": 94021,
+      "success": true,
+      "phys_ok": true,
+      "station_keep_ok": true,
+      "collisions": 0,
+      "current_mps": 0.54,
+      "duration_s": 25.2
+    }
+  ],
+  "m4b_sample_first3": [
+    {
+      "seed": 94001,
+      "success": true,
+      "coverage_pct": 87.74,
+      "docked": true,
+      "collisions": 0,
+      "duration_s": 76.5
+    },
+    {
+      "seed": 94011,
+      "success": true,
+      "coverage_pct": 85.4,
+      "docked": true,
+      "collisions": 0,
+      "duration_s": 91.0
+    },
+    {
+      "seed": 94021,
+      "success": true,
+      "coverage_pct": 91.99,
+      "docked": true,
+      "collisions": 0,
+      "duration_s": 98.3
+    }
+  ]
+}

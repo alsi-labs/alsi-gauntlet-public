@@ -1,0 +1,138 @@
+{
+  "certificate_id": "CERT_ALSI_MULTISECTOR_M3_AUTONOMY_20261224",
+  "issued_utc": "2026-12-24T06:48:21Z",
+  "pilot": "M3_AUTONOMOUS_MOBILITY_CAP07",
+  "simulation_trl_ceiling": "TRL 4.0 (nonlinear bicycle dynamics + tire grip limit + 20ms latency + OBB collisions)",
+  "status": "CERTIFIED_MULTISECTOR_LOCAL",
+  "gate_threshold_pct": 85.0,
+  "sealed_seeds_spec": {
+    "count": 50,
+    "range": [
+      93001,
+      93491
+    ],
+    "disjoint_from_dev": true
+  },
+  "metrics": {
+    "success_count": 50,
+    "total_episodes": 50,
+    "success_rate_pct": 100.0,
+    "phys_ok_count": 50,
+    "zero_collision_count": 50,
+    "mean_rms_lat_err_m": 0.3553,
+    "min_obstacle_clearance_m": 0.386,
+    "max_abs_alat_mps2": 4.128,
+    "eval_wall_time_s": 3.76
+  },
+  "visual_qa": {
+    "strip_path": "visuals/m3_autonomy_qa_2x3.png",
+    "strip_sha256": "92b5c52be46aaaae8ad133c41af55f8985418b4f0debfa76427574b5cdb75b44",
+    "qa_seed": 93001,
+    "visual_audit_verdict": "APROBADO_VIDA_REAL (read_file 6/6 PASS: evasión limpia de obstáculos OOD, 0 colisiones 50/50, cruce de meta)"
+  },
+  "attribution": {
+    "alsi_labs_contribution": "Simulador dinámico bicicleta no lineal con slip/retardo 20 ms, pistas OOD con obstáculos OBB, controlador Stanley/evasión y juez sellado SHA-256 (50 pistas).",
+    "upstream_sources": [
+      {
+        "upstream_repo": "AtsushiSakai/PythonRobotics",
+        "upstream_url": "https://github.com/AtsushiSakai/PythonRobotics.git",
+        "upstream_commit": "ef64608ceb0012f2a0b3d532fddc80243e807cfa",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "commaai/openpilot",
+        "upstream_url": "https://github.com/commaai/openpilot.git",
+        "upstream_commit": "9fc00bcbbebb80f442c6e84a67ac8b4d1ef2b3c5",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "autowarefoundation/autoware",
+        "upstream_url": "https://github.com/autowarefoundation/autoware.git",
+        "upstream_commit": "4c0cc9b9eb3ef2c2d27df9d2c883b570726df2b8",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "carla-simulator/carla",
+        "upstream_url": "https://github.com/carla-simulator/carla.git",
+        "upstream_commit": "8bc8bde3b344d993d2bf5d811716fb9ee3fbd057",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      }
+    ]
+  },
+  "episodes_sample_first5": [
+    {
+      "seed": 93001,
+      "success": true,
+      "phys_ok": true,
+      "goal_reached": true,
+      "collisions": 0,
+      "off_road_steps": 0,
+      "rms_lat_err_m": 0.3284,
+      "max_lat_err_m": 0.7756,
+      "max_abs_alat_mps2": 3.159,
+      "min_obs_clearance_m": 0.767,
+      "mu": 0.684,
+      "duration_s": 21.7
+    },
+    {
+      "seed": 93011,
+      "success": true,
+      "phys_ok": true,
+      "goal_reached": true,
+      "collisions": 0,
+      "off_road_steps": 0,
+      "rms_lat_err_m": 0.3392,
+      "max_lat_err_m": 0.785,
+      "max_abs_alat_mps2": 3.105,
+      "min_obs_clearance_m": 0.893,
+      "mu": 0.696,
+      "duration_s": 22.62
+    },
+    {
+      "seed": 93021,
+      "success": true,
+      "phys_ok": true,
+      "goal_reached": true,
+      "collisions": 0,
+      "off_road_steps": 0,
+      "rms_lat_err_m": 0.3201,
+      "max_lat_err_m": 0.8022,
+      "max_abs_alat_mps2": 3.33,
+      "min_obs_clearance_m": 1.76,
+      "mu": 0.715,
+      "duration_s": 21.26
+    },
+    {
+      "seed": 93031,
+      "success": true,
+      "phys_ok": true,
+      "goal_reached": true,
+      "collisions": 0,
+      "off_road_steps": 0,
+      "rms_lat_err_m": 0.289,
+      "max_lat_err_m": 0.7257,
+      "max_abs_alat_mps2": 3.331,
+      "min_obs_clearance_m": 0.743,
+      "mu": 0.796,
+      "duration_s": 20.26
+    },
+    {
+      "seed": 93041,
+      "success": true,
+      "phys_ok": true,
+      "goal_reached": true,
+      "collisions": 0,
+      "off_road_steps": 0,
+      "rms_lat_err_m": 0.4165,
+      "max_lat_err_m": 1.2201,
+      "max_abs_alat_mps2": 4.126,
+      "min_obs_clearance_m": 0.592,
+      "mu": 0.96,
+      "duration_s": 19.74
+    }
+  ]
+}

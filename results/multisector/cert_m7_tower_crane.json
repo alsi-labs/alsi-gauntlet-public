@@ -1,0 +1,139 @@
+{
+  "certificate_id": "CERT_ALSI_MULTISECTOR_M7_TOWER_CRANE_20261224",
+  "issued_utc": "2026-12-24T07:36:51Z",
+  "pilot": "M7_TOWER_CRANE_CAP08",
+  "robot_catalog_id": "#94",
+  "simulation_trl_ceiling": "TRL 4.0 (strictly simulation; field crane deployment requires OSHA/ASME B30.3 certification)",
+  "status": "CERTIFIED_MULTISECTOR_LOCAL",
+  "gate_threshold_pct": 85.0,
+  "sealed_seeds_spec": {
+    "count": 50,
+    "range": [
+      97001,
+      97491
+    ],
+    "disjoint_from_dev": true
+  },
+  "metrics": {
+    "success_count": 50,
+    "total_episodes": 50,
+    "success_rate_pct": 100.0,
+    "phys_ok_count": 50,
+    "zero_obstacle_collision_count": 50,
+    "mean_max_swing_deg": 4.551,
+    "max_swing_deg_all": 7.356,
+    "mean_settled_swing_deg": 0.52,
+    "mean_err_xy_cm": 0.58,
+    "mean_peak_wind_n": 7.93,
+    "eval_wall_time_s": 3.7
+  },
+  "visual_qa": {
+    "strip_path": "visuals/m7_tower_crane_qa_2x3.png",
+    "strip_sha256": "6c69e0306d9cef861221a2eb53831b86777dc295b608dd24a3a1dc92c723cfca",
+    "qa_seed": 97001,
+    "visual_audit_verdict": "APROBADO_VIDA_REAL (read_file 6/6 PASS: S97001 grua amarilla iza sobre muro rojo con 0 choques, cruza bajo viento a 3.41 deg y asienta en diana verde a 0.9 cm con 0.11 deg)"
+  },
+  "attribution": {
+    "alsi_labs_contribution": "Grúa torre en MuJoCo 4.2 con péndulo 2-DOF pasivo real, ráfagas de viento OOD, muro de obra con colisión real, controlador anti-péndulo y juez SHA-256 (50 eps).",
+    "upstream_sources": [
+      {
+        "upstream_repo": "google-deepmind/mujoco",
+        "upstream_url": "https://github.com/google-deepmind/mujoco.git",
+        "upstream_commit": "bbfa7659b656209c2fe18b24a8df254b33f9cf15",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "AtsushiSakai/PythonRobotics",
+        "upstream_url": "https://github.com/AtsushiSakai/PythonRobotics.git",
+        "upstream_commit": "ef64608ceb0012f2a0b3d532fddc80243e807cfa",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "newton-physics/newton",
+        "upstream_url": "https://github.com/newton-physics/newton.git",
+        "upstream_commit": "c0ce39013f72dfbd832d0560cb398c13c6376ee4",
+        "upstream_license": "Apache-2.0",
+        "semaforo": "VERDE"
+      }
+    ]
+  },
+  "episodes_sample_first5": [
+    {
+      "seed": 97001,
+      "success": true,
+      "phys_ok": true,
+      "no_wall_hit": true,
+      "anti_sway_ok": true,
+      "delivered_ok": true,
+      "max_swing_deg": 4.671,
+      "settled_swing_deg": 0.775,
+      "err_xy_m": 0.0092,
+      "err_z_m": 0.0118,
+      "final_vel_mps": 0.0253,
+      "max_wind_n": 5.92,
+      "obstacle_contacts": 0
+    },
+    {
+      "seed": 97011,
+      "success": true,
+      "phys_ok": true,
+      "no_wall_hit": true,
+      "anti_sway_ok": true,
+      "delivered_ok": true,
+      "max_swing_deg": 4.446,
+      "settled_swing_deg": 0.431,
+      "err_xy_m": 0.0024,
+      "err_z_m": 0.0208,
+      "final_vel_mps": 0.0107,
+      "max_wind_n": 10.25,
+      "obstacle_contacts": 0
+    },
+    {
+      "seed": 97021,
+      "success": true,
+      "phys_ok": true,
+      "no_wall_hit": true,
+      "anti_sway_ok": true,
+      "delivered_ok": true,
+      "max_swing_deg": 4.937,
+      "settled_swing_deg": 0.587,
+      "err_xy_m": 0.0053,
+      "err_z_m": 0.0114,
+      "final_vel_mps": 0.024,
+      "max_wind_n": 4.95,
+      "obstacle_contacts": 0
+    },
+    {
+      "seed": 97031,
+      "success": true,
+      "phys_ok": true,
+      "no_wall_hit": true,
+      "anti_sway_ok": true,
+      "delivered_ok": true,
+      "max_swing_deg": 2.293,
+      "settled_swing_deg": 0.306,
+      "err_xy_m": 0.0045,
+      "err_z_m": 0.0183,
+      "final_vel_mps": 0.0128,
+      "max_wind_n": 9.31,
+      "obstacle_contacts": 0
+    },
+    {
+      "seed": 97041,
+      "success": true,
+      "phys_ok": true,
+      "no_wall_hit": true,
+      "anti_sway_ok": true,
+      "delivered_ok": true,
+      "max_swing_deg": 5.77,
+      "settled_swing_deg": 0.438,
+      "err_xy_m": 0.0083,
+      "err_z_m": 0.0136,
+      "final_vel_mps": 0.0181,
+      "max_wind_n": 5.79,
+      "obstacle_contacts": 0
+    }
+  ]
+}

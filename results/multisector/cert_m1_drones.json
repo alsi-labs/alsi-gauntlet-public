@@ -1,0 +1,130 @@
+{
+  "certificate_id": "CERT_ALSI_MULTISECTOR_M1_DRONES_6DOF_20261224",
+  "issued_utc": "2026-12-24T06:48:14Z",
+  "pilot": "M1_DRONES_6DOF_CAP03",
+  "simulation_trl_ceiling": "TRL 4.0 (MuJoCo 4.2.0 6-DOF real physics, 0 welds)",
+  "status": "CERTIFIED_MULTISECTOR_LOCAL",
+  "gate_threshold_pct": 85.0,
+  "sealed_seeds_spec": {
+    "count": 50,
+    "range": [
+      91001,
+      91491
+    ],
+    "disjoint_from_dev": true
+  },
+  "metrics": {
+    "success_count": 50,
+    "total_episodes": 50,
+    "success_rate_pct": 100.0,
+    "phys_ok_count": 50,
+    "mean_landing_xy_err_m": 0.1978,
+    "mean_max_wind_n": 2.35,
+    "max_step_jump_m": 0.0546,
+    "eval_wall_time_s": 6.96
+  },
+  "visual_qa": {
+    "strip_path": "visuals/m1_drones_qa_2x3.png",
+    "strip_sha256": "aafc19fbacf7ab5ee7ea47c6891582eab461c92db46251959763e14a01bd8bef",
+    "qa_seed": 91001,
+    "visual_audit_verdict": "APROBADO_VIDA_REAL (read_file 6/6 PASS: despegue, 3 waypoints con viento y aterrizaje estable en pad verde, 0 fake motion)"
+  },
+  "attribution": {
+    "alsi_labs_contribution": "Escenario físico MuJoCo 6-DOF con ráfagas OOD, controlador geométrico SO(3) integrado, juez sellado SHA-256 (50 eps) y auditoría visual.",
+    "upstream_sources": [
+      {
+        "upstream_repo": "PX4/PX4-Autopilot",
+        "upstream_url": "https://github.com/PX4/PX4-Autopilot.git",
+        "upstream_commit": "8fe762a4514b410efb20b5c9d3b86a7601638aaf",
+        "upstream_license": "BSD-3-Clause",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "utiasDSL/gym-pybullet-drones",
+        "upstream_url": "https://github.com/utiasDSL/gym-pybullet-drones.git",
+        "upstream_commit": "bd9a2cfa016636086b9b9f328cb5dbf552b3b933",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      },
+      {
+        "upstream_repo": "btx0424/OmniDrones",
+        "upstream_url": "https://github.com/btx0424/OmniDrones.git",
+        "upstream_commit": "9ce7c2028b71be64d7e748c31f685cd3b54afe27",
+        "upstream_license": "MIT",
+        "semaforo": "VERDE"
+      }
+    ]
+  },
+  "episodes_sample_first5": [
+    {
+      "seed": 91001,
+      "success": true,
+      "phys_ok": true,
+      "takeoff_ok": true,
+      "waypoints_reached": 3,
+      "landing_ok": true,
+      "landing_xy_err_m": 0.2375,
+      "landing_speed_mps": 0.0004,
+      "max_tilt_deg": 23.5,
+      "max_wind_n": 1.28,
+      "max_step_jump_m": 0.044,
+      "duration_s": 12.14
+    },
+    {
+      "seed": 91011,
+      "success": true,
+      "phys_ok": true,
+      "takeoff_ok": true,
+      "waypoints_reached": 3,
+      "landing_ok": true,
+      "landing_xy_err_m": 0.2397,
+      "landing_speed_mps": 0.1159,
+      "max_tilt_deg": 26.73,
+      "max_wind_n": 3.35,
+      "max_step_jump_m": 0.0472,
+      "duration_s": 17.02
+    },
+    {
+      "seed": 91021,
+      "success": true,
+      "phys_ok": true,
+      "takeoff_ok": true,
+      "waypoints_reached": 3,
+      "landing_ok": true,
+      "landing_xy_err_m": 0.2393,
+      "landing_speed_mps": 0.0193,
+      "max_tilt_deg": 36.75,
+      "max_wind_n": 2.96,
+      "max_step_jump_m": 0.0447,
+      "duration_s": 16.06
+    },
+    {
+      "seed": 91031,
+      "success": true,
+      "phys_ok": true,
+      "takeoff_ok": true,
+      "waypoints_reached": 3,
+      "landing_ok": true,
+      "landing_xy_err_m": 0.2249,
+      "landing_speed_mps": 0.0004,
+      "max_tilt_deg": 31.87,
+      "max_wind_n": 1.56,
+      "max_step_jump_m": 0.0426,
+      "duration_s": 9.88
+    },
+    {
+      "seed": 91041,
+      "success": true,
+      "phys_ok": true,
+      "takeoff_ok": true,
+      "waypoints_reached": 3,
+      "landing_ok": true,
+      "landing_xy_err_m": 0.122,
+      "landing_speed_mps": 0.0004,
+      "max_tilt_deg": 28.85,
+      "max_wind_n": 1.44,
+      "max_step_jump_m": 0.0468,
+      "duration_s": 11.98
+    }
+  ]
+}
