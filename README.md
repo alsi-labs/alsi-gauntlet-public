@@ -22,7 +22,7 @@ Every evaluation harness and disjoint unseen seed set is sealed with SHA-256 *be
 - **ALSI Arena VLA: US vs. China (100% Apache-2.0 / MIT Open Weights):**
   - **`P1B` Open-Vocab + Adversarial Distractors (50 Sealed + 50 DR):** US **`NVIDIA GR00T-N1.7-3B`** sets a new record at **`20.0% (10/50)`** nominal and **`22.0% (11/50)`** DR with **`0.0%` distractor lifts** (`100/100` real physics); Open **`LeRobot SmolVLA`** reaches **`14.0% (7/50)`** native; China **`XR-1`** (`4.0%`) and US **`pi0.5`** (`4.0%` / `2.0%` DR) confirm the monocular overhead mid-air handover bottleneck.
   - **`V3_DEX` 5-Finger Tactile Manipulation (50 Sealed + 50 DR):** China **`Open-X-Humanoid XR-1`** wins nominal at **`60.0% (30/50)`** (`p50=0.9 ms`), US **`Physical Intelligence pi0.5`** wins DR stress at **`58.0% (29/50)`**, and compact specialist **`LeRobot ACT-Tactile`** leads overall at **`92.0% (46/50)`** (`p < 0.05`, Newcombe-Wilson).
-- **5-Finger Tactile & Open Hardware (`S05`-`S07`):** `FR3 + ORCA Hand v2` in-hand tactile **`90/100 (90.0%)`** (`6x8x8` contact arrays, zero privileged pose, `p95=0.0733 ms`); 30-DOF Multi-Parcel 3-AGV Cell **`93/100 (93.0%)`** (`100/100` zero AGV collisions); `SO-101` Multi-Task Language VLA **`88/100 (88.0%)`** (`0.0 cm` distractor displacement, TRL-6 Camera-Ready deployment bridge).
+- **5-Finger Tactile & Open Hardware (`S05`-`S07`):** `FR3 + ORCA Hand v2` in-hand tactile **`90/100 (90.0%)`** (`6x8x8` contact arrays, zero privileged pose, `p95=0.0733 ms`); 30-DOF Multi-Parcel 3-AGV Cell **`93/100 (93.0%)`** (`100/100` zero AGV collisions); `SO-101` Multi-Task Language VLA **`88/100 (88.0%)`** (`0.0 cm` distractor displacement, TRL-6-ready software bridge verified in uncut 1080p dry-runs; physical HIL pending).
 - **9-Industry Multisector Fleet (`S08`-`S16`):** **`973/1,000 (97.3%)`** across 9 engineering sectors, led by `M8` 6-DoF Medical Exoskeleton **`200/200 (100.0%)`** and `M2` dVRK Surgical RCM **`100/100 (100.0%, 0 organ hits)`**.
 
 ### APEX v4.5 Fortress — Independently Certified Additions
@@ -64,6 +64,7 @@ bash verify_locks.sh
 
 Key master SHA-256 fingerprints:
 - `results/fleet_v4/FLEET_V4_LOCK.sha256`: `b33280419f96483f78e62704e099e1f6024bdad623da4da86c4229bde2d8cdbf` (`8/8 PASS`)
+- `results/fortress_v45/FORTRESS_V45_LOCK.sha256`: `ab14f8b6027320b7d94371978c1e41b9290ed4df87c193844357145eff41fb58` (`6/6 PASS`, cumulative `60/60`)
 - `results/fleet_v4/ALSI_FLEET_V4_CERT_SUMMARY.json` bundle hash: `e3d91d4bbe48b2818ba85758967d9c131117b0eab7d4d9aab4f6863e6dcac437`
 - Live browser & serverless verification: [`ALSI Certify Cloud`](https://certify.alsilabs.com) &middot; [`alsilabs.com/investors`](https://alsilabs.com/investors)
 
