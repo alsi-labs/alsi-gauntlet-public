@@ -1,0 +1,122 @@
+{
+  "schema_version": "ALSI_APEX_V45_FORTRESS_CERT_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issued_utc": "2026-12-30T15:39:13Z",
+  "cert_id": "CERT_V45_PILAR3B_SO101_TRL6_CAMERA_READY",
+  "pillar": "PILAR_3B_SO101_SIM2REAL_CAMERA_READY_TRL6",
+  "subject_name": "SO-101 Bimanual Sim2Real Camera-Ready Kit (TRL-6 Hardware Deployment Pipeline)",
+  "ip_compliance": {
+    "status": "GREEN_COMMERCIAL_CLEARED",
+    "license": "Apache-2.0",
+    "upstream_repos": [
+      "TheRobotStudio/SO-ARM100",
+      "huggingface/lerobot"
+    ]
+  },
+  "summary_metrics": {
+    "kit_dir": "alsi-apex-v45-fortress/pilar3_vla_so101/so101_camera_ready_kit",
+    "required_files_sha256": {
+      "calibrate_so101_cameras.py": "ce39487d1a35175af13cd4ba49a02ce9ba6eea9a4a7138048c4c56d5ff9810b1",
+      "run_so101_camera_ready.py": "84a394b225e9f444b3408efc5790e813fcd37762e82de28476f2e75cdfe86138",
+      "SO101_TRL6_FIELD_GUIDE.md": "95a30cdc7e0b49ceecdbf01591082ef349504e7428bd3a6b94a55838f78d536a"
+    },
+    "calibration_mock_rc": 0,
+    "dry_run_1cmd_rc": 0,
+    "pytest_rc": 0,
+    "pytest_tail": [
+      "......                                                                   [100%]",
+      "6 passed in 8.98s"
+    ],
+    "uncut_1080p_video_audit": {
+      "path": "alsi-apex-v45-fortress/reports/so101_trl6_audit/judge_so101_trl6_dryrun_1080p.mp4",
+      "sha256": "c51fa53c9b9aa7710f817b64db4760d1c2a53aea680f6647ef9ff3ea5f01ea19",
+      "n_frames": 180,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "is_1080p": true,
+      "mean_frame_delta": 0.469,
+      "non_frozen": true
+    },
+    "qa_strip": {
+      "path": "alsi-apex-v45-fortress/reports/so101_trl6_audit/v45_so101_trl6_dryrun_qa_2x3.png",
+      "width": 1920,
+      "height": 820,
+      "sha256": "67f378ec7eaa750a02c4817ba9dfe6237111c086a31aa933ccfa9ec4375c1380"
+    },
+    "text_hygiene_issues": [],
+    "audit_passed": true
+  },
+  "artifacts": {
+    "required_files_sha256": {
+      "calibrate_so101_cameras.py": "ce39487d1a35175af13cd4ba49a02ce9ba6eea9a4a7138048c4c56d5ff9810b1",
+      "run_so101_camera_ready.py": "84a394b225e9f444b3408efc5790e813fcd37762e82de28476f2e75cdfe86138",
+      "SO101_TRL6_FIELD_GUIDE.md": "95a30cdc7e0b49ceecdbf01591082ef349504e7428bd3a6b94a55838f78d536a"
+    },
+    "uncut_1080p_mp4": "alsi-apex-v45-fortress/videos/v45_pilar3b_so101_trl6_dryrun_1080p.mp4",
+    "uncut_1080p_mp4_sha256": "c51fa53c9b9aa7710f817b64db4760d1c2a53aea680f6647ef9ff3ea5f01ea19"
+  },
+  "visual_audit": {
+    "verdict": "APPROVED_REAL_PHYSICS",
+    "qa_strip_png": "alsi-apex-v45-fortress/reports/so101_trl6_audit/v45_so101_trl6_dryrun_qa_2x3_approved.png",
+    "qa_strip_sha256": "7811637478ae2ddf41ff409d5bbd71715dce8ad43cfcc5173f0e5f8c0aecedf0",
+    "video_1080p_mp4": "alsi-apex-v45-fortress/videos/v45_pilar3b_so101_trl6_dryrun_1080p.mp4",
+    "video_1080p_sha256": "c51fa53c9b9aa7710f817b64db4760d1c2a53aea680f6647ef9ff3ea5f01ea19",
+    "visual_audit_notes": "6/6 frames inspected via read_file: crisp 1080p telemetry HUD, top + dual wrist camera feeds, real CPU ONNX inference (<0.50 ms p95), armed STS3215 torque/temp/voltage watchdog, keyboard E-stop active, zero overlapping text, 100% institutional English."
+  },
+  "scientific_honesty_notes": [
+    "Independent dry-run verification executed with mock cameras, mock STS3215 servos, real certified ONNX CPU policy (OMP_NUM_THREADS=1), and uncut 1080p recording.",
+    "Physical workbench execution with real USB cameras and Waveshare STS3215 buses follows SO101_TRL6_FIELD_GUIDE.md in 5 minutes using the exact audited CLI."
+  ],
+  "lock_integrity": {
+    "prior_54_locks": {
+      "all_pass": true,
+      "passed_entries": 54,
+      "expected_entries": 54,
+      "legacy_46_passed": 46,
+      "fleet_v4_8_passed": 8
+    },
+    "fortress_v45_lock": {
+      "sealed": true,
+      "all_pass": true,
+      "count": 6,
+      "lock_sha256": "ab14f8b6027320b7d94371978c1e41b9290ed4df87c193844357145eff41fb58",
+      "failures": [],
+      "entries": [
+        {
+          "file": "verify_all_54_prior_locks.py",
+          "status": "PASS",
+          "sha256": "9092387686d8ab32280f449ccd72a50485ce16847d686c54bc6d15e2c045e11d"
+        },
+        {
+          "file": "fortress_v45_core.py",
+          "status": "PASS",
+          "sha256": "cd6eee0634ab59bad19b30836b45f61c4f660dfa7c2fa22d9110d764c95ee361"
+        },
+        {
+          "file": "fortress_v45_protocol_spec.json",
+          "status": "PASS",
+          "sha256": "00e0ad5386100634348c47cae8842e6cd57565a012e93f29b3842d497ff3e3dc"
+        },
+        {
+          "file": "eval_icra_500_torture_judge.py",
+          "status": "PASS",
+          "sha256": "03926b3baeb37d1d8a07761a9af368d6596f798a41374018a2bb843901e8d30f"
+        },
+        {
+          "file": "eval_multiengine_v45_judge.py",
+          "status": "PASS",
+          "sha256": "fd68e0b947fe740562169fe3d4f464abb17d71b7a779f9c5a2800ed815b7db92"
+        },
+        {
+          "file": "eval_vla_so101_v45_judge.py",
+          "status": "PASS",
+          "sha256": "5ff89e95f33d5f718a24d842383f134e5859d62b56a2db8063eb6696193f2818"
+        }
+      ]
+    },
+    "total_locks_verified": 60
+  },
+  "certificate_sha256": "ee2cb04ac3020409bec25e9307a325aa5adaea00151d2ece2156887f906413ca"
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": "ALSI_FLEET_APEX_V4_CERT_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issued_utc": "2026-12-29T14:20:39Z",
+  "suite_id": "S02_G1_LOCO_APEX",
+  "robot_id": "R01_UNITREE_G1",
+  "robot_name": "Unitree G1 (29-DoF Humanoid Locomotion)",
+  "industry": "Humanoid Robotics",
+  "ip_compliance": {
+    "status": "GREEN_COMMERCIAL_CLEARED",
+    "license": "Apache-2.0",
+    "upstream_repos": [
+      "unitreerobotics/unitree_rl_lab",
+      "AgibotTech/mc-rl",
+      "BoosterRobotics/booster_gym",
+      "Open-X-Humanoid/TienKung-Lab",
+      "roboterax/humanoid-gym"
+    ]
+  },
+  "model_artifact": {
+    "path": "alsi-fleet-v4-apex/models/unitree_g1_rough_policy.onnx",
+    "sha256": "281a9d72821927a75692bc87199782ac1381c2a12ec95601d8c2e3293779ff72"
+  },
+  "ood_evaluation": {
+    "passed": 187,
+    "total": 200,
+    "rate": 0.935,
+    "rate_pct": 93.5,
+    "ci95_low": 0.891981,
+    "ci95_high": 0.961624,
+    "ci95_low_pct": 89.2,
+    "ci95_high_pct": 96.16,
+    "half_width_pct": 3.48,
+    "formatted": "93.5% (95% CI: 89.2%-96.2%)",
+    "phys_ok_episodes": 200,
+    "all_physics_ok": true,
+    "physics_engines_verified": [
+      "MuJoCo 4.2.0 float64 (10/10)",
+      "Genesis 1.7.0 CUDA (10/10)",
+      "NVIDIA Newton 1.10 MJWarp (10/10)",
+      "NVIDIA Newton 1.10 Skild SolverSteel (10/10)"
+    ]
+  },
+  "onnx_cpu_benchmark": {
+    "onnx_path": "alsi-fleet-v4-apex/models/unitree_g1_rough_policy.onnx",
+    "onnx_sha256": "281a9d72821927a75692bc87199782ac1381c2a12ec95601d8c2e3293779ff72",
+    "model_size_kb": 865.65,
+    "omp_num_threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "inputs": [
+      {
+        "name": "obs",
+        "shape": [
+          1,
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "action",
+        "shape": [
+          "batch",
+          29
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "warmup_iters": 100,
+    "bench_iters": 1000,
+    "finite_outputs": true,
+    "mean_ms": 0.0168,
+    "p50_ms": 0.0166,
+    "p95_ms": 0.0171,
+    "p99_ms": 0.0213,
+    "max_ms": 0.0353,
+    "hz_equiv_p95": 58564.0,
+    "target_p95_ms": 0.5,
+    "meets_latency_target": true
+  },
+  "visual_audit": {
+    "verdict": "APPROVED_REAL_PHYSICS",
+    "qa_strip_png": "alsi-fleet-v4-apex/qa_showcase/s02_g1_loco_apex/s02_g1_loco_apex_sealed_qa_2x3.png",
+    "qa_strip_sha256": "5b57a5b15e7d59cea16e51945d6d5c3d0c0361c10ab3b496d26ef8aaedfb09f5",
+    "video_1080p_mp4": "alsi-fleet-v4-apex/videos/s02_g1_loco_apex_1080p.mp4",
+    "video_1080p_sha256": "da3c70234e48ac47c60cbc7cbb10cde770bf482f30ff312f98fb9457305b0223"
+  },
+  "extra_metrics": {
+    "mean_distance_m": 12.492,
+    "delay_1f_passed": 85,
+    "delay_1f_total": 85,
+    "delay_1f_rate_pct": 100.0,
+    "delay_2f_passed": 102,
+    "delay_2f_total": 115,
+    "delay_2f_rate_pct": 88.7,
+    "dr_envelope": "1-2 frame deterministic control latency, +-20% mass/friction/push scaling, sensor/actuator noise",
+    "jax_onnx_max_abs_diff": 1.4826655387878418e-06,
+    "quad_engine_summary": "40/40 (100.0%) zero-shot across all 4 physics engines (max_obs0_diff=0.0)",
+    "quad_engine_report_sha256": "fb70c229eb497ae9448bb6cf1d5c89f6b3125444a1d60e02286e40e7a02b22e3",
+    "quad_engine_2x2_1080p_30fps_mp4": "alsi-fleet-v4-apex/videos/ALSI_QUAD_ENGINE_PORTABILITY_G1_2X2_1080P.mp4",
+    "quad_engine_2x2_1080p_30fps_sha256": "05d51f2bd6ae1f943679c38912fa648eb2289ad45a5324f8b65134b158bddfaf"
+  },
+  "lock_integrity": {
+    "fleet_v4_lock": {
+      "sealed": true,
+      "all_pass": true,
+      "count": 8,
+      "lock_sha256": "b33280419f96483f78e62704e099e1f6024bdad623da4da86c4229bde2d8cdbf",
+      "failures": [],
+      "entries": [
+        {
+          "file": "verify_all_46_legacy_locks.py",
+          "status": "PASS",
+          "sha256": "b8cdc601f43743d59ae1aaab1ab447f708945f913e40cca1a97469cd37c6ea47"
+        },
+        {
+          "file": "fleet_v4_protocol_spec.json",
+          "status": "PASS",
+          "sha256": "0fff3117af778ca196769b415deeb00eb2fbfd2816d36982a7a5660bff8b2d5c"
+        },
+        {
+          "file": "fleet_v4_eval_core.py",
+          "status": "PASS",
+          "sha256": "63d2372200dbb36da0175974761b07c0dc984e198921b4b8a60cd2cb7d5c7214"
+        },
+        {
+          "file": "visual_studio_1080p.py",
+          "status": "PASS",
+          "sha256": "1e50b6d5b04c3a146add99abf63223eb9a328573ddd18675880e04fceb6075df"
+        },
+        {
+          "file": "eval_g1_go2_apex_200_judge.py",
+          "status": "PASS",
+          "sha256": "4fcbf3d22953d5a80eae6a645cac8efe9f2dd89a452bd8debfc386a42fbbcac7"
+        },
+        {
+          "file": "eval_gauntlet_v2_bridge.py",
+          "status": "PASS",
+          "sha256": "5edbe5653d3b8258a4d2f57729a12d2c0a587b2cb50b0511e7c14d7e42068d17"
+        },
+        {
+          "file": "eval_multisector_v4_judge.py",
+          "status": "PASS",
+          "sha256": "0ee3b432662e4ed6e2bf20975c4854ab4a4fef14f234f3ea410c392cc38ce8f3"
+        },
+        {
+          "file": "eval_dexterous_v4_judge.py",
+          "status": "PASS",
+          "sha256": "dacd03081e364f152036757714cbbca8e4fb66b19df18f8e42b262fa4e1df67b"
+        }
+      ]
+    }
+  },
+  "certification_checks": {
+    "all_physics_ok": true,
+    "latency_ok": true,
+    "visual_approved": true
+  },
+  "certificate_sha256": "f7cdcbccd3d8b78e1eb87887da752dcddef901bfd57b2d9536998c4b78db0afa"
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": "ALSI_FLEET_APEX_V4_CERT_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issued_utc": "2026-12-29T16:30:37Z",
+  "suite_id": "S11_M4A_MARINE_ROV",
+  "robot_id": "R09_M4A_UNDERWATER_ROV",
+  "robot_name": "M4a 6-DOF Underwater ROV (Hydrodynamic Currents)",
+  "industry": "Marine & Subsea Operations",
+  "ip_compliance": {
+    "status": "GREEN_COMMERCIAL_CLEARED",
+    "license": "Apache-2.0",
+    "upstream_repos": [
+      "byu-holoocean/holoocean-ros",
+      "uuvsimulator/uuv_simulator",
+      "osrf/vrx"
+    ]
+  },
+  "model_artifact": {
+    "path": "alsi-fleet-v4-apex/models/m4a_rov_v4_apex.onnx",
+    "sha256": "9dc99b9cd3192d9a74055c4f67e345f7ff6c14c691f8709da1492cc8a0b7fa59"
+  },
+  "ood_evaluation": {
+    "passed": 95,
+    "total": 100,
+    "rate": 0.95,
+    "rate_pct": 95.0,
+    "ci95_low": 0.88825,
+    "ci95_high": 0.978456,
+    "ci95_low_pct": 88.82,
+    "ci95_high_pct": 97.85,
+    "half_width_pct": 4.51,
+    "formatted": "95.0% (95% CI: 88.8%-97.8%)",
+    "phys_ok_episodes": 100,
+    "all_physics_ok": true,
+    "physics_engines_verified": [
+      "Fossen 6-DOF Hydrodynamics"
+    ]
+  },
+  "onnx_cpu_benchmark": {
+    "onnx_path": "alsi-fleet-v4-apex/models/m4a_rov_v4_apex.onnx",
+    "onnx_sha256": "9dc99b9cd3192d9a74055c4f67e345f7ff6c14c691f8709da1492cc8a0b7fa59",
+    "model_size_kb": 118.06,
+    "omp_num_threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "inputs": [
+      {
+        "name": "obs",
+        "shape": [
+          1,
+          35
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "action",
+        "shape": [
+          "batch",
+          6
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "warmup_iters": 100,
+    "bench_iters": 2000,
+    "finite_outputs": true,
+    "mean_ms": 0.0116,
+    "p50_ms": 0.0059,
+    "p95_ms": 0.0305,
+    "p99_ms": 0.0381,
+    "max_ms": 0.1645,
+    "hz_equiv_p95": 32747.1,
+    "target_p95_ms": 0.5,
+    "meets_latency_target": true
+  },
+  "visual_audit": {
+    "verdict": "APPROVED_REAL_PHYSICS",
+    "qa_strip_png": "alsi-fleet-v4-apex/qa_showcase/s11_m4a_marine_rov/s11_m4a_marine_rov_sealed_qa_2x3.png",
+    "qa_strip_sha256": "1b7cfd92cd56defb1c2a4c138ae49af6e0ee1854a55fd8f0072ef827534d42ce",
+    "video_1080p_mp4": "alsi-fleet-v4-apex/videos/s11_m4a_marine_rov_1080p.mp4",
+    "video_1080p_sha256": "ef38e443089ef418787bac546239d20b306ca3538ebea72d7f14e9ecc7f805ca"
+  },
+  "extra_metrics": {
+    "zero_collisions_episodes": 100,
+    "total_episodes": 100,
+    "dr_envelope": "1-2 frame FIFO latency, +-20% dynamics/environmental DR, sensor & actuator noise"
+  },
+  "lock_integrity": {
+    "fleet_v4_lock": {
+      "sealed": true,
+      "all_pass": true,
+      "count": 8,
+      "lock_sha256": "b33280419f96483f78e62704e099e1f6024bdad623da4da86c4229bde2d8cdbf",
+      "failures": [],
+      "entries": [
+        {
+          "file": "verify_all_46_legacy_locks.py",
+          "status": "PASS",
+          "sha256": "b8cdc601f43743d59ae1aaab1ab447f708945f913e40cca1a97469cd37c6ea47"
+        },
+        {
+          "file": "fleet_v4_protocol_spec.json",
+          "status": "PASS",
+          "sha256": "0fff3117af778ca196769b415deeb00eb2fbfd2816d36982a7a5660bff8b2d5c"
+        },
+        {
+          "file": "fleet_v4_eval_core.py",
+          "status": "PASS",
+          "sha256": "63d2372200dbb36da0175974761b07c0dc984e198921b4b8a60cd2cb7d5c7214"
+        },
+        {
+          "file": "visual_studio_1080p.py",
+          "status": "PASS",
+          "sha256": "1e50b6d5b04c3a146add99abf63223eb9a328573ddd18675880e04fceb6075df"
+        },
+        {
+          "file": "eval_g1_go2_apex_200_judge.py",
+          "status": "PASS",
+          "sha256": "4fcbf3d22953d5a80eae6a645cac8efe9f2dd89a452bd8debfc386a42fbbcac7"
+        },
+        {
+          "file": "eval_gauntlet_v2_bridge.py",
+          "status": "PASS",
+          "sha256": "5edbe5653d3b8258a4d2f57729a12d2c0a587b2cb50b0511e7c14d7e42068d17"
+        },
+        {
+          "file": "eval_multisector_v4_judge.py",
+          "status": "PASS",
+          "sha256": "0ee3b432662e4ed6e2bf20975c4854ab4a4fef14f234f3ea410c392cc38ce8f3"
+        },
+        {
+          "file": "eval_dexterous_v4_judge.py",
+          "status": "PASS",
+          "sha256": "dacd03081e364f152036757714cbbca8e4fb66b19df18f8e42b262fa4e1df67b"
+        }
+      ]
+    }
+  },
+  "certification_checks": {
+    "all_physics_ok": true,
+    "latency_ok": true,
+    "visual_approved": true
+  },
+  "certificate_sha256": "e1a40588d0f0b8e7eb1edb14be1f4d00d03ead470bd4f2f546b102b09df11114"
+}

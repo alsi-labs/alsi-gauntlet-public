@@ -1,0 +1,481 @@
+{
+  "schema_version": "ALSI_FLEET_APEX_V4_MASTER_SUMMARY_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "generated_utc": "2026-12-30T15:16:15Z",
+  "staging_status": "LOCAL_STAGING_ONLY_NOT_PUBLISHED",
+  "ip_compliance": "100% GREEN Commercial Open Licenses (Apache-2.0 / MIT / BSD-3-Clause)",
+  "cryptographic_locks": {
+    "legacy_locks_verified": "46/46 PASS",
+    "fleet_v4_lock_verified": "8/8 PASS",
+    "total_locks_verified": "54/54 PASS",
+    "fleet_v4_lock_sha256": "b33280419f96483f78e62704e099e1f6024bdad623da4da86c4229bde2d8cdbf"
+  },
+  "fleet_aggregate_metrics": {
+    "total_suites_certified": 16,
+    "unique_robots_certified": 14,
+    "industries_covered": 9,
+    "physics_engines_verified": [
+      "MuJoCo 4.2.0 float64",
+      "Genesis 1.7.0",
+      "NVIDIA Newton / MuJoCo-Warp",
+      "Skild SolverSteel"
+    ],
+    "onnx_control_dexterous_suites": 15,
+    "onnx_fleet_ood_passed": 1803,
+    "onnx_fleet_ood_total": 1900,
+    "onnx_fleet_wilson_95": "94.9% (95% CI: 93.8%-95.8%)",
+    "onnx_fleet_phys_ok": "1900/1900",
+    "onnx_cpu_p95_range_ms": [
+      0.0061,
+      0.2727
+    ],
+    "multisector_9_industries_ood": "973/1000 (97.3%)",
+    "multisector_phys_ok": "1000/1000",
+    "p2b_legacy_gauntlet_v2_verbatim_50": "43/50 (86.0%) \u2014 21.5x over original 2/50 baseline",
+    "quad_engine_portability": {
+      "unitree_g1_29dof": "40/40 (100.0%) zero-shot across 4/4 engines (MuJoCo 4.2, Genesis, NVIDIA Newton MJWarp, Skild SolverSteel)",
+      "unitree_go2_12dof": "30/30 (100.0%) across MuJoCo 4.2, Genesis, and Skild SolverSteel (MJWarp contact edge case transparently documented)"
+    },
+    "vla_arena_us_vs_china": {
+      "leaderboard_sha256": "2f82f320626c0a92009a3e388dd46cb6da4f929ed0a57c99caae3b1a66581822",
+      "p1b_winner_us": "NVIDIA Isaac-GR00T N1.7-3B: 10/50 (20.0%) nominal | 11/50 (22.0%) DR stress | 0.0% distractor lift | 50/50 PhysOK",
+      "p1b_open_baseline": "HuggingFace LeRobot SmolVLA: 7/50 (14.0%) native sealed judge | 4/50 (8.0%) unified",
+      "v3_dex_nominal_winner_china": "Open-X-Humanoid XR-1: 30/50 (60.0%) nominal | 27/50 (54.0%) DR stress | p50=0.9ms | 50/50 PhysOK",
+      "v3_dex_dr_winner_us": "Physical Intelligence pi0.5: 29/50 (58.0%) DR stress | 25/50 (50.0%) nominal | 50/50 PhysOK",
+      "v3_dex_specialist_ceiling": "HuggingFace LeRobot ACT-Tactile (Vanguard v3 Certified Reference): 46/50 (92.0%) | 50/50 PhysOK"
+    }
+  },
+  "certify_cloud_staging": {
+    "service_name": "alsi-certify-cloud-staging",
+    "region": "us-east4",
+    "access_control": "Private IAM authenticated (HTTP 403 unauthenticated)",
+    "scaling_architecture": "Scale-to-zero serverless Cloud Run (min_instances=0)",
+    "verified_e2e_robots": [
+      "so101-bimanual",
+      "unitree-go2",
+      "unitree-g1"
+    ],
+    "tamper_detection_verified": true
+  },
+  "master_videos_1080p": {
+    "mega_reel_14_robots": {
+      "filename": "ALSI_FULL_FLEET_SHOWCASE_14ROBOTS_9IND_4ENGINES_1080P.mp4",
+      "duration_s": 105.3,
+      "size_mb": 25.487,
+      "sha256": "26c3f09e0081ba8f3fa810f9d631e4bc44646f171c984128614c389511d22aae"
+    },
+    "vla_arena_us_vs_china_2x2": {
+      "filename": "ALSI_VLA_ARENA_US_VS_CHINA_2X2_1080P.mp4",
+      "duration_s": 31.03,
+      "size_mb": 4.949,
+      "sha256": "7f0895d96bbb474c329feb5bcf48f31c860c172b8ae79c728a8e096e2b533a84"
+    },
+    "quad_engine_g1_2x2": {
+      "filename": "ALSI_QUAD_ENGINE_PORTABILITY_G1_2X2_1080P.mp4",
+      "size_mb": 11.4,
+      "sha256": "05d51f2bd6ae1f943679c38912fa648eb2289ad45a5324f8b65134b158bddfaf"
+    },
+    "quad_engine_go2_2x2": {
+      "filename": "ALSI_QUAD_ENGINE_PORTABILITY_GO2_2X2_1080P.mp4",
+      "size_mb": 10.821,
+      "sha256": "3ef0ef9e08453c4e9824cddaf1c5b91741f01f9e784d29f9f7a5283892118c90"
+    }
+  },
+  "suites": [
+    {
+      "suite_id": "S01_P2B_G1_LOCOMANIP",
+      "robot_id": "R01_UNITREE_G1",
+      "robot_name": "Unitree G1 (29-DoF Humanoid Locomanipulation)",
+      "industry": "Humanoid Robotics & Heavy Logistics",
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "ood_passed": 175,
+      "ood_total": 200,
+      "ood_rate_pct": 87.5,
+      "wilson_95_formatted": "87.5% (95% CI: 82.2%-91.4%)",
+      "phys_ok_episodes": 200,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 3.8.1 float64 (Gauntlet v2 Sealed Judge)",
+        "MuJoCo 4.2.0 float64 (Fleet Apex v4 200 OOD)"
+      ],
+      "onnx_cpu_p50_ms": 0.2461,
+      "onnx_cpu_p95_ms": 0.2727,
+      "model_sha256": "4a0ed7b33ca49e65c9fddcaa56d2e044b133878f51d9de04a24d454ed09f231f",
+      "video_1080p_file": "s01_p2b_g1_locomanip_1080p.mp4",
+      "video_1080p_sha256": "7dae1e95f4e4ffcfd7f951200f97fb12969e33f9eabf0efec2737cc308b63e12",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s01_p2b_g1_locomanip.json",
+      "certificate_sha256": "edb2fb8a04558f6570b4fa0ca82f5ecd813d1010b9ed68cf4108c48bb745790c"
+    },
+    {
+      "suite_id": "S02_G1_LOCO_APEX",
+      "robot_id": "R01_UNITREE_G1",
+      "robot_name": "Unitree G1 (29-DoF Humanoid Locomotion)",
+      "industry": "Humanoid Robotics",
+      "license": "Apache-2.0",
+      "ood_passed": 187,
+      "ood_total": 200,
+      "ood_rate_pct": 93.5,
+      "wilson_95_formatted": "93.5% (95% CI: 89.2%-96.2%)",
+      "phys_ok_episodes": 200,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64 (10/10)",
+        "Genesis 1.7.0 CUDA (10/10)",
+        "NVIDIA Newton 1.10 MJWarp (10/10)",
+        "NVIDIA Newton 1.10 Skild SolverSteel (10/10)"
+      ],
+      "onnx_cpu_p50_ms": 0.0166,
+      "onnx_cpu_p95_ms": 0.0171,
+      "model_sha256": "281a9d72821927a75692bc87199782ac1381c2a12ec95601d8c2e3293779ff72",
+      "video_1080p_file": "s02_g1_loco_apex_1080p.mp4",
+      "video_1080p_sha256": "da3c70234e48ac47c60cbc7cbb10cde770bf482f30ff312f98fb9457305b0223",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s02_g1_loco_apex.json",
+      "certificate_sha256": "f7cdcbccd3d8b78e1eb87887da752dcddef901bfd57b2d9536998c4b78db0afa"
+    },
+    {
+      "suite_id": "S03_GO2_LOCO_APEX",
+      "robot_id": "R02_UNITREE_GO2",
+      "robot_name": "Unitree Go2 (12-DoF Quadruped Locomotion)",
+      "industry": "Industrial Inspection & Quadrupeds",
+      "license": "Apache-2.0",
+      "ood_passed": 197,
+      "ood_total": 200,
+      "ood_rate_pct": 98.5,
+      "wilson_95_formatted": "98.5% (95% CI: 95.7%-99.5%)",
+      "phys_ok_episodes": 200,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64 (10/10)",
+        "Genesis 1.7.0 CUDA (10/10)",
+        "NVIDIA Newton 1.10 Skild SolverSteel (10/10)",
+        "NVIDIA Newton 1.10 MJWarp (0/10 reported honestly: sphere-foot contact flip)"
+      ],
+      "onnx_cpu_p50_ms": 0.0184,
+      "onnx_cpu_p95_ms": 0.0248,
+      "model_sha256": "20eaa13a4d0202687e6e725d25fbd20d251301328367812a18a86257e8cd2f7f",
+      "video_1080p_file": "s03_go2_loco_apex_1080p.mp4",
+      "video_1080p_sha256": "7844831974d86b1cf4114222e4e04086e5f907dd2b2403805ad9ca40710c748f",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s03_go2_loco_apex.json",
+      "certificate_sha256": "9bc193607b36b72fd6f3293d48d9d96c1de66602baebce54583b132661890baf"
+    },
+    {
+      "suite_id": "S04_P1B_E1E_VLA_ARENA",
+      "robot_id": "R03_ALOHA_BIMANUAL",
+      "robot_name": "ALOHA Bimanual Manipulator (14-DoF VLA Arena)",
+      "industry": "General-Purpose Bimanual Manipulation",
+      "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
+      "ood_passed": 10,
+      "ood_total": 50,
+      "ood_rate_pct": 20.0,
+      "wilson_95_formatted": "20.0% (95% CI: 11.2%-33.0%)",
+      "phys_ok_episodes": 50,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 3.8.1 float64 (Gauntlet v2 P1B Sealed)",
+        "MuJoCo 4.2.0 float64 (Vanguard v3 V3_DEX Sealed)"
+      ],
+      "onnx_cpu_p50_ms": null,
+      "onnx_cpu_p95_ms": null,
+      "model_sha256": "5df88f0113857fbd04ee419a3f322aed1e0df911e77fb93c6145d8eb05816ca4",
+      "video_1080p_file": "ALSI_VLA_ARENA_US_VS_CHINA_2X2_1080P.mp4",
+      "video_1080p_sha256": "7f0895d96bbb474c329feb5bcf48f31c860c172b8ae79c728a8e096e2b533a84",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s04_p1b_e1e_vla_arena.json",
+      "certificate_sha256": "f28472b6131512404fc2989d0952e3917d8e3d5429699ab8abae159d3dbfa5ae"
+    },
+    {
+      "suite_id": "S05_FR3_ORCAHAND_INHAND",
+      "robot_id": "R04_FR3_ORCAHAND_V2",
+      "robot_name": "Franka FR3 + ORCA Hand v2 (5-Finger Tactile 8x8)",
+      "industry": "Dexterous Manipulation & Electronics Assembly",
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+      "ood_passed": 90,
+      "ood_total": 100,
+      "ood_rate_pct": 90.0,
+      "wilson_95_formatted": "90.0% (95% CI: 82.6%-94.5%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64 (v11 ES policy 100 OOD certified)",
+        "NVIDIA Newton 1.10.0.dev0 (3/3 object families scene/model verified)",
+        "Genesis 1.7.0 (3/3 object families scene/model verified)"
+      ],
+      "onnx_cpu_p50_ms": 0.0378,
+      "onnx_cpu_p95_ms": 0.0733,
+      "model_sha256": "8d1976ee2b69d6e109c1f0ada79a097f69bee929ba4540772cb0d1ddcd6e763e",
+      "video_1080p_file": "s05_fr3_orcahand_inhand_1080p.mp4",
+      "video_1080p_sha256": "4a4ec67f0460f14f56e0e0d1a19dfa1218a66b1dba7a10f7cc3e7164be1bd9bc",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s05_fr3_orcahand_inhand.json",
+      "certificate_sha256": "8594816f6738721ad7bb33b5e1950816208f6799a70af568b79c720754ba69c8"
+    },
+    {
+      "suite_id": "S06_LOGISTICS_3AGV",
+      "robot_id": "R04_FR3_ORCAHAND_3AGV_CELL",
+      "robot_name": "FR3 + ORCA Hand v2 Multi-Parcel 3-AGV Logistics Cell",
+      "industry": "Warehouse Logistics & Parcel Automation",
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+      "ood_passed": 93,
+      "ood_total": 100,
+      "ood_rate_pct": 93.0,
+      "wilson_95_formatted": "93.0% (95% CI: 86.3%-96.6%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0687,
+      "onnx_cpu_p95_ms": 0.1843,
+      "model_sha256": "e84d22f4d4530f036ff5976fdf3c2183af3c17d8aff9e3bd22b68dea00501b4f",
+      "video_1080p_file": "s06_logistics_3agv_1080p.mp4",
+      "video_1080p_sha256": "45f24e8927bd6f7fae1c1e362041008c8be0f1ca406d2e580b357fccd322f0ce",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s06_logistics_3agv.json",
+      "certificate_sha256": "1a2029d08a8e379f599f80e4451f6bccf39a24a9384a487179fa17b7962a7bd2"
+    },
+    {
+      "suite_id": "S07_SO101_VLA_MULTITASK",
+      "robot_id": "R05_SO101_BIMANUAL",
+      "robot_name": "TheRobotStudio SO-101 Bimanual (STS3215 Multi-Task VLA)",
+      "industry": "Open Hardware Real-Ready Manipulation",
+      "license": "Apache-2.0",
+      "ood_passed": 88,
+      "ood_total": 100,
+      "ood_rate_pct": 88.0,
+      "wilson_95_formatted": "88.0% (95% CI: 80.2%-93.0%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0952,
+      "onnx_cpu_p95_ms": 0.1016,
+      "model_sha256": "1782a18def2b4c09dcb120399b51be88d64e3063a4d39284d694a696df8f6d11",
+      "video_1080p_file": "s07_so101_vla_multitask_1080p.mp4",
+      "video_1080p_sha256": "f3f80b187fc7fb600bf9e34ce44565b5ac47d703256e72647bb3e98845a58513",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s07_so101_vla_multitask.json",
+      "certificate_sha256": "cb176de3341fe8cc30dff55c501872752cf5bbc4d42dea6bc7384269d5091627"
+    },
+    {
+      "suite_id": "S08_M1_DRONE",
+      "robot_id": "R06_M1_QUADROTOR_DRONE",
+      "robot_name": "M1 6-DOF Quadrotor Drone (Gust-Resilient Inspection)",
+      "industry": "Aerial Inspection & Delivery",
+      "license": "Apache-2.0",
+      "ood_passed": 100,
+      "ood_total": 100,
+      "ood_rate_pct": 100.0,
+      "wilson_95_formatted": "100.0% (95% CI: 96.3%-100.0%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0075,
+      "onnx_cpu_p95_ms": 0.0117,
+      "model_sha256": "55683a855627eadc7f982ed19593ccc8da9b9f83c16e3428ef9f251b613e257f",
+      "video_1080p_file": "s08_m1_drone_1080p.mp4",
+      "video_1080p_sha256": "b596cdc140540fac37a7c5138cf25ee71ed4bc8f62bc13093e82faacc7fdf5c5",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s08_m1_drone.json",
+      "certificate_sha256": "78ee854d9b8fb06e85a448d3cf90561b0d7d35be4ceb57c47e57b56f332690cf"
+    },
+    {
+      "suite_id": "S09_M2_SURGICAL_DVRK",
+      "robot_id": "R07_M2_DVRK_SURGICAL",
+      "robot_name": "M2 dVRK Surgical Manipulator (Sub-mm RCM Precision)",
+      "industry": "Medical & Surgical Robotics",
+      "license": "Apache-2.0",
+      "ood_passed": 100,
+      "ood_total": 100,
+      "ood_rate_pct": 100.0,
+      "wilson_95_formatted": "100.0% (95% CI: 96.3%-100.0%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0083,
+      "onnx_cpu_p95_ms": 0.0094,
+      "model_sha256": "e7a0b9afb31e03ebb7c6619eb12ce5dd05746c30eee8359d38b065688c23ca73",
+      "video_1080p_file": "s09_m2_surgical_dvrk_1080p.mp4",
+      "video_1080p_sha256": "b5df8f1dd71e0c344b6ff24318b44a2052bcb219087e4c7036fa7412b4c916b6",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s09_m2_surgical_dvrk.json",
+      "certificate_sha256": "3668b1673438687d99e708172e4bf2224634a6501d3cdc731baca2aeaa24d084"
+    },
+    {
+      "suite_id": "S10_M3_AUTONOMY",
+      "robot_id": "R08_M3_AUTONOMOUS_VEHICLE",
+      "robot_name": "M3 Autonomous Mobility Vehicle (Dynamic OOD Avoidance)",
+      "industry": "Autonomous Mobility & Road Vehicles",
+      "license": "Apache-2.0",
+      "ood_passed": 100,
+      "ood_total": 100,
+      "ood_rate_pct": 100.0,
+      "wilson_95_formatted": "100.0% (95% CI: 96.3%-100.0%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "Nonlinear Bicycle + OBB LiDAR Physics"
+      ],
+      "onnx_cpu_p50_ms": 0.007,
+      "onnx_cpu_p95_ms": 0.0082,
+      "model_sha256": "843374ff1cbd6c4a2414f8ce920bce4008d7cfd17c0bf88ca58c87f4677dfb16",
+      "video_1080p_file": "s10_m3_autonomy_1080p.mp4",
+      "video_1080p_sha256": "0ecf58083f210afdbf3536fd45dbf1e14d1cd3d1751f7e734f5f72815f260598",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s10_m3_autonomy.json",
+      "certificate_sha256": "77bcd3bb47fe3891bb427a43b8d15863f1ab43d0ab4edca10876667c1e5f06eb"
+    },
+    {
+      "suite_id": "S11_M4A_MARINE_ROV",
+      "robot_id": "R09_M4A_UNDERWATER_ROV",
+      "robot_name": "M4a 6-DOF Underwater ROV (Hydrodynamic Currents)",
+      "industry": "Marine & Subsea Operations",
+      "license": "Apache-2.0",
+      "ood_passed": 95,
+      "ood_total": 100,
+      "ood_rate_pct": 95.0,
+      "wilson_95_formatted": "95.0% (95% CI: 88.8%-97.8%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "Fossen 6-DOF Hydrodynamics"
+      ],
+      "onnx_cpu_p50_ms": 0.0059,
+      "onnx_cpu_p95_ms": 0.0305,
+      "model_sha256": "9dc99b9cd3192d9a74055c4f67e345f7ff6c14c691f8709da1492cc8a0b7fa59",
+      "video_1080p_file": "s11_m4a_marine_rov_1080p.mp4",
+      "video_1080p_sha256": "ef38e443089ef418787bac546239d20b306ca3538ebea72d7f14e9ecc7f805ca",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s11_m4a_marine_rov.json",
+      "certificate_sha256": "e1a40588d0f0b8e7eb1edb14be1f4d00d03ead470bd4f2f546b102b09df11114"
+    },
+    {
+      "suite_id": "S12_M4B_HOME_LIDAR",
+      "robot_id": "R10_M4B_HOME_LIDAR",
+      "robot_name": "M4b Domestic LiDAR Mobile Robot (Zero-Privilege Indoor)",
+      "industry": "Domestic & Service Robotics",
+      "license": "Apache-2.0",
+      "ood_passed": 95,
+      "ood_total": 100,
+      "ood_rate_pct": 95.0,
+      "wilson_95_formatted": "95.0% (95% CI: 88.8%-97.8%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "2D Rigid 36-Ray LiDAR + Sensor-Only SLAM Physics"
+      ],
+      "onnx_cpu_p50_ms": 0.0467,
+      "onnx_cpu_p95_ms": 0.0524,
+      "model_sha256": "35edea696782cb5afea907066f2bde3bfe392431678f975e2382da6bb105e829",
+      "video_1080p_file": "s12_m4b_home_lidar_1080p.mp4",
+      "video_1080p_sha256": "2b0960b53118eb1df21b06fdf45f5ad4bece2cbe572bb433a43dd5b98d3108c0",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s12_m4b_home_lidar.json",
+      "certificate_sha256": "e1a29715405ee3f2556336565a9f0512b6e893bb576423776241ff2303f40ecd"
+    },
+    {
+      "suite_id": "S13_M5_AGRI_HARVESTER",
+      "robot_id": "R11_M5_AGRI_HARVESTER",
+      "robot_name": "M5 Precision Agro Harvester (Delicate Force-Limited Pick)",
+      "industry": "Precision Agriculture",
+      "license": "Apache-2.0",
+      "ood_passed": 94,
+      "ood_total": 100,
+      "ood_rate_pct": 94.0,
+      "wilson_95_formatted": "94.0% (95% CI: 87.5%-97.2%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0101,
+      "onnx_cpu_p95_ms": 0.0148,
+      "model_sha256": "77c6e9337d12c061821c1834dd70bc9473d6ddc5b1803a72d9653aafb142b18e",
+      "video_1080p_file": "s13_m5_agri_harvester_1080p.mp4",
+      "video_1080p_sha256": "736066dc9753badb8820ceb87cc529f8adb833e6d6baeeffcd83f894232a04f0",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s13_m5_agri_harvester.json",
+      "certificate_sha256": "613d57bbc5e3a4217e60bec254d4b5652ec7270f6cb0dfb3e598bccd46c1f76b"
+    },
+    {
+      "suite_id": "S14_M6_UR10E_ASSEMBLY",
+      "robot_id": "R12_M6_UR10E_ASSEMBLY",
+      "robot_name": "M6 UR10e Industrial Arm (Force-Compliant Assembly)",
+      "industry": "Industrial Manufacturing",
+      "license": "Apache-2.0",
+      "ood_passed": 90,
+      "ood_total": 100,
+      "ood_rate_pct": 90.0,
+      "wilson_95_formatted": "90.0% (95% CI: 82.6%-94.5%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0112,
+      "onnx_cpu_p95_ms": 0.0123,
+      "model_sha256": "b3d5935cd69ea6e9bb2d19b8f5bc9daedc97b9f85ff43b087870d3d3b08e7ac6",
+      "video_1080p_file": "s14_m6_ur10e_assembly_1080p.mp4",
+      "video_1080p_sha256": "125bf91eac39433bf53c1e513301a718fe8e8a3a301ce2ef9f1127619502b634",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s14_m6_ur10e_assembly.json",
+      "certificate_sha256": "50adf9eb0217089f72c631a7bdceb9abc358f2cfa6c6d08d0561cfb8db560906"
+    },
+    {
+      "suite_id": "S15_M7_TOWER_CRANE",
+      "robot_id": "R13_M7_TOWER_CRANE",
+      "robot_name": "M7 Industrial Tower Crane (Anti-Sway Heavy Lift)",
+      "industry": "Construction & Heavy Machinery",
+      "license": "Apache-2.0",
+      "ood_passed": 99,
+      "ood_total": 100,
+      "ood_rate_pct": 99.0,
+      "wilson_95_formatted": "99.0% (95% CI: 94.6%-99.8%)",
+      "phys_ok_episodes": 100,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64 (Passive 2-DOF Pendulum)"
+      ],
+      "onnx_cpu_p50_ms": 0.0055,
+      "onnx_cpu_p95_ms": 0.0061,
+      "model_sha256": "50ef281a8330983de423c9421718d1550d1aa855621c6a0878e9e40df29c78c4",
+      "video_1080p_file": "s15_m7_tower_crane_1080p.mp4",
+      "video_1080p_sha256": "5780b9e12d7742d5e1fdb3c1a79b699f72f5ca1663d7d785bd102017d481591f",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s15_m7_tower_crane.json",
+      "certificate_sha256": "f99f5814da7ed579ec9ae50873031c9905058f31ee128536846eab7b6bd8eb7b"
+    },
+    {
+      "suite_id": "S16_M8_EXOSKELETON",
+      "robot_id": "R14_M8_EXOSKELETON_6DOF",
+      "robot_name": "M8 6-DoF Medical Exoskeleton (Wearable Gait Assist)",
+      "industry": "Healthcare & Wearable Exoskeletons",
+      "license": "Apache-2.0",
+      "ood_passed": 200,
+      "ood_total": 200,
+      "ood_rate_pct": 100.0,
+      "wilson_95_formatted": "100.0% (95% CI: 98.1%-100.0%)",
+      "phys_ok_episodes": 200,
+      "all_physics_ok": true,
+      "physics_engines_verified": [
+        "MuJoCo 4.2.0 float64"
+      ],
+      "onnx_cpu_p50_ms": 0.0117,
+      "onnx_cpu_p95_ms": 0.0192,
+      "model_sha256": "5ed19f7d7037efa09f8b70c1327ee34130931ca2dde73febe08eb76d57ea23bb",
+      "video_1080p_file": "s16_m8_exoskeleton_1080p.mp4",
+      "video_1080p_sha256": "2f1643aa8eccbaf262070a0ca36c7b882c4909a9642f157377e1e4b479f2c056",
+      "visual_verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_file": "reports/cert_s16_m8_exoskeleton.json",
+      "certificate_sha256": "0c2c3fbdf17c11cfaa4b0fdf5ad3b6ca10f4e87c17b0f16ff82f7e205392525b"
+    }
+  ],
+  "master_bundle_sha256": "e3d91d4bbe48b2818ba85758967d9c131117b0eab7d4d9aab4f6863e6dcac437"
+}

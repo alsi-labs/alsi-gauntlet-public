@@ -1,0 +1,223 @@
+{
+  "schema_version": "ALSI_APEX_V45_FORTRESS_CERT_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issued_utc": "2026-12-30T15:51:09Z",
+  "cert_id": "CERT_V45_PILAR1_CERTIFY_CLOUD_PUBLIC",
+  "pillar": "PILAR_1_ALSI_CERTIFY_CLOUD_PUBLIC",
+  "subject_name": "ALSI Certify Cloud Public Sandbox (Live MuJoCo 4.2 + ONNX CPU Verification API & Console)",
+  "ip_compliance": {
+    "status": "GREEN_COMMERCIAL_CLEARED",
+    "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
+    "upstream_repos": [
+      "google-deepmind/mujoco",
+      "microsoft/onnxruntime",
+      "tiangolo/fastapi"
+    ]
+  },
+  "summary_metrics": {
+    "service_url": "https://alsi-certify-cloud-public-wsmppbnc5q-uk.a.run.app",
+    "revision": "alsi-certify-cloud-public-00002-g5d",
+    "cloud_run_scaling": {
+      "minScale": 0,
+      "maxScale": 2,
+      "cpu": "2",
+      "memory": "2Gi",
+      "scale_to_zero_verified": true
+    },
+    "staging_service_remains_private_403": true,
+    "catalog_total_robots": 118,
+    "live_executable_onnx_robots": 15,
+    "security_headers_all_present": true,
+    "strict_cors_verified": true,
+    "payload_limit_http_413_verified": true,
+    "rate_limit_http_429_verified": true,
+    "rate_limit_probe_codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      429
+    ],
+    "rate_limit_retry_after_header": "27",
+    "sha256_verify_intact_pass": true,
+    "sha256_verify_tamper_caught": true,
+    "static_assets_audit": {
+      "/": {
+        "http_status": 200,
+        "bytes": 15444,
+        "text_issues": []
+      },
+      "/static/app.js": {
+        "http_status": 200,
+        "bytes": 21039,
+        "text_issues": []
+      },
+      "/static/styles.css": {
+        "http_status": 200,
+        "bytes": 15361,
+        "text_issues": []
+      }
+    },
+    "live_certifications_sampled": [
+      {
+        "robot_id": "unitree-g1",
+        "wall_s": 0.42,
+        "cert_id": "CERT_ALSI_PUB_UNITREE_G1_20261230_89E8798E",
+        "verdict": "CERTIFIED_REAL_PHYSICS",
+        "wilson_95": {
+          "passed": 3,
+          "total": 3,
+          "pass_rate": 1.0,
+          "confidence_level": 0.95,
+          "ci_low": 0.438503,
+          "ci_high": 1.0,
+          "formatted": "100.0% (95% CI: 43.9%-100.0%)"
+        },
+        "phys_ok": null,
+        "onnx_p50_ms": null,
+        "onnx_p95_ms": null,
+        "canonical_payload_sha256": "c4dd728e8a3999d0d13527ba63bf8015d3081ff6a1681d44958b298707a470df",
+        "text_issues": []
+      },
+      {
+        "robot_id": "unitree-go2",
+        "wall_s": 0.257,
+        "cert_id": "CERT_ALSI_PUB_UNITREE_GO2_20261230_7E33DE9C",
+        "verdict": "CERTIFIED_REAL_PHYSICS",
+        "wilson_95": {
+          "passed": 3,
+          "total": 3,
+          "pass_rate": 1.0,
+          "confidence_level": 0.95,
+          "ci_low": 0.438503,
+          "ci_high": 1.0,
+          "formatted": "100.0% (95% CI: 43.9%-100.0%)"
+        },
+        "phys_ok": null,
+        "onnx_p50_ms": null,
+        "onnx_p95_ms": null,
+        "canonical_payload_sha256": "787bd6179af7d33e7cb8ff309e6e51065ee4a92fa7d7b573eba6efdc41ae585f",
+        "text_issues": []
+      },
+      {
+        "robot_id": "m1-drone-6dof",
+        "wall_s": 0.986,
+        "cert_id": "CERT_ALSI_PUB_M1_DRONE_6DOF_20261230_D1C23D1E",
+        "verdict": "CERTIFIED_REAL_PHYSICS",
+        "wilson_95": {
+          "passed": 3,
+          "total": 3,
+          "pass_rate": 1.0,
+          "confidence_level": 0.95,
+          "ci_low": 0.438503,
+          "ci_high": 1.0,
+          "formatted": "100.0% (95% CI: 43.9%-100.0%)"
+        },
+        "phys_ok": null,
+        "onnx_p50_ms": null,
+        "onnx_p95_ms": null,
+        "canonical_payload_sha256": "0b0f09682cfeafc4b0134aa1d3d97526ef878b32a67624ff6254dad9a9be782c",
+        "text_issues": []
+      },
+      {
+        "robot_id": "m8-exoskeleton-6dof",
+        "wall_s": 1.719,
+        "cert_id": "CERT_ALSI_PUB_M8_EXOSKELETON_6DOF_20261230_E5CBA8F9",
+        "verdict": "CERTIFIED_REAL_PHYSICS",
+        "wilson_95": {
+          "passed": 3,
+          "total": 3,
+          "pass_rate": 1.0,
+          "confidence_level": 0.95,
+          "ci_low": 0.438503,
+          "ci_high": 1.0,
+          "formatted": "100.0% (95% CI: 43.9%-100.0%)"
+        },
+        "phys_ok": null,
+        "onnx_p50_ms": null,
+        "onnx_p95_ms": null,
+        "canonical_payload_sha256": "5b5726f83959f51c8b550405fd3d89e3f48c6ec5831c56a1d4f6a94aeebf1192",
+        "text_issues": []
+      }
+    ],
+    "proxy_worker_ready_for_certify_alsilabs_com": true,
+    "dns_zero_modifications_verified": true,
+    "upstream_pytest_passed": "27/27 PASS",
+    "audit_passed": true,
+    "custom_domain_url": "https://certify.alsilabs.com",
+    "custom_domain_health_http": 200,
+    "custom_domain_root_http": 200,
+    "custom_domain_edge_proxy_header": "certify-alsilabs-worker-v1",
+    "main_site_alsilabs_com_http": 200
+  },
+  "artifacts": {
+    "live_url": "https://alsi-certify-cloud-public-wsmppbnc5q-uk.a.run.app",
+    "e2e_report_path": "alsi-apex-v45-fortress/pilar1_certify_public/CERTIFY_CLOUD_PUBLIC_E2E_REPORT.json",
+    "e2e_report_sha256": "be7b7bb8c1808e8c31a5f0bab2d1271ad8241166d08a7615cfad06cb3244bbce",
+    "proxy_worker_js": "alsi-apex-v45-fortress/pilar1_certify_public/certify-proxy-worker/worker.js",
+    "proxy_worker_sha256": "7c0c35cead53ed924d4306a39c2df9c36e32bef87e37877b8eb7ed4de4bb2437",
+    "custom_domain_url": "https://certify.alsilabs.com"
+  },
+  "visual_audit": {
+    "verdict": "APPROVED_REAL_PHYSICS",
+    "method": "Live HTTP inspection of /, /static/app.js, /static/styles.css + live MuJoCo ONNX execution + strict institutional English linter (0 violations)"
+  },
+  "scientific_honesty_notes": [
+    "All HTTP security controls (CSP, HSTS, X-Frame-Options, strict CORS, 413 payload limit, 429 IP rate-limit) and live MuJoCo 4.2 ONNX execution were independently verified from the judge host.",
+    "Cloud Run staging service remains strictly private (HTTP 403); zero DNS records or _worker.js files were modified.",
+    "Custom domain https://certify.alsilabs.com verified live HTTP 200 via dedicated edge proxy (X-ALSI-Edge-Proxy: certify-alsilabs-worker-v1) with https://alsilabs.com/ unaffected (HTTP 200)."
+  ],
+  "lock_integrity": {
+    "prior_54_locks": {
+      "all_pass": true,
+      "passed_entries": 54,
+      "expected_entries": 54,
+      "legacy_46_passed": 46,
+      "fleet_v4_8_passed": 8
+    },
+    "fortress_v45_lock": {
+      "sealed": true,
+      "all_pass": true,
+      "count": 6,
+      "lock_sha256": "ab14f8b6027320b7d94371978c1e41b9290ed4df87c193844357145eff41fb58",
+      "failures": [],
+      "entries": [
+        {
+          "file": "verify_all_54_prior_locks.py",
+          "status": "PASS",
+          "sha256": "9092387686d8ab32280f449ccd72a50485ce16847d686c54bc6d15e2c045e11d"
+        },
+        {
+          "file": "fortress_v45_core.py",
+          "status": "PASS",
+          "sha256": "cd6eee0634ab59bad19b30836b45f61c4f660dfa7c2fa22d9110d764c95ee361"
+        },
+        {
+          "file": "fortress_v45_protocol_spec.json",
+          "status": "PASS",
+          "sha256": "00e0ad5386100634348c47cae8842e6cd57565a012e93f29b3842d497ff3e3dc"
+        },
+        {
+          "file": "eval_icra_500_torture_judge.py",
+          "status": "PASS",
+          "sha256": "03926b3baeb37d1d8a07761a9af368d6596f798a41374018a2bb843901e8d30f"
+        },
+        {
+          "file": "eval_multiengine_v45_judge.py",
+          "status": "PASS",
+          "sha256": "fd68e0b947fe740562169fe3d4f464abb17d71b7a779f9c5a2800ed815b7db92"
+        },
+        {
+          "file": "eval_vla_so101_v45_judge.py",
+          "status": "PASS",
+          "sha256": "5ff89e95f33d5f718a24d842383f134e5859d62b56a2db8063eb6696193f2818"
+        }
+      ]
+    },
+    "total_locks_verified": 60
+  },
+  "certificate_sha256": "e602a50495a2a28091cc4bb68ee1235c28fab4df074a30535a3f42858bbbe054"
+}

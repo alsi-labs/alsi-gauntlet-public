@@ -1,0 +1,1166 @@
+{
+  "schema_version": "ALSI_APEX_V45_FORTRESS_CERT_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issued_utc": "2026-12-30T17:53:06Z",
+  "cert_id": "CERT_V45_PILAR2A_ICRA500_TORTURE_TEST",
+  "pillar": "PILAR_2A_ICRA500_OOD_AND_REAL_WORLD_TORTURE_TEST",
+  "subject_name": "ALSI APEX v4.5 ICRA/CoRL 500-Episode OOD & 5-Mode Real-World Torture Test (4 Flagship Robots)",
+  "ip_compliance": {
+    "status": "GREEN_COMMERCIAL_CLEARED",
+    "license": "Apache-2.0 AND BSD-3-Clause",
+    "upstream_repos": [
+      "unitree_mujoco",
+      "mujoco_menagerie",
+      "mujoco_playground",
+      "TheRobotStudio/SO-ARM100",
+      "huggingface/lerobot"
+    ]
+  },
+  "summary_metrics": {
+    "total_sealed_episodes_certified_champions": 4000,
+    "total_sealed_episodes_evaluated_including_v4_baselines": 6000,
+    "sealed_seed_range": [
+      100001,
+      104000
+    ],
+    "fleet_nominal_2000_wilson_95": {
+      "passed": 1862,
+      "total": 2000,
+      "rate": 0.931,
+      "rate_pct": 93.1,
+      "ci95_low": 0.919046,
+      "ci95_high": 0.941302,
+      "ci95_low_pct": 91.9,
+      "ci95_high_pct": 94.13,
+      "half_width_pct": 1.11,
+      "formatted": "93.1% (95% CI: 91.9%-94.1%)"
+    },
+    "fleet_torture_2000_wilson_95": {
+      "passed": 1405,
+      "total": 2000,
+      "rate": 0.7025,
+      "rate_pct": 70.25,
+      "ci95_low": 0.682092,
+      "ci95_high": 0.722132,
+      "ci95_low_pct": 68.21,
+      "ci95_high_pct": 72.21,
+      "half_width_pct": 2.0,
+      "formatted": "70.2% (95% CI: 68.2%-72.2%)"
+    },
+    "fleet_phys_ok_4000": "3999/4000",
+    "robots": {
+      "unitree_g1_29dof": {
+        "model_v4_sha256": "281a9d72821927a75692bc87199782ac1381c2a12ec95601d8c2e3293779ff72",
+        "model_v45_path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/models/unitree_g1_29dof_rough_torture_dr_v45.onnx",
+        "model_v45_sha256": "a8d35d51302b60f8e874ec7a8b8ef6cef3e2211f32d2e6c9fda2edb87a7d646a",
+        "onnx_cpu_v45_p50_ms": 0.0311,
+        "onnx_cpu_v45_p95_ms": 0.0412,
+        "phys_ok_v4": "1000/1000",
+        "phys_ok_v45": "999/1000",
+        "torture_500_aggregate_v4": {
+          "passed": 230,
+          "total": 500,
+          "rate": 0.46,
+          "rate_pct": 46.0,
+          "ci95_low": 0.416785,
+          "ci95_high": 0.503825,
+          "ci95_low_pct": 41.68,
+          "ci95_high_pct": 50.38,
+          "half_width_pct": 4.35,
+          "formatted": "46.0% (95% CI: 41.7%-50.4%)"
+        },
+        "torture_500_aggregate_v45": {
+          "passed": 366,
+          "total": 500,
+          "rate": 0.732,
+          "rate_pct": 73.2,
+          "ci95_low": 0.691516,
+          "ci95_high": 0.768946,
+          "ci95_low_pct": 69.15,
+          "ci95_high_pct": 76.89,
+          "half_width_pct": 3.87,
+          "formatted": "73.2% (95% CI: 69.2%-76.9%)"
+        },
+        "torture_500_delta_v45_minus_v4": {
+          "diff_pp": 27.2,
+          "ci95_low_pp": 21.23,
+          "ci95_high_pp": 32.89,
+          "statistically_significant_95": true
+        },
+        "by_mode": {
+          "NOMINAL_500": {
+            "v4_baseline": {
+              "passed": 402,
+              "total": 500,
+              "rate": 0.804,
+              "rate_pct": 80.4,
+              "ci95_low": 0.766943,
+              "ci95_high": 0.836422,
+              "ci95_low_pct": 76.69,
+              "ci95_high_pct": 83.64,
+              "half_width_pct": 3.47,
+              "formatted": "80.4% (95% CI: 76.7%-83.6%)"
+            },
+            "v45_certified": {
+              "passed": 476,
+              "total": 500,
+              "rate": 0.952,
+              "rate_pct": 95.2,
+              "ci95_low": 0.929573,
+              "ci95_high": 0.967535,
+              "ci95_low_pct": 92.96,
+              "ci95_high_pct": 96.75,
+              "half_width_pct": 1.9,
+              "formatted": "95.2% (95% CI: 93.0%-96.8%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 14.8,
+              "ci95_low_pp": 10.86,
+              "ci95_high_pp": 18.82,
+              "statistically_significant_95": true
+            }
+          },
+          "T1_MOTOR_FAULT_M20": {
+            "v4_baseline": {
+              "passed": 79,
+              "total": 100,
+              "rate": 0.79,
+              "rate_pct": 79.0,
+              "ci95_low": 0.7002,
+              "ci95_high": 0.858343,
+              "ci95_low_pct": 70.02,
+              "ci95_high_pct": 85.83,
+              "half_width_pct": 7.91,
+              "formatted": "79.0% (95% CI: 70.0%-85.8%)"
+            },
+            "v45_certified": {
+              "passed": 96,
+              "total": 100,
+              "rate": 0.96,
+              "rate_pct": 96.0,
+              "ci95_low": 0.901629,
+              "ci95_high": 0.984337,
+              "ci95_low_pct": 90.16,
+              "ci95_high_pct": 98.43,
+              "half_width_pct": 4.14,
+              "formatted": "96.0% (95% CI: 90.2%-98.4%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 17.0,
+              "ci95_low_pp": 8.01,
+              "ci95_high_pp": 26.3,
+              "statistically_significant_95": true
+            }
+          },
+          "T2_LATENCY_VAR_20_60MS": {
+            "v4_baseline": {
+              "passed": 69,
+              "total": 100,
+              "rate": 0.69,
+              "rate_pct": 69.0,
+              "ci95_low": 0.593739,
+              "ci95_high": 0.772203,
+              "ci95_low_pct": 59.37,
+              "ci95_high_pct": 77.22,
+              "half_width_pct": 8.92,
+              "formatted": "69.0% (95% CI: 59.4%-77.2%)"
+            },
+            "v45_certified": {
+              "passed": 88,
+              "total": 100,
+              "rate": 0.88,
+              "rate_pct": 88.0,
+              "ci95_low": 0.801879,
+              "ci95_high": 0.930006,
+              "ci95_low_pct": 80.19,
+              "ci95_high_pct": 93.0,
+              "half_width_pct": 6.41,
+              "formatted": "88.0% (95% CI: 80.2%-93.0%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 19.0,
+              "ci95_low_pp": 7.66,
+              "ci95_high_pp": 29.85,
+              "statistically_significant_95": true
+            }
+          },
+          "T3_EXTREME_FRICTION": {
+            "v4_baseline": {
+              "passed": 49,
+              "total": 100,
+              "rate": 0.49,
+              "rate_pct": 49.0,
+              "ci95_low": 0.39422,
+              "ci95_high": 0.58652,
+              "ci95_low_pct": 39.42,
+              "ci95_high_pct": 58.65,
+              "half_width_pct": 9.61,
+              "formatted": "49.0% (95% CI: 39.4%-58.7%)"
+            },
+            "v45_certified": {
+              "passed": 83,
+              "total": 100,
+              "rate": 0.83,
+              "rate_pct": 83.0,
+              "ci95_low": 0.74452,
+              "ci95_high": 0.891064,
+              "ci95_low_pct": 74.45,
+              "ci95_high_pct": 89.11,
+              "half_width_pct": 7.33,
+              "formatted": "83.0% (95% CI: 74.5%-89.1%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 34.0,
+              "ci95_low_pp": 21.11,
+              "ci95_high_pp": 45.36,
+              "statistically_significant_95": true
+            },
+            "v4_ice_0.25": {
+              "passed": 7,
+              "total": 50,
+              "rate": 0.14,
+              "rate_pct": 14.0,
+              "ci95_low": 0.069508,
+              "ci95_high": 0.261862,
+              "ci95_low_pct": 6.95,
+              "ci95_high_pct": 26.19,
+              "half_width_pct": 9.62,
+              "formatted": "14.0% (95% CI: 7.0%-26.2%)"
+            },
+            "v45_ice_0.25": {
+              "passed": 33,
+              "total": 50,
+              "rate": 0.66,
+              "rate_pct": 66.0,
+              "ci95_low": 0.521538,
+              "ci95_high": 0.775631,
+              "ci95_low_pct": 52.15,
+              "ci95_high_pct": 77.56,
+              "half_width_pct": 12.7,
+              "formatted": "66.0% (95% CI: 52.2%-77.6%)"
+            },
+            "v4_rubber_1.60": {
+              "passed": 42,
+              "total": 50,
+              "rate": 0.84,
+              "rate_pct": 84.0,
+              "ci95_low": 0.714858,
+              "ci95_high": 0.916626,
+              "ci95_low_pct": 71.49,
+              "ci95_high_pct": 91.66,
+              "half_width_pct": 10.09,
+              "formatted": "84.0% (95% CI: 71.5%-91.7%)"
+            },
+            "v45_rubber_1.60": {
+              "passed": 50,
+              "total": 50,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.928652,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 92.87,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 3.57,
+              "formatted": "100.0% (95% CI: 92.9%-100.0%)"
+            }
+          },
+          "T4_SURPRISE_LOAD_P40": {
+            "v4_baseline": {
+              "passed": 29,
+              "total": 100,
+              "rate": 0.29,
+              "rate_pct": 29.0,
+              "ci95_low": 0.210148,
+              "ci95_high": 0.385389,
+              "ci95_low_pct": 21.01,
+              "ci95_high_pct": 38.54,
+              "half_width_pct": 8.76,
+              "formatted": "29.0% (95% CI: 21.0%-38.5%)"
+            },
+            "v45_certified": {
+              "passed": 74,
+              "total": 100,
+              "rate": 0.74,
+              "rate_pct": 74.0,
+              "ci95_low": 0.64629,
+              "ci95_high": 0.815953,
+              "ci95_low_pct": 64.63,
+              "ci95_high_pct": 81.6,
+              "half_width_pct": 8.48,
+              "formatted": "74.0% (95% CI: 64.6%-81.6%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 45.0,
+              "ci95_low_pp": 31.63,
+              "ci95_high_pp": 56.02,
+              "statistically_significant_95": true
+            }
+          },
+          "T5_COMBINED_TORTURE": {
+            "v4_baseline": {
+              "passed": 4,
+              "total": 100,
+              "rate": 0.04,
+              "rate_pct": 4.0,
+              "ci95_low": 0.015663,
+              "ci95_high": 0.098371,
+              "ci95_low_pct": 1.57,
+              "ci95_high_pct": 9.84,
+              "half_width_pct": 4.14,
+              "formatted": "4.0% (95% CI: 1.6%-9.8%)"
+            },
+            "v45_certified": {
+              "passed": 25,
+              "total": 100,
+              "rate": 0.25,
+              "rate_pct": 25.0,
+              "ci95_low": 0.175452,
+              "ci95_high": 0.343045,
+              "ci95_low_pct": 17.55,
+              "ci95_high_pct": 34.3,
+              "half_width_pct": 8.38,
+              "formatted": "25.0% (95% CI: 17.5%-34.3%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 21.0,
+              "ci95_low_pp": 11.53,
+              "ci95_high_pp": 30.62,
+              "statistically_significant_95": true
+            },
+            "v4_ice_0.25": {
+              "passed": 0,
+              "total": 50,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.071348,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 7.13,
+              "half_width_pct": 3.57,
+              "formatted": "0.0% (95% CI: 0.0%-7.1%)"
+            },
+            "v45_ice_0.25": {
+              "passed": 4,
+              "total": 50,
+              "rate": 0.08,
+              "rate_pct": 8.0,
+              "ci95_low": 0.03155,
+              "ci95_high": 0.188382,
+              "ci95_low_pct": 3.15,
+              "ci95_high_pct": 18.84,
+              "half_width_pct": 7.84,
+              "formatted": "8.0% (95% CI: 3.2%-18.8%)"
+            },
+            "v4_rubber_1.60": {
+              "passed": 4,
+              "total": 50,
+              "rate": 0.08,
+              "rate_pct": 8.0,
+              "ci95_low": 0.03155,
+              "ci95_high": 0.188382,
+              "ci95_low_pct": 3.15,
+              "ci95_high_pct": 18.84,
+              "half_width_pct": 7.84,
+              "formatted": "8.0% (95% CI: 3.2%-18.8%)"
+            },
+            "v45_rubber_1.60": {
+              "passed": 21,
+              "total": 50,
+              "rate": 0.42,
+              "rate_pct": 42.0,
+              "ci95_low": 0.29375,
+              "ci95_high": 0.557666,
+              "ci95_low_pct": 29.38,
+              "ci95_high_pct": 55.77,
+              "half_width_pct": 13.2,
+              "formatted": "42.0% (95% CI: 29.4%-55.8%)"
+            }
+          }
+        }
+      },
+      "unitree_go2_12dof": {
+        "model_v4_sha256": "20eaa13a4d0202687e6e725d25fbd20d251301328367812a18a86257e8cd2f7f",
+        "model_v45_path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/models/unitree_go2_12dof_rough_torture_dr_v45.onnx",
+        "model_v45_sha256": "689ba3457d910b37b73535ad89b78a50013663e7a4ae089cb35375774c14a516",
+        "onnx_cpu_v45_p50_ms": 0.0149,
+        "onnx_cpu_v45_p95_ms": 0.0185,
+        "phys_ok_v4": "1000/1000",
+        "phys_ok_v45": "1000/1000",
+        "torture_500_aggregate_v4": {
+          "passed": 369,
+          "total": 500,
+          "rate": 0.738,
+          "rate_pct": 73.8,
+          "ci95_low": 0.697747,
+          "ci95_high": 0.774624,
+          "ci95_low_pct": 69.77,
+          "ci95_high_pct": 77.46,
+          "half_width_pct": 3.84,
+          "formatted": "73.8% (95% CI: 69.8%-77.5%)"
+        },
+        "torture_500_aggregate_v45": {
+          "passed": 446,
+          "total": 500,
+          "rate": 0.892,
+          "rate_pct": 89.2,
+          "ci95_low": 0.861745,
+          "ci95_high": 0.916277,
+          "ci95_low_pct": 86.17,
+          "ci95_high_pct": 91.63,
+          "half_width_pct": 2.73,
+          "formatted": "89.2% (95% CI: 86.2%-91.6%)"
+        },
+        "torture_500_delta_v45_minus_v4": {
+          "diff_pp": 15.4,
+          "ci95_low_pp": 10.65,
+          "ci95_high_pp": 20.1,
+          "statistically_significant_95": true
+        },
+        "by_mode": {
+          "NOMINAL_500": {
+            "v4_baseline": {
+              "passed": 493,
+              "total": 500,
+              "rate": 0.986,
+              "rate_pct": 98.6,
+              "ci95_low": 0.971387,
+              "ci95_high": 0.993202,
+              "ci95_low_pct": 97.14,
+              "ci95_high_pct": 99.32,
+              "half_width_pct": 1.09,
+              "formatted": "98.6% (95% CI: 97.1%-99.3%)"
+            },
+            "v45_certified": {
+              "passed": 500,
+              "total": 500,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.992376,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 99.24,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 0.38,
+              "formatted": "100.0% (95% CI: 99.2%-100.0%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 1.4,
+              "ci95_low_pp": 0.35,
+              "ci95_high_pp": 2.86,
+              "statistically_significant_95": true
+            }
+          },
+          "T1_MOTOR_FAULT_M20": {
+            "v4_baseline": {
+              "passed": 98,
+              "total": 100,
+              "rate": 0.98,
+              "rate_pct": 98.0,
+              "ci95_low": 0.929988,
+              "ci95_high": 0.994498,
+              "ci95_low_pct": 93.0,
+              "ci95_high_pct": 99.45,
+              "half_width_pct": 3.23,
+              "formatted": "98.0% (95% CI: 93.0%-99.4%)"
+            },
+            "v45_certified": {
+              "passed": 100,
+              "total": 100,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.963007,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 96.3,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 1.85,
+              "formatted": "100.0% (95% CI: 96.3%-100.0%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 2.0,
+              "ci95_low_pp": -1.97,
+              "ci95_high_pp": 7.0,
+              "statistically_significant_95": false
+            }
+          },
+          "T2_LATENCY_VAR_20_60MS": {
+            "v4_baseline": {
+              "passed": 90,
+              "total": 100,
+              "rate": 0.9,
+              "rate_pct": 90.0,
+              "ci95_low": 0.825634,
+              "ci95_high": 0.944771,
+              "ci95_low_pct": 82.56,
+              "ci95_high_pct": 94.48,
+              "half_width_pct": 5.96,
+              "formatted": "90.0% (95% CI: 82.6%-94.5%)"
+            },
+            "v45_certified": {
+              "passed": 98,
+              "total": 100,
+              "rate": 0.98,
+              "rate_pct": 98.0,
+              "ci95_low": 0.929988,
+              "ci95_high": 0.994498,
+              "ci95_low_pct": 93.0,
+              "ci95_high_pct": 99.45,
+              "half_width_pct": 3.23,
+              "formatted": "98.0% (95% CI: 93.0%-99.4%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 8.0,
+              "ci95_low_pp": 1.29,
+              "ci95_high_pp": 15.58,
+              "statistically_significant_95": true
+            }
+          },
+          "T3_EXTREME_FRICTION": {
+            "v4_baseline": {
+              "passed": 80,
+              "total": 100,
+              "rate": 0.8,
+              "rate_pct": 80.0,
+              "ci95_low": 0.711171,
+              "ci95_high": 0.866633,
+              "ci95_low_pct": 71.12,
+              "ci95_high_pct": 86.66,
+              "half_width_pct": 7.77,
+              "formatted": "80.0% (95% CI: 71.1%-86.7%)"
+            },
+            "v45_certified": {
+              "passed": 93,
+              "total": 100,
+              "rate": 0.93,
+              "rate_pct": 93.0,
+              "ci95_low": 0.862505,
+              "ci95_high": 0.965681,
+              "ci95_low_pct": 86.25,
+              "ci95_high_pct": 96.57,
+              "half_width_pct": 5.16,
+              "formatted": "93.0% (95% CI: 86.3%-96.6%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 13.0,
+              "ci95_low_pp": 3.52,
+              "ci95_high_pp": 22.57,
+              "statistically_significant_95": true
+            },
+            "v4_ice_0.25": {
+              "passed": 31,
+              "total": 50,
+              "rate": 0.62,
+              "rate_pct": 62.0,
+              "ci95_low": 0.481504,
+              "ci95_high": 0.741372,
+              "ci95_low_pct": 48.15,
+              "ci95_high_pct": 74.14,
+              "half_width_pct": 12.99,
+              "formatted": "62.0% (95% CI: 48.2%-74.1%)"
+            },
+            "v45_ice_0.25": {
+              "passed": 43,
+              "total": 50,
+              "rate": 0.86,
+              "rate_pct": 86.0,
+              "ci95_low": 0.738138,
+              "ci95_high": 0.930492,
+              "ci95_low_pct": 73.81,
+              "ci95_high_pct": 93.05,
+              "half_width_pct": 9.62,
+              "formatted": "86.0% (95% CI: 73.8%-93.0%)"
+            },
+            "v4_rubber_1.60": {
+              "passed": 49,
+              "total": 50,
+              "rate": 0.98,
+              "rate_pct": 98.0,
+              "ci95_low": 0.895046,
+              "ci95_high": 0.996461,
+              "ci95_low_pct": 89.5,
+              "ci95_high_pct": 99.65,
+              "half_width_pct": 5.07,
+              "formatted": "98.0% (95% CI: 89.5%-99.6%)"
+            },
+            "v45_rubber_1.60": {
+              "passed": 50,
+              "total": 50,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.928652,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 92.87,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 3.57,
+              "formatted": "100.0% (95% CI: 92.9%-100.0%)"
+            }
+          },
+          "T4_SURPRISE_LOAD_P40": {
+            "v4_baseline": {
+              "passed": 88,
+              "total": 100,
+              "rate": 0.88,
+              "rate_pct": 88.0,
+              "ci95_low": 0.801879,
+              "ci95_high": 0.930006,
+              "ci95_low_pct": 80.19,
+              "ci95_high_pct": 93.0,
+              "half_width_pct": 6.41,
+              "formatted": "88.0% (95% CI: 80.2%-93.0%)"
+            },
+            "v45_certified": {
+              "passed": 99,
+              "total": 100,
+              "rate": 0.99,
+              "rate_pct": 99.0,
+              "ci95_low": 0.945514,
+              "ci95_high": 0.998233,
+              "ci95_low_pct": 94.55,
+              "ci95_high_pct": 99.82,
+              "half_width_pct": 2.64,
+              "formatted": "99.0% (95% CI: 94.6%-99.8%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 11.0,
+              "ci95_low_pp": 4.31,
+              "ci95_high_pp": 18.86,
+              "statistically_significant_95": true
+            }
+          },
+          "T5_COMBINED_TORTURE": {
+            "v4_baseline": {
+              "passed": 13,
+              "total": 100,
+              "rate": 0.13,
+              "rate_pct": 13.0,
+              "ci95_low": 0.077572,
+              "ci95_high": 0.209804,
+              "ci95_low_pct": 7.76,
+              "ci95_high_pct": 20.98,
+              "half_width_pct": 6.61,
+              "formatted": "13.0% (95% CI: 7.8%-21.0%)"
+            },
+            "v45_certified": {
+              "passed": 56,
+              "total": 100,
+              "rate": 0.56,
+              "rate_pct": 56.0,
+              "ci95_low": 0.462281,
+              "ci95_high": 0.65328,
+              "ci95_low_pct": 46.23,
+              "ci95_high_pct": 65.33,
+              "half_width_pct": 9.55,
+              "formatted": "56.0% (95% CI: 46.2%-65.3%)"
+            },
+            "delta_v45_minus_v4": {
+              "diff_pp": 43.0,
+              "ci95_low_pp": 30.38,
+              "ci95_high_pp": 53.7,
+              "statistically_significant_95": true
+            },
+            "v4_ice_0.25": {
+              "passed": 0,
+              "total": 50,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.071348,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 7.13,
+              "half_width_pct": 3.57,
+              "formatted": "0.0% (95% CI: 0.0%-7.1%)"
+            },
+            "v45_ice_0.25": {
+              "passed": 10,
+              "total": 50,
+              "rate": 0.2,
+              "rate_pct": 20.0,
+              "ci95_low": 0.112438,
+              "ci95_high": 0.330371,
+              "ci95_low_pct": 11.24,
+              "ci95_high_pct": 33.04,
+              "half_width_pct": 10.9,
+              "formatted": "20.0% (95% CI: 11.2%-33.0%)"
+            },
+            "v4_rubber_1.60": {
+              "passed": 13,
+              "total": 50,
+              "rate": 0.26,
+              "rate_pct": 26.0,
+              "ci95_low": 0.158715,
+              "ci95_high": 0.395532,
+              "ci95_low_pct": 15.87,
+              "ci95_high_pct": 39.55,
+              "half_width_pct": 11.84,
+              "formatted": "26.0% (95% CI: 15.9%-39.6%)"
+            },
+            "v45_rubber_1.60": {
+              "passed": 46,
+              "total": 50,
+              "rate": 0.92,
+              "rate_pct": 92.0,
+              "ci95_low": 0.811618,
+              "ci95_high": 0.96845,
+              "ci95_low_pct": 81.16,
+              "ci95_high_pct": 96.85,
+              "half_width_pct": 7.84,
+              "formatted": "92.0% (95% CI: 81.2%-96.8%)"
+            }
+          }
+        }
+      },
+      "p2b_g1_locomanip": {
+        "model_path": "alsi-fleet-v4-apex/models/p2b_g1_locomanip_policy.onnx",
+        "model_sha256": "4a0ed7b33ca49e65c9fddcaa56d2e044b133878f51d9de04a24d454ed09f231f",
+        "onnx_cpu_p50_ms": 0.2043,
+        "onnx_cpu_p95_ms": 0.2973,
+        "phys_ok": "1000/1000",
+        "torture_500_aggregate": {
+          "passed": 165,
+          "total": 500,
+          "rate": 0.33,
+          "rate_pct": 33.0,
+          "ci95_low": 0.290218,
+          "ci95_high": 0.372374,
+          "ci95_low_pct": 29.02,
+          "ci95_high_pct": 37.24,
+          "half_width_pct": 4.11,
+          "formatted": "33.0% (95% CI: 29.0%-37.2%)"
+        },
+        "by_mode": {
+          "NOMINAL_500": {
+            "wilson_95": {
+              "passed": 432,
+              "total": 500,
+              "rate": 0.864,
+              "rate_pct": 86.4,
+              "ci95_low": 0.831165,
+              "ci95_high": 0.891285,
+              "ci95_low_pct": 83.12,
+              "ci95_high_pct": 89.13,
+              "half_width_pct": 3.01,
+              "formatted": "86.4% (95% CI: 83.1%-89.1%)"
+            },
+            "phys_ok_count": 500,
+            "all_physics_ok": true
+          },
+          "T1_MOTOR_FAULT_M20": {
+            "wilson_95": {
+              "passed": 79,
+              "total": 100,
+              "rate": 0.79,
+              "rate_pct": 79.0,
+              "ci95_low": 0.7002,
+              "ci95_high": 0.858343,
+              "ci95_low_pct": 70.02,
+              "ci95_high_pct": 85.83,
+              "half_width_pct": 7.91,
+              "formatted": "79.0% (95% CI: 70.0%-85.8%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true
+          },
+          "T2_LATENCY_VAR_20_60MS": {
+            "wilson_95": {
+              "passed": 0,
+              "total": 100,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.036993,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 3.7,
+              "half_width_pct": 1.85,
+              "formatted": "0.0% (95% CI: 0.0%-3.7%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true
+          },
+          "T3_EXTREME_FRICTION": {
+            "wilson_95": {
+              "passed": 41,
+              "total": 100,
+              "rate": 0.41,
+              "rate_pct": 41.0,
+              "ci95_low": 0.318673,
+              "ci95_high": 0.507986,
+              "ci95_low_pct": 31.87,
+              "ci95_high_pct": 50.8,
+              "half_width_pct": 9.47,
+              "formatted": "41.0% (95% CI: 31.9%-50.8%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true,
+            "ice_0.25_wilson_95": {
+              "passed": 0,
+              "total": 50,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.071348,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 7.13,
+              "half_width_pct": 3.57,
+              "formatted": "0.0% (95% CI: 0.0%-7.1%)"
+            },
+            "rubber_1.60_wilson_95": {
+              "passed": 41,
+              "total": 50,
+              "rate": 0.82,
+              "rate_pct": 82.0,
+              "ci95_low": 0.692039,
+              "ci95_high": 0.902298,
+              "ci95_low_pct": 69.2,
+              "ci95_high_pct": 90.23,
+              "half_width_pct": 10.51,
+              "formatted": "82.0% (95% CI: 69.2%-90.2%)"
+            }
+          },
+          "T4_SURPRISE_LOAD_P40": {
+            "wilson_95": {
+              "passed": 45,
+              "total": 100,
+              "rate": 0.45,
+              "rate_pct": 45.0,
+              "ci95_low": 0.356145,
+              "ci95_high": 0.547554,
+              "ci95_low_pct": 35.61,
+              "ci95_high_pct": 54.76,
+              "half_width_pct": 9.57,
+              "formatted": "45.0% (95% CI: 35.6%-54.8%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true
+          },
+          "T5_COMBINED_TORTURE": {
+            "wilson_95": {
+              "passed": 0,
+              "total": 100,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.036993,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 3.7,
+              "half_width_pct": 1.85,
+              "formatted": "0.0% (95% CI: 0.0%-3.7%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true,
+            "ice_0.25_wilson_95": {
+              "passed": 0,
+              "total": 50,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.071348,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 7.13,
+              "half_width_pct": 3.57,
+              "formatted": "0.0% (95% CI: 0.0%-7.1%)"
+            },
+            "rubber_1.60_wilson_95": {
+              "passed": 0,
+              "total": 50,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.071348,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 7.13,
+              "half_width_pct": 3.57,
+              "formatted": "0.0% (95% CI: 0.0%-7.1%)"
+            }
+          }
+        },
+        "torture_dr_ablation_note": "Retained v4 champion after 3 Torture-DR fine-tuning rounds (walk v1, CMA-ES 94D, walk v2 positive-reward) did not surpass v4 on disjoint dev20; documents genuine physical boundaries under ice friction (mu=0.25) and stochastic 20-60ms latency for friction-only bimanual flat-palm carrying."
+      },
+      "so101_bimanual_multitask_vla": {
+        "model_path": "alsi-fleet-v4-apex/models/d3_so101_vla_multitask.onnx",
+        "model_sha256": "1782a18def2b4c09dcb120399b51be88d64e3063a4d39284d694a696df8f6d11",
+        "onnx_cpu_p50_ms": 0.0948,
+        "onnx_cpu_p95_ms": 0.1086,
+        "phys_ok": "1000/1000",
+        "torture_500_aggregate": {
+          "passed": 428,
+          "total": 500,
+          "rate": 0.856,
+          "rate_pct": 85.6,
+          "ci95_low": 0.82251,
+          "ci95_high": 0.884062,
+          "ci95_low_pct": 82.25,
+          "ci95_high_pct": 88.41,
+          "half_width_pct": 3.08,
+          "formatted": "85.6% (95% CI: 82.3%-88.4%)"
+        },
+        "by_mode": {
+          "NOMINAL_500": {
+            "wilson_95": {
+              "passed": 454,
+              "total": 500,
+              "rate": 0.908,
+              "rate_pct": 90.8,
+              "ci95_low": 0.879461,
+              "ci95_high": 0.930317,
+              "ci95_low_pct": 87.95,
+              "ci95_high_pct": 93.03,
+              "half_width_pct": 2.54,
+              "formatted": "90.8% (95% CI: 87.9%-93.0%)"
+            },
+            "phys_ok_count": 500,
+            "all_physics_ok": true
+          },
+          "T1_MOTOR_FAULT_M20": {
+            "wilson_95": {
+              "passed": 87,
+              "total": 100,
+              "rate": 0.87,
+              "rate_pct": 87.0,
+              "ci95_low": 0.790196,
+              "ci95_high": 0.922428,
+              "ci95_low_pct": 79.02,
+              "ci95_high_pct": 92.24,
+              "half_width_pct": 6.61,
+              "formatted": "87.0% (95% CI: 79.0%-92.2%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true
+          },
+          "T2_LATENCY_VAR_20_60MS": {
+            "wilson_95": {
+              "passed": 88,
+              "total": 100,
+              "rate": 0.88,
+              "rate_pct": 88.0,
+              "ci95_low": 0.801879,
+              "ci95_high": 0.930006,
+              "ci95_low_pct": 80.19,
+              "ci95_high_pct": 93.0,
+              "half_width_pct": 6.41,
+              "formatted": "88.0% (95% CI: 80.2%-93.0%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true
+          },
+          "T3_EXTREME_FRICTION": {
+            "wilson_95": {
+              "passed": 83,
+              "total": 100,
+              "rate": 0.83,
+              "rate_pct": 83.0,
+              "ci95_low": 0.74452,
+              "ci95_high": 0.891064,
+              "ci95_low_pct": 74.45,
+              "ci95_high_pct": 89.11,
+              "half_width_pct": 7.33,
+              "formatted": "83.0% (95% CI: 74.5%-89.1%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true,
+            "ice_0.25_wilson_95": {
+              "passed": 39,
+              "total": 50,
+              "rate": 0.78,
+              "rate_pct": 78.0,
+              "ci95_low": 0.647585,
+              "ci95_high": 0.872461,
+              "ci95_low_pct": 64.76,
+              "ci95_high_pct": 87.25,
+              "half_width_pct": 11.24,
+              "formatted": "78.0% (95% CI: 64.8%-87.2%)"
+            },
+            "rubber_1.60_wilson_95": {
+              "passed": 44,
+              "total": 50,
+              "rate": 0.88,
+              "rate_pct": 88.0,
+              "ci95_low": 0.761952,
+              "ci95_high": 0.943824,
+              "ci95_low_pct": 76.2,
+              "ci95_high_pct": 94.38,
+              "half_width_pct": 9.09,
+              "formatted": "88.0% (95% CI: 76.2%-94.4%)"
+            }
+          },
+          "T4_SURPRISE_LOAD_P40": {
+            "wilson_95": {
+              "passed": 85,
+              "total": 100,
+              "rate": 0.85,
+              "rate_pct": 85.0,
+              "ci95_low": 0.767164,
+              "ci95_high": 0.90694,
+              "ci95_low_pct": 76.72,
+              "ci95_high_pct": 90.69,
+              "half_width_pct": 6.99,
+              "formatted": "85.0% (95% CI: 76.7%-90.7%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true
+          },
+          "T5_COMBINED_TORTURE": {
+            "wilson_95": {
+              "passed": 85,
+              "total": 100,
+              "rate": 0.85,
+              "rate_pct": 85.0,
+              "ci95_low": 0.767164,
+              "ci95_high": 0.90694,
+              "ci95_low_pct": 76.72,
+              "ci95_high_pct": 90.69,
+              "half_width_pct": 6.99,
+              "formatted": "85.0% (95% CI: 76.7%-90.7%)"
+            },
+            "phys_ok_count": 100,
+            "all_physics_ok": true,
+            "ice_0.25_wilson_95": {
+              "passed": 42,
+              "total": 50,
+              "rate": 0.84,
+              "rate_pct": 84.0,
+              "ci95_low": 0.714858,
+              "ci95_high": 0.916626,
+              "ci95_low_pct": 71.49,
+              "ci95_high_pct": 91.66,
+              "half_width_pct": 10.09,
+              "formatted": "84.0% (95% CI: 71.5%-91.7%)"
+            },
+            "rubber_1.60_wilson_95": {
+              "passed": 43,
+              "total": 50,
+              "rate": 0.86,
+              "rate_pct": 86.0,
+              "ci95_low": 0.738138,
+              "ci95_high": 0.930492,
+              "ci95_low_pct": 73.81,
+              "ci95_high_pct": 93.05,
+              "half_width_pct": 9.62,
+              "formatted": "86.0% (95% CI: 73.8%-93.0%)"
+            }
+          }
+        },
+        "torture_resilience_note": "Certified v4 ONNX policy achieved 90.8% nominal and 85.6% aggregate torture (85.0% under full 4-stressor T5 Combined Torture, 0.0 cm distractor displacement) without retraining."
+      }
+    }
+  },
+  "artifacts": {
+    "videos_1080p": {
+      "master_2x2_1080p": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_TORTURE_TEST_2X2_1080P.mp4",
+      "master_2x2_1080p_sha256": "3d866394c024447447ea805cedb6f577168884c69ec8e745c348e48cfcc15ec3",
+      "g1_t5_ice_1080p": "alsi-apex-v45-fortress/videos/v45_torture_g1_1080p.mp4",
+      "g1_t5_ice_1080p_sha256": "a07262565fa67cd77a291fad27633319995918b25218c93d94cbfed74dd1fa91",
+      "go2_t5_ice_1080p": "alsi-apex-v45-fortress/videos/v45_torture_go2_1080p.mp4",
+      "go2_t5_ice_1080p_sha256": "39527b1d0425c96a547c8c8323a665c142448370f8a4b7ff48cb2fc4821ea85c",
+      "p2b_t4_load40_1080p": "alsi-apex-v45-fortress/videos/v45_torture_p2b_1080p.mp4",
+      "p2b_t4_load40_1080p_sha256": "7d356b91d835f0140df38f35a9501971e610570f8902391c95c4641d934b760f",
+      "so101_t5_ice_1080p": "alsi-apex-v45-fortress/videos/v45_torture_so101_1080p.mp4",
+      "so101_t5_ice_1080p_sha256": "1ccb32fa09d96694f9c08f7bac9048df22a89a3157c6ad5989b9fc58ed64a0eb"
+    },
+    "qa_strips_2x3": {
+      "master_2x2_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/v45_torture_2x2_master_qa_2x3.png",
+        "sha256": "ee84690baa2ec8630433f4661bcf1fca3fade8ce246a552711aabab35c4c8a2d"
+      },
+      "g1_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/g1_v45/v45_g1_t5_exact_qa_2x3.png",
+        "sha256": "e30e9114a583b5ba87506a03f7faf20cf16fe509233f0df48552d73895eee6b3"
+      },
+      "go2_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/go2_v45/v45_go2_t5_exact_qa_2x3.png",
+        "sha256": "d61cd9188a0949ace4c8209d56fca414df5c5bdf02a10226d78424f9bd82c1e3"
+      },
+      "p2b_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/p2b_v45/v45_p2b_t4_surprise_load_p40_qa_2x3.png",
+        "sha256": "4034748c4abd6f3d8b8ff72ed74bf8ac774dfc0139c832f675b53ab172ee2d99"
+      },
+      "so101_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/so101_v45/v45_so101_t5_exact_qa_2x3.png",
+        "sha256": "283e2b5731fa60add26c2f34967dd1528f15eed554d4879c6ea36970ab1ed4ec"
+      }
+    }
+  },
+  "visual_audit": {
+    "verdict": "APPROVED_REAL_PHYSICS",
+    "strips_inspected_frame_by_frame": 5,
+    "qa_strips": {
+      "master_2x2_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/v45_torture_2x2_master_qa_2x3.png",
+        "sha256": "ee84690baa2ec8630433f4661bcf1fca3fade8ce246a552711aabab35c4c8a2d"
+      },
+      "g1_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/g1_v45/v45_g1_t5_exact_qa_2x3.png",
+        "sha256": "e30e9114a583b5ba87506a03f7faf20cf16fe509233f0df48552d73895eee6b3"
+      },
+      "go2_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/go2_v45/v45_go2_t5_exact_qa_2x3.png",
+        "sha256": "d61cd9188a0949ace4c8209d56fca414df5c5bdf02a10226d78424f9bd82c1e3"
+      },
+      "p2b_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/p2b_v45/v45_p2b_t4_surprise_load_p40_qa_2x3.png",
+        "sha256": "4034748c4abd6f3d8b8ff72ed74bf8ac774dfc0139c832f675b53ab172ee2d99"
+      },
+      "so101_qa": {
+        "path": "alsi-apex-v45-fortress/reports/v45_icra500_sealed/so101_v45/v45_so101_t5_exact_qa_2x3.png",
+        "sha256": "283e2b5731fa60add26c2f34967dd1528f15eed554d4879c6ea36970ab1ed4ec"
+      }
+    },
+    "master_2x2_video": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_TORTURE_TEST_2X2_1080P.mp4",
+    "master_2x2_video_sha256": "3d866394c024447447ea805cedb6f577168884c69ec8e745c348e48cfcc15ec3",
+    "visual_audit_notes": "All 5 2x3 QA strips (G1 T5 Ice, Go2 T5 Ice, P2B T4 +40% 4.81kg Load, SO-101 T5 Ice, and 2x2 Master Showcase) independently inspected via read_file: 100% upright real physics, clean handovers/deposits, zero text overlap, 100% institutional English."
+  },
+  "scientific_honesty_notes": [
+    "All 6,000 sealed episodes (4,000 official champions + 2,000 v4 baselines for G1/Go2 Before-vs-After) executed independently on local CPU (OMP_NUM_THREADS=1) over strictly disjoint sealed seeds [100001..104000].",
+    "Unitree G1 v4.5 Torture-DR improved Nominal 500 from 80.4% to 95.2% (+14.8 pp, p<0.05) and Aggregate Torture 500 from 46.0% to 73.2% (+27.2 pp, p<0.05; T4 Load+40% +45.0 pp, T3 Ice 7/50->33/50). One failing fall episode on T5 Rubber (Seed 102494, step 869) recorded 7.64 cm terrain impact penetration (999/1000 phys_ok; 100% phys_ok on all 500 nominal and all 366 passing torture episodes).",
+    "Unitree Go2 v4.5 Torture-DR achieved 500/500 (100.0%, 95% CI: 99.2%-100.0%) Nominal and improved Aggregate Torture 500 from 73.8% to 89.2% (+15.4 pp, p<0.05; T5 Combined 13%->56%, +43.0 pp) with 1000/1000 phys_ok.",
+    "Unitree G1 P2B achieved 432/500 (86.4%) Nominal and 165/500 (33.0%) Aggregate Torture (1000/1000 phys_ok), honestly exposing physical frontiers under 20-60 ms stochastic step delay (0/100) and ice friction mu=0.25 (0/50) for friction-only flat-palm bimanual carrying.",
+    "SO-101 Multi-Task VLA achieved 454/500 (90.8%) Nominal and 428/500 (85.6%) Aggregate Torture (85/100 on T5 Combined Torture, 1000/1000 phys_ok, 0.0 cm distractor displacement) without retraining."
+  ],
+  "lock_integrity": {
+    "prior_54_locks": {
+      "all_pass": true,
+      "passed_entries": 54,
+      "expected_entries": 54,
+      "legacy_46_passed": 46,
+      "fleet_v4_8_passed": 8
+    },
+    "fortress_v45_lock": {
+      "sealed": true,
+      "all_pass": true,
+      "count": 6,
+      "lock_sha256": "ab14f8b6027320b7d94371978c1e41b9290ed4df87c193844357145eff41fb58",
+      "failures": [],
+      "entries": [
+        {
+          "file": "verify_all_54_prior_locks.py",
+          "status": "PASS",
+          "sha256": "9092387686d8ab32280f449ccd72a50485ce16847d686c54bc6d15e2c045e11d"
+        },
+        {
+          "file": "fortress_v45_core.py",
+          "status": "PASS",
+          "sha256": "cd6eee0634ab59bad19b30836b45f61c4f660dfa7c2fa22d9110d764c95ee361"
+        },
+        {
+          "file": "fortress_v45_protocol_spec.json",
+          "status": "PASS",
+          "sha256": "00e0ad5386100634348c47cae8842e6cd57565a012e93f29b3842d497ff3e3dc"
+        },
+        {
+          "file": "eval_icra_500_torture_judge.py",
+          "status": "PASS",
+          "sha256": "03926b3baeb37d1d8a07761a9af368d6596f798a41374018a2bb843901e8d30f"
+        },
+        {
+          "file": "eval_multiengine_v45_judge.py",
+          "status": "PASS",
+          "sha256": "fd68e0b947fe740562169fe3d4f464abb17d71b7a779f9c5a2800ed815b7db92"
+        },
+        {
+          "file": "eval_vla_so101_v45_judge.py",
+          "status": "PASS",
+          "sha256": "5ff89e95f33d5f718a24d842383f134e5859d62b56a2db8063eb6696193f2818"
+        }
+      ]
+    },
+    "total_locks_verified": 60
+  },
+  "certificate_sha256": "bc1a54e8dfec75a6551dd2cf6fd369133d40c6b07173574cac57d4de33c32917"
+}

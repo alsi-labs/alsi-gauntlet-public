@@ -1,0 +1,149 @@
+{
+  "schema_version": "ALSI_APEX_V45_CERTIFICATION_INDEX_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "generated_utc": "2026-12-31T18:25:49Z",
+  "status": "ALL_5_OF_5_BLOCKS_CERTIFIED_APPROVED_REAL_PHYSICS",
+  "total_locks_verified": 60,
+  "prior_54_locks_pass": true,
+  "fortress_v45_lock_sha256": "ab14f8b6027320b7d94371978c1e41b9290ed4df87c193844357145eff41fb58",
+  "certificates": [
+    {
+      "file": "cert_v45_pilar1_certify_cloud_public.json",
+      "path": "alsi-apex-v45-fortress/reports/cert_v45_pilar1_certify_cloud_public.json",
+      "cert_id": "CERT_V45_PILAR1_CERTIFY_CLOUD_PUBLIC",
+      "pillar": "PILAR_1_ALSI_CERTIFY_CLOUD_PUBLIC",
+      "verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_sha256": "e602a50495a2a28091cc4bb68ee1235c28fab4df074a30535a3f42858bbbe054",
+      "file_sha256": "ec7e9de6d55f7bfea1db17809193775abc5942895f46161a3be371dafde2f1a5"
+    },
+    {
+      "file": "cert_v45_pilar2a_icra_500_torture.json",
+      "path": "alsi-apex-v45-fortress/reports/cert_v45_pilar2a_icra_500_torture.json",
+      "cert_id": "CERT_V45_PILAR2A_ICRA500_TORTURE_TEST",
+      "pillar": "PILAR_2A_ICRA500_OOD_AND_REAL_WORLD_TORTURE_TEST",
+      "verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_sha256": "bc1a54e8dfec75a6551dd2cf6fd369133d40c6b07173574cac57d4de33c32917",
+      "file_sha256": "859aaf65b1e5eeb9873109c6700f94e316111e4198c688fe823b16dee3736924"
+    },
+    {
+      "file": "cert_v45_pilar2b_multiengine_matrix.json",
+      "path": "alsi-apex-v45-fortress/reports/cert_v45_pilar2b_multiengine_matrix.json",
+      "cert_id": "CERT_V45_PILAR2B_MULTIENGINE_MATRIX",
+      "pillar": "PILAR_2B_MULTIENGINE_CROSS_VERIFICATION",
+      "verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_sha256": "0f929b41607304090a7bcbda34d0a0ed1ba33943f6eb5785616894f9940d3fe2",
+      "file_sha256": "6dfb005516600139f60be214d20a55086388a8ae83b8f85cd89a0c7d277514c4"
+    },
+    {
+      "file": "cert_v45_pilar3a_vla_extreme_dr.json",
+      "path": "alsi-apex-v45-fortress/reports/cert_v45_pilar3a_vla_extreme_dr.json",
+      "cert_id": "CERT_V45_PILAR3A_VLA_EXTREME_VISUAL_DR",
+      "pillar": "PILAR_3A_VLA_ARENA_EXTREME_VISUAL_DR",
+      "verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_sha256": "3a5b409138eaae00eabd271162ff20dba20bc9c6bae6a5761d602f9f0872f934",
+      "file_sha256": "e886a8281a768f9995e548791c7c5d3139da4134fcbfed408faa9c3c52b56ddf"
+    },
+    {
+      "file": "cert_v45_pilar3b_so101_trl6.json",
+      "path": "alsi-apex-v45-fortress/reports/cert_v45_pilar3b_so101_trl6.json",
+      "cert_id": "CERT_V45_PILAR3B_SO101_TRL6_CAMERA_READY",
+      "pillar": "PILAR_3B_SO101_SIM2REAL_CAMERA_READY_TRL6",
+      "verdict": "APPROVED_REAL_PHYSICS",
+      "certificate_sha256": "ee2cb04ac3020409bec25e9307a325aa5adaea00151d2ece2156887f906413ca",
+      "file_sha256": "ac2f671eaeb286b64033d4a2f82e93f39376abdd84772ddde5f5a5eea510660a"
+    }
+  ],
+  "videos_1080p": [
+    {
+      "file": "ALSI_APEX_V45_MULTIENGINE_EXPANDED_5ROBOTS_2X2_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_MULTIENGINE_EXPANDED_5ROBOTS_2X2_1080P.mp4",
+      "size_mib": 13.44,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "4bafcade1c442bea856cc7fdfb1ce5f18d93e23a3444b312a002901464db8216"
+    },
+    {
+      "file": "ALSI_APEX_V45_TORTURE_TEST_2X2_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_TORTURE_TEST_2X2_1080P.mp4",
+      "size_mib": 5.86,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "3d866394c024447447ea805cedb6f577168884c69ec8e745c348e48cfcc15ec3"
+    },
+    {
+      "file": "ALSI_APEX_V45_VLA_EXTREME_DR_2X2_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_VLA_EXTREME_DR_2X2_1080P.mp4",
+      "size_mib": 17.524,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "ddfb70cbfa172dce6b025f3001dadafabd90d63529a77eb15d7ef7320000020b"
+    },
+    {
+      "file": "ALSI_MULTIENGINE_2X2_FR3_ORCA_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_FR3_ORCA_1080P.mp4",
+      "size_mib": 1.336,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "42ca7c95822a34193b1c9805720bfb51968974fa33987522b349948841a93f33"
+    },
+    {
+      "file": "ALSI_MULTIENGINE_2X2_M6_UR10E_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_M6_UR10E_1080P.mp4",
+      "size_mib": 2.341,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "a723cea1da4e08c73c3439a1f2ef2d704590eb69817fe5b4c8864d56e90a364f"
+    },
+    {
+      "file": "ALSI_MULTIENGINE_2X2_M8_EXOSKELETON_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_M8_EXOSKELETON_1080P.mp4",
+      "size_mib": 7.712,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "0707122061e1445287451c2c74c969a649440b513fde98d609d817bd5d9eca2e"
+    },
+    {
+      "file": "ALSI_MULTIENGINE_2X2_P2B_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_P2B_1080P.mp4",
+      "size_mib": 4.051,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "16d346d26a39cfa0cd0ec251e63cf9675777fcd62e167305b13a55cca20dc9fb"
+    },
+    {
+      "file": "ALSI_MULTIENGINE_2X2_SO101_1080P.mp4",
+      "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_SO101_1080P.mp4",
+      "size_mib": 2.55,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "5babaa49a8b6158b65910361383c541f45830a99c3b79a115edfd93b4ad236bf"
+    },
+    {
+      "file": "v45_pilar3b_so101_trl6_dryrun_1080p.mp4",
+      "path": "alsi-apex-v45-fortress/videos/v45_pilar3b_so101_trl6_dryrun_1080p.mp4",
+      "size_mib": 0.998,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "c51fa53c9b9aa7710f817b64db4760d1c2a53aea680f6647ef9ff3ea5f01ea19"
+    },
+    {
+      "file": "v45_torture_g1_1080p.mp4",
+      "path": "alsi-apex-v45-fortress/videos/v45_torture_g1_1080p.mp4",
+      "size_mib": 6.103,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "a07262565fa67cd77a291fad27633319995918b25218c93d94cbfed74dd1fa91"
+    },
+    {
+      "file": "v45_torture_go2_1080p.mp4",
+      "path": "alsi-apex-v45-fortress/videos/v45_torture_go2_1080p.mp4",
+      "size_mib": 7.702,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "39527b1d0425c96a547c8c8323a665c142448370f8a4b7ff48cb2fc4821ea85c"
+    },
+    {
+      "file": "v45_torture_p2b_1080p.mp4",
+      "path": "alsi-apex-v45-fortress/videos/v45_torture_p2b_1080p.mp4",
+      "size_mib": 6.442,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "7d356b91d835f0140df38f35a9501971e610570f8902391c95c4641d934b760f"
+    },
+    {
+      "file": "v45_torture_so101_1080p.mp4",
+      "path": "alsi-apex-v45-fortress/videos/v45_torture_so101_1080p.mp4",
+      "size_mib": 0.862,
+      "cloudflare_pages_under_20mib": true,
+      "sha256": "1ccb32fa09d96694f9c08f7bac9048df22a89a3157c6ad5989b9fc58ed64a0eb"
+    }
+  ]
+}

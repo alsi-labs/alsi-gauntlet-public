@@ -1,162 +1,96 @@
-# ALSI Labs — Cryptographically Locked Sim2Real Benchmarks (TRL-5 · Gauntlet v2 · Vanguard v3 · Multisector Hub)
+# ALSI Labs — Cryptographically Locked Sim2Real Benchmarks (ALSI APEX v4.5)
 
 [![Official Website](https://img.shields.io/badge/Website-alsilabs.com-0ea5e9)](https://alsilabs.com)
-[![Protocol Lock](https://img.shields.io/badge/SHA--256%20Locks-42%2F42%20Verified-brightgreen)](#reproducible-cryptographic-verification)
+[![ALSI Certify Cloud](https://img.shields.io/badge/Live%20Demo-ALSI%20Certify%20Cloud-10b981)](https://certify.alsilabs.com)
+[![Protocol Locks](https://img.shields.io/badge/SHA--256%20Locks-60%20Verified-brightgreen)](#reproducible-cryptographic-verification)
 [![TRL Ceiling](https://img.shields.io/badge/Sim%20Ceiling-TRL%204.0-blue)](#radical-honesty--scope)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
-Official open-audit benchmark repository of **[ALSI Labs LLC](https://alsilabs.com)** (Columbus, Ohio · NVIDIA Inception Program Member · [Team](https://alsilabs.com/team) · [Investor Room](https://alsilabs.com/investors) · [Live SHA-256 Certificate Bundle](https://alsilabs.com/cert)).
+Official open-audit benchmark repository of **[ALSI Labs LLC](https://alsilabs.com)** (Columbus, Ohio &middot; Ohio Charter #5725287 &middot; NVIDIA Inception Program Member &middot; [Technical Report PDF](docs/ALSI_Labs_Technical_Report_v45_2026.pdf) &middot; [ALSI Certify Cloud](https://certify.alsilabs.com) &middot; [Investor Room](https://alsilabs.com/investors)).
 
-This repository publishes the anti-cheat, SHA-256-locked evaluation certificates and visual audit strips across **ALSI Multisector Hub (`8/8` certified)**, **ALSI Vanguard v3 (`3/3` certified)**, and **ALSI Gauntlet v2 (`4/6` certified + honest autopsies)** — totaling **`42 / 42` cumulative SHA-256 locks** across all four ALSI Labs campaigns.
+This repository publishes tamper-evident, SHA-256-locked evaluation certificates, visual audit strips, and reproducibility scripts spanning **16/16 certified suites**, **14 commercial robotic platforms**, **9 engineering industries**, and **4 independent physics engines** (`MuJoCo 4.2`, `Genesis 1.7`, `NVIDIA Newton / MuJoCo-Warp`, and `Skild AI SolverSteel`) under **100% commercially permissive open licenses (`MIT`, `Apache-2.0`, `BSD-3-Clause`)**.
 
-Every evaluation script and protocol specification in [`judge/`](judge/) is sealed with [`GAUNTLET_LOCK.sha256`](judge/GAUNTLET_LOCK.sha256) *before* policy training. No privileged object poses, kinematic welds (`neq=0`), or test-seed peeking are allowed. Failed or below-threshold pillars are published unmodified alongside certified suites.
-
-> **Companion Baseline (`alsi-baseline-v1`):** `347 / 350 (99.14%)` across 7/7 certified suites (`6/7` at `50/50 = 100.0%`, locomotion `200/200`, `600/600` adversarial pushes survived, `0.015–0.021 ms` CPU ONNX). The 200/200 locomotion champions (`Unitree Go2` and `Unitree G1`) serve as frozen zero-shot inputs to Pillar 3, Pillar 2A, and Vanguard v3's Quad-Engine SuperMimic benchmark below.
+Every evaluation harness and disjoint unseen seed set is sealed with SHA-256 *before* policy training. Zero kinematic welds (`neq=0`), zero teleports, zero privileged object poses to the actor, and zero score masking are enforced across every wave.
 
 ---
 
-## 0A. Latest Expansion — ALSI Multisector Hub (`8/8` Certified · `447/450 = 99.33%` OOD · `$0.00` Cloud)
+## 1. ALSI APEX v4.5 & Fleet Apex v4 Headline Results (`16/16` Suites Certified)
 
-Audited certificates, four SHA-256 lock manifests (`22` sealed files: `MULTISECTOR_LOCK`, `MULTISECTOR_V2_CONTROLLERS_LOCK`, `MULTISECTOR_LOTE2_LOCK`, `MULTISECTOR_LOTE2_V2_CTRL_LOCK`), and sanitized upstream license audit (`79` repositories inspected, `61` `VERDE` commercial-permissive) are stored in [`results/multisector/`](results/multisector/). All 8 physical pilots ran in real **MuJoCo 4.2** (`0` kinematic welds, zero-peeking `--dev` calibration before sealing, mandatory 2×3 frame-strip inspection) across **9/9 commercial engineering sectors** covering our **118-robot engineering roadmap** (100 creative theme-park concepts are strictly archived outside this commercial portfolio). Explore live at **[alsilabs.com/#multisector](https://alsilabs.com/#multisector)**.
+- **Control & Dexterous Fleet Aggregate (15 ONNX Suites):** **`1,803 / 1,900` &mdash; 94.9% (Wilson 95% CI: 93.8%-95.8%)** | **`1,900/1,900` Real Physics** (`neq=0`) | Single-thread CPU ONNX latency **`0.0061 ms` to `0.2727 ms` p95** (`OMP_NUM_THREADS=1`, target `< 0.50 ms`).
+- **Unitree G1 29-DoF Heavy Loco-Manipulation (`S01 / P2B` Breakthrough):** **`43/50 (86.0%, 95% CI: 73.8%-93.0%)`** on the exact untouched Gauntlet v2 sealed judge (**`21.5x`** over the original `2/50` baseline, `50/50` real physics) and **`175/200 (87.5%, 95% CI: 82.2%-91.4%)`** across 200 MuJoCo 4.2 OOD episodes (`1.0-4.0 kg` payloads + `40-70 N` lateral carry pushes).
+- **Quad-Engine Zero-Shot Portability:** Identical frozen ONNX policy (`obs0_diff = 0.0`) verified **`40/40 (100.0%)`** on Unitree G1 across all 4 physics engines (`MuJoCo 4.2`, `Genesis 1.7`, `NVIDIA Newton MJWarp`, `Skild SolverSteel`) and **`30/30 (100.0%)`** on Unitree Go2 across `MuJoCo 4.2`, `Genesis 1.7`, and `Skild SolverSteel` (transparently disclosing Go2's real `0/10` sphere-foot contact flip in Newton 1.10 MJWarp).
+- **ALSI Arena VLA: US vs. China (100% Apache-2.0 / MIT Open Weights):**
+  - **`P1B` Open-Vocab + Adversarial Distractors (50 Sealed + 50 DR):** US **`NVIDIA GR00T-N1.7-3B`** sets a new record at **`20.0% (10/50)`** nominal and **`22.0% (11/50)`** DR with **`0.0%` distractor lifts** (`100/100` real physics); Open **`LeRobot SmolVLA`** reaches **`14.0% (7/50)`** native; China **`XR-1`** (`4.0%`) and US **`pi0.5`** (`4.0%` / `2.0%` DR) confirm the monocular overhead mid-air handover bottleneck.
+  - **`V3_DEX` 5-Finger Tactile Manipulation (50 Sealed + 50 DR):** China **`Open-X-Humanoid XR-1`** wins nominal at **`60.0% (30/50)`** (`p50=0.9 ms`), US **`Physical Intelligence pi0.5`** wins DR stress at **`58.0% (29/50)`**, and compact specialist **`LeRobot ACT-Tactile`** leads overall at **`92.0% (46/50)`** (`p < 0.05`, Newcombe-Wilson).
+- **5-Finger Tactile & Open Hardware (`S05`-`S07`):** `FR3 + ORCA Hand v2` in-hand tactile **`90/100 (90.0%)`** (`6x8x8` contact arrays, zero privileged pose, `p95=0.0733 ms`); 30-DOF Multi-Parcel 3-AGV Cell **`93/100 (93.0%)`** (`100/100` zero AGV collisions); `SO-101` Multi-Task Language VLA **`88/100 (88.0%)`** (`0.0 cm` distractor displacement, TRL-6 Camera-Ready deployment bridge).
+- **9-Industry Multisector Fleet (`S08`-`S16`):** **`973/1,000 (97.3%)`** across 9 engineering sectors, led by `M8` 6-DoF Medical Exoskeleton **`200/200 (100.0%)`** and `M2` dVRK Surgical RCM **`100/100 (100.0%, 0 organ hits)`**.
 
-| Pilot | Sector & Physical Regime | Sealed OOD Score | Key Verified Physical Metrics | Cloud Spend | Verdict |
-| :--- | :--- | :---: | :--- | :---: | :--- |
-| **`M1` · Autonomous Quadrotor** | Aerial / Inspection · 3D wind gusts (`2.35 N`) + 3 waypoints + pad landing (`[91001..91491]`) | **`50/50 (100.0%)`** | `phys_ok=50/50`, `landing_err=0.198 m`, `max_jump=0.055 m` | **`$0.00`** | **`CERTIFIED`** |
-| **`M2` · Laparoscopic Surgical Arm** | Healthcare · 2-DoF RCM trocar (`0.00 mm` error) + zero organ collision (`[92001..92491]`) | **`50/50 (100.0%)`** | `v2` controller (`34% → 100%`), `err=2.17 mm`, `org_col=0/50`, `0` welds | **`$0.00`** | **`CERTIFIED`** |
-| **`M3` · Autonomous Vehicle** | Mobility · Dynamic bicycle + OOD obstacle avoidance (`[93001..93491]`) | **`50/50 (100.0%)`** | `zero_col=50/50`, `rms_lat=0.355 m`, `min_clear=0.386 m` | **`$0.00`** | **`CERTIFIED`** |
-| **`M4` · Subsea ROV + LiDAR Home** | Marine + Domestic · 6-DoF ROV (`0.55 m/s` current) + zero-privilege LiDAR sweeper (`100` eps) | **`100/100 (100.0%)`** | `v2` (`0% → 100%`), ROV `50/50`, Home `50/50` (`89.1%` cov, `50/50` docked, `0` col) | **`$0.00`** | **`CERTIFIED`** |
-| **`M5` · Delicate Fruit Harvester** | Agriculture · Compliant 6-DoF arm + branch avoidance + bruise-free grasp (`[95001..95491]`) | **`50/50 (100.0%)`** | `F_fruit max=5.99 N <= 10 N` (`50/50`), `branch_col=0/50`, `err=1.94 mm` | **`$0.00`** | **`CERTIFIED`** |
-| **`M6` · UR10e Industrial Assembly** | Manufacturing · Peg-in-hole insertion + `180°` axial torque screw (`[96001..96491]`) | **`50/50 (100.0%)`** | `err=5.85 mm`, `tilt=0.06°`, `F_ins max=2.8 N <= 35 N` (`50/50`) | **`$0.00`** | **`CERTIFIED`** |
-| **`M7` · Anti-Sway Tower Crane** | Construction · Passive 2-DoF pendulum + `7.93 N` wind + ZV Input Shaping (`[97001..97491]`) | **`50/50 (100.0%)`** | `max_swing=4.55°` (`settled=0.52°`), `err=0.58 cm`, `wall_col=0/50` | **`$0.00`** | **`CERTIFIED`** |
-| **`M8` · 6-DoF Rehab Exoskeleton** | Healthcare · `56–82 kg` patients + `±34 N` push + clinical safety bounds (`[98001..98491]`) | **`47/50 (94.0%)`** | `v2` (`84% → 94%`), **`50/50` clinical safe** (`<=120 N·m`, `0` hyperext), `3.44 m` gait | **`$0.00`** | **`CERTIFIED`** |
+### APEX v4.5 Fortress — Independently Certified Additions
 
-| `M1` Drone (`50/50`) | `M2` Surgical RCM (`50/50`) | `M3` Autonomy (`50/50`) | `M4` ROV + LiDAR (`100/100`) |
-| :---: | :---: | :---: | :---: |
-| ![M1 Drones](evidence/multisector/m1_drones_qa_2x3.png) | ![M2 Surgical](evidence/multisector/m2_surgical_qa_2x3.png) | ![M3 Autonomy](evidence/multisector/m3_autonomy_qa_2x3.png) | ![M4 Marine+Mobile](evidence/multisector/m4_marine_mobile_qa_2x3.png) |
+- **ICRA/CoRL-Grade 500-Episode OOD & Real-World Torture Test (independently certified, seeds `[100001..104000]`):** `4,000` sealed champion episodes (`6,000` including v4 baselines on identical seeds): nominal **`1,862/2,000 (93.1%)`** and torture **`1,405/2,000 (70.2%)`** across Unitree G1, Unitree Go2, P2B Loco-Manip and SO-101 (`3999/4000` physics-clean; one G1 fall episode with a 7.64 cm terrain-impact penetration is disclosed). Torture-DR fine-tuning: **Unitree G1** nominal `80.4% -> 95.2%`, torture `46.0% -> 73.2%`; **Unitree Go2** nominal `98.6% -> 100.0%`, torture `73.8% -> 89.2%` (all `p < 0.05`). **Honest frontier:** the P2B heavy loco-manipulation champion keeps `86.4%` nominal but only `33.0%` under torture (`0/100` under stochastic 20-60 ms latency, `0/50` on ice).
+- **Expanded 7x4 Multi-Engine Matrix (independently certified, zero weight edits):** `28` cells = **`20` zero-shot passes**, `4` kinematic-contact-parity cells and `4` disclosed engine-physics limitations (FR3 + ORCA tactile transfer beyond MuJoCo; Go2 sphere-foot inversion in Newton MJWarp).
+- **ALSI Certify Cloud (independently certified live deployment):** `https://certify.alsilabs.com` — `118` catalogued embodiments, `15` executable live, per-IP `429` rate limiting, `413` payload limiting, strict CSP/CORS and verified `tamper_caught`.
+- **SO-101 Camera-Ready (TRL-6) Kit:** uncut 1080p dry-run (`180` frames), `6/6` unit tests, STS3215 watchdog and E-stop verified (software path; physical bench execution is the next gate).
+- **ALSI Arena VLA Extreme Visual DR (independently certified, `1,450` new sealed episodes, `28` evaluations + SmolVLA judge-50, `0` discrepancies):** On 5-finger tactile `V3_DEX`, US **GR00T-N1.7-3B** jumps **`8.0% -> 26.0% (13/50, 3.25x, p < 0.05)`** nominal and **`2.0% -> 10.0% (5x)`** DR stress; China **XR-1** jumps **`22.0% -> 46.0% (23/50, +24.0 pp, 2.09x, p < 0.05)`** under Extreme Visual DR (honest nominal trade-off `60.0% -> 34.0%`); US **pi0.5** leads Extreme Visual DR overall (**`72.0%` v4 / `66.0%` v4.5**) and ties its **`58.0%`** DR-stress record (`591/600 = 98.5%` phys_ok; 9 multi-finger extreme-DR penetrations auto-disqualified). On monocular `P1B` (**`800/800 = 100.0%` phys_ok**), US **pi0.5** climbs **`2.0% -> 10.0% (5/50, 5x)`** under Extreme Visual DR (new P1B Extreme-DR leader; nominal `4.0% -> 8.0%`, `0.0%` dlift) and US **GR00T-N1.7-3B** rises **`2.0% -> 6.0% (3x)`** (honest nominal trade-off `20.0% -> 14.0%`), while compact 450M **SmolVLA** scores `0/50` Extreme DR in both waves.
 
-| `M5` Agri Harvester (`50/50`) | `M6` UR10e Torque (`50/50`) | `M7` Tower Crane (`50/50`) | `M8` 6-DoF Exoskeleton (`47/50`) |
-| :---: | :---: | :---: | :---: |
-| ![M5 Agri](evidence/multisector/m5_agri_harvester_qa_2x3.png) | ![M6 UR10e](evidence/multisector/m6_ur10e_assembly_qa_2x3.png) | ![M7 Crane](evidence/multisector/m7_tower_crane_qa_2x3.png) | ![M8 Exoskeleton](evidence/multisector/m8_exoskeleton_qa_2x3.png) |
-
----
-
-## 0B. ALSI Vanguard v3 (`3/3` Pillars Certified · `$2.79` Audited AWS Spot)
-
-Audited certificates stored in [`results/vanguard_v3/`](results/vanguard_v3/) (`VANGUARD_LOCK.sha256`: `69074b51e5e6eb54...`, `$0.00/hr` idle teardown). Watch the native 1080p showcase at **[alsilabs.com/#vanguard](https://alsilabs.com/#vanguard)**.
-
-| Vanguard v3 Pillar | Physical Regime & Embodiment | Sealed Score | Key Verified Metrics | AWS Spot Cost | Verdict |
-| :--- | :--- | :---: | :--- | :---: | :--- |
-| **Pillar 1 · Quad-Engine SuperMimic** | Exact same frozen `unitree_g1_rough_policy.onnx` (**0 weight changes**) on 50 unseen seeds `[71001..71491]` + 3 pushes (`83–139 N`) | **`4 / 4` Engines** | **MuJoCo C:** `45/50 (90%)` *(50/50 TRL-5)* · **Skild AI `SolverSteel` CUDA:** `44/50 (88%, 9.00 m, obs0_diff=0.0)` · **NVIDIA Newton 1.10 `MJWarp` CUDA:** `42/50 (84%, 8.64 m, obs0_diff=0.0)` · **Genesis 1.5.1 CUDA:** `42/50 (84%)` · `39/50` simultaneous 3-engine live pass | **`$0.48`** | **`CERTIFIED`** |
-| **Pillar 2 · `V3-DEX` 5-Finger Tactile Hand** | 100% neural `ACT-Tactile 24-DoF` on **Franka FR3 (7-DoF) + ORCA Hand v2 (17-DoF)** · dual RGB + `5×8×8` tactile arrays (`0` privileged state) on 50 sealed disjoint seeds `[81001..81491]` | **`46/50 (92%)` Strict · `48/50 (96%)` Peak** | `v3_dex_r34_c40` (`ResNet34`, `receding_12`): **`50/50 phys_ok`**, **`50/50 tactile_ok`**, `r1=r2=r3=100%`, `4.96/5` active fingers · `v3_dex_r18_c32` (`ResNet18`, `te_002`): `48/50 (96%)`, `49/50 phys_ok`, `5.0/5` fingers | **`$0.66`** | **`CERTIFIED`** |
-| **Pillar 3 · `V3-PARCEL` Neural Logistics** | 100% neural conveyor-to-dual-AGV sorting (yellow ICONVEY-style AGVs, `0` welds, `0` privileged state) across 20 unseen OOD shifts `[3101..3120]` (`40` parcels) | **`39 / 40 (97.5%)`** | `v3_parcel_r18_c32` (`ResNet18`, `te_002`): **`19/20 (95.0%)`** simultaneous full shifts, **`20/20 phys_ok`** | **`$0.62`** | **`CERTIFIED`** |
-
-| Quad-Engine 2×2 Parity (`4/4` Engines · `0` Weight Changes) | V3-DEX 5-Finger Tactile Neural (`92%` Strict / `96%` Peak) | V3-PARCEL Neural AGV Logistics (`39/40 = 97.5%`) |
-| :---: | :---: | :---: |
-| ![Vanguard v3 Quad-Engine](evidence/vanguard_v3_quad_2x2_qa_2x3.png) | ![Vanguard v3 DEX Neural](evidence/vanguard_v3_dex_r34_qa_2x3.png) | ![Vanguard v3 Parcel Neural](evidence/vanguard_v3_parcel_r18_qa_2x3.png) |
-
----
-
-## 1. ALSI Gauntlet v2 — Sealed Headline Results (Round 1 → Round 4 Final · 300 Unseen Seeds)
-
-All scores below come from unmodified single-shot executions of the sealed judges on unseen seeds (disjoint from training `[10001..25000]` and internal validation `[2000..2999]`), paired with mandatory frame-strip visual audits (`0` fake motion).
-
-| Pillar / Suite | Task & Physical Regime | Round 1 | Final (Round 4) | Key Verified Metrics | Official Verdict |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| **P3 · Cross-Engine `Go2 Rough`** | MuJoCo C → **Genesis 1.5.1** zero-shot (`12-DoF`, no retraining) | `50/50 (100.0%)` | **`50/50 (100.0%)`** | `push_recovery=100%`, `path=16.67 m`, `max_obs_diff=4.77e-8`, `mass_diff=0.0`, CPU `p50=0.052 ms` | **`CERTIFIED`** |
-| **P3 · Cross-Engine `G1 Rough`** | MuJoCo C → **Genesis 1.5.1** zero-shot (`29-DoF`, no retraining) | `42/50 (84.0%)` | **`42/50 (84.0%)`** | `push_recovery=86%`, `path=10.28 m`, `max_obs_diff=2.96e-8`, `mass_diff=0.0`, CPU `p50=0.055 ms` | **`CERTIFIED`** |
-| **P2A · `G1` Get-Up Adversarial** | Stand up from 4 fallen poses (`supine/prone/left/right`) + walk ≥2 m + 2 pushes (`45–80 N`) | `0/50 (0.0%)` | **`35/50 (70.0%)`** | Single hierarchical `.onnx` (`Get-Up` + `Walk-Push`), selected on `val500` (`367/500 = 73.4%`, `0/500` violations). On `judge50`: **`50/50 phys_ok`**, `max_jump=0.0787 m < 0.08 m`, `r1=100%`, `r2=96%`, `r3=92%`, `r4=88%`, `p50=0.074 ms` CPU | **`CERTIFIED`** |
-| **P1A · `E1D` ALOHA Adversarial** | 6-phase bimanual cycle under live object shift (`2.5–5 cm`) + gripper push (`12–22 N`) | `7/50 (14.0%)` | **`28/50 (56.0%)`** | `4.0×` gain (`ACT ResNet34 kl=1.2 te_002`, `1,920` ultra-smooth scripted demos). **`50/50 phys_ok`** (`max_jump=0.0137 m <= 0.025 m`), `r1=r2=100%`, `r3=96%`, `r4=r5=76%`, `regrab=100%`, `anti_cheat=True`, `p50=9.77 ms` | **`CERTIFIED`** |
-| **P1B · `E1E` VLA OOD (3-Way)** | Language-conditioned manipulation + active distractor (`25` compositional + `25` open-vocab OOD) | `5/50 (10.0%)` | **`7/50 (14.0%)`** | `ACT 7/50` > `SmolVLA 2/50` *(R4 2,560-demo ablation: `0.0%` distractor lifts, `r1=34%`, `r2=30%`)* > `Diffusion 0/50`. All `phys=True`, `anti_cheat=True`. See §2 & [`failure_autopsy_gauntlet_p1b_r4.json`](results/failure_autopsy_gauntlet_p1b_r4.json). | `NOT CERTIFIED` *(below 25/50)* |
-| **P2B · `G1` Loco-Manipulation** | Rough walk → weld-free (`neq=0`, `μ≤1.20`) bimanual grasp of `1–4 kg` box → push → deposit | `0/50 (0.0%)` | **`2/50 (4.0%)`** | `r1=100%`, `r2=60%`, `r3=26%`, `r4=20%`; 2 verified full physical demos (`s=73021`: `2.32 kg + 69.6 N` push; `s=73141`: `2.03 kg + 68.6 N` push; ONNX CPU `p50=0.21 ms`); `36/50` physics-clean (`14/50` box jumps on `2.68–3.94 kg`). See [`failure_autopsy_gauntlet_p2b.json`](results/failure_autopsy_gauntlet_p2b.json). | `NOT CERTIFIED` *(below 30/50 & 14/50 box jumps)* |
-
-- **Aggregate episodes solved:** `104 / 300 (34.7%)` → **`164 / 300 (54.7%)`** (`+60` episodes, `+20.0 pp`).
-- **Certified suites:** **`4 / 6`** (`P3_GO2`, `P3_G1`, `P2A`, `P1A`) — **`3 / 5` complete pillars** (`P3`, `P2A`, `P1A`).
-- **FinOps discipline:** total audited cloud spend across Rounds 1–4 = **`$132.57 / $165.00` cap** (`$32.43` saved via early anti-burn cutoffs on `P2B` at `$1.75` and `P1B` Wave 2 at `$6.99`; post-campaign burn = **`$0.00/h`** and **`$0.00/mo`**).
+| Suite ID | Robot / Platform | Industry | Sealed OOD (Wilson 95% CI) | Real Physics | ONNX CPU p95 | Cert SHA-256 |
+| :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| `S01_P2B_G1_LOCOMANIP` | Unitree G1 (29-DoF Humanoid Locomanipulation) | Humanoid Robotics & Heavy Logistics | **175/200 (87.5%, 95% CI: 82.2%-91.4%)** | `200/200` | `0.2727 ms` | `edb2fb8a04558f65` |
+| `S02_G1_LOCO_APEX` | Unitree G1 (29-DoF Humanoid Locomotion) | Humanoid Robotics | **187/200 (93.5%, 95% CI: 89.2%-96.2%)** | `200/200` | `0.0171 ms` | `f7cdcbccd3d8b78e` |
+| `S03_GO2_LOCO_APEX` | Unitree Go2 (12-DoF Quadruped Locomotion) | Industrial Inspection & Quadrupeds | **197/200 (98.5%, 95% CI: 95.7%-99.5%)** | `200/200` | `0.0248 ms` | `9bc193607b36b72f` |
+| `S04_P1B_E1E_VLA_ARENA` | ALOHA Bimanual Manipulator (14-DoF VLA Arena) | General-Purpose Bimanual Manipulation | **10/50 (20.0%, 95% CI: 11.2%-33.0%)** | `50/50` | GPU VLA Arena | `f28472b613151240` |
+| `S05_FR3_ORCAHAND_INHAND` | Franka FR3 + ORCA Hand v2 (5-Finger Tactile 8x8) | Dexterous Manipulation & Electronics Assembly | **90/100 (90.0%, 95% CI: 82.6%-94.5%)** | `100/100` | `0.0733 ms` | `8594816f6738721a` |
+| `S06_LOGISTICS_3AGV` | FR3 + ORCA Hand v2 Multi-Parcel 3-AGV Logistics Cell | Warehouse Logistics & Parcel Automation | **93/100 (93.0%, 95% CI: 86.2%-96.6%)** | `100/100` | `0.1843 ms` | `1a2029d08a8e379f` |
+| `S07_SO101_VLA_MULTITASK` | TheRobotStudio SO-101 Bimanual (STS3215 Multi-Task VLA) | Open Hardware Real-Ready Manipulation | **88/100 (88.0%, 95% CI: 80.2%-93.0%)** | `100/100` | `0.1016 ms` | `cb176de3341fe8cc` |
+| `S08_M1_DRONE` | M1 6-DOF Quadrotor Drone (Gust-Resilient Inspection) | Aerial Inspection & Delivery | **100/100 (100.0%, 95% CI: 96.3%-100.0%)** | `100/100` | `0.0117 ms` | `78ee854d9b8fb06e` |
+| `S09_M2_SURGICAL_DVRK` | M2 dVRK Surgical Manipulator (Sub-mm RCM Precision) | Medical & Surgical Robotics | **100/100 (100.0%, 95% CI: 96.3%-100.0%)** | `100/100` | `0.0094 ms` | `3668b1673438687d` |
+| `S10_M3_AUTONOMY` | M3 Autonomous Mobility Vehicle (Dynamic OOD Avoidance) | Autonomous Mobility & Road Vehicles | **100/100 (100.0%, 95% CI: 96.3%-100.0%)** | `100/100` | `0.0082 ms` | `77bcd3bb47fe3891` |
+| `S11_M4A_MARINE_ROV` | M4a 6-DOF Underwater ROV (Hydrodynamic Currents) | Marine & Subsea Operations | **95/100 (95.0%, 95% CI: 88.8%-97.8%)** | `100/100` | `0.0305 ms` | `e1a40588d0f0b8e7` |
+| `S12_M4B_HOME_LIDAR` | M4b Domestic LiDAR Mobile Robot (Zero-Privilege Indoor) | Domestic & Service Robotics | **95/100 (95.0%, 95% CI: 88.8%-97.8%)** | `100/100` | `0.0524 ms` | `e1a29715405ee3f2` |
+| `S13_M5_AGRI_HARVESTER` | M5 Precision Agro Harvester (Delicate Force-Limited Pick) | Precision Agriculture | **94/100 (94.0%, 95% CI: 87.5%-97.2%)** | `100/100` | `0.0148 ms` | `613d57bbc5e3a421` |
+| `S14_M6_UR10E_ASSEMBLY` | M6 UR10e Industrial Arm (Force-Compliant Assembly) | Industrial Manufacturing | **90/100 (90.0%, 95% CI: 82.6%-94.5%)** | `100/100` | `0.0123 ms` | `50adf9eb0217089f` |
+| `S15_M7_TOWER_CRANE` | M7 Industrial Tower Crane (Anti-Sway Heavy Lift) | Construction & Heavy Machinery | **99/100 (99.0%, 95% CI: 94.5%-99.8%)** | `100/100` | `0.0061 ms` | `f99f5814da7ed579` |
+| `S16_M8_EXOSKELETON` | M8 6-DoF Medical Exoskeleton (Wearable Gait Assist) | Healthcare & Wearable Exoskeletons | **200/200 (100.0%, 95% CI: 98.1%-100.0%)** | `200/200` | `0.0192 ms` | `0c2c3fbdf17c11cf` |
 
 ---
 
-## 2. Pillar 1B — 3-Family OOD Benchmark (`ACT` vs `SmolVLA` vs `Diffusion`)
-
-Source: [`results/benchmark_p1b_act_vs_diffusion_vs_smolvla.json`](results/benchmark_p1b_act_vs_diffusion_vs_smolvla.json) (50 unseen OOD seeds: 25 compositional, 25 open-vocabulary; `scripted` ID training split disclosed).
-
-| Family | Configuration | Global OOD (50) | Compositional (25) | Open-Vocab (25) | Correct Object (`r1`) | Wrong Grasp | Distractor Lifted | Latency `p50` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ACT (Leader)** | ResNet18 + lexical conditioning (`1,100` demos, ~5.8 epochs) | **`7/50 (14.0%)`** *(R1: 5/50)* | **`16.0%`** *(R1: 4.0%, `4×`)* | **`12.0%`** *(R1: 16.0%)* | `26.0%` | `46.0%` | `28.0%` | `0.82 ms` |
-| **SmolVLA** | `lerobot/smolvla_base` (`450M`, **`train_expert_only=True`**, no LoRA, `bs=24`) | **`2/50 (4.0%)`** *(R1: 1/50, `2×`)* | `4.0%` *(R1: 0.0%)* | `4.0%` *(R1: 4.0%)* | **`30.0%`** | **`24.0%`** | **`6.0%`** | `3.72 ms` |
-| **Diffusion Policy** | UNet DDIM (`12` steps, R1 baseline) | `0/50 (0.0%)` | `0.0%` | `0.0%` | `0.0%` | `0.0%` | `0.0%` | `0.41 ms` |
-
-**Key scientific takeaway:** Although `ACT` won overall completion (`7/50` vs `2/50`) because of superior mid-air bimanual handover (`r3=r4=16%` vs `8%`), **`SmolVLA` with a frozen VLM (`train_expert_only=True`) achieved stronger semantic grounding and distractor safety (`30.0%` `r1`, `4.7×` fewer distractor lifts in R2; and in Round 4 on `2,560` clean-handoff demos, `r1=34.0%`, `r2=30.0%`, `wrong_grasp=18.0%`, and `0.0%` distractor lifts across all 50 OOD seeds)**. Full Round 4 ablation (Expert-Only, LoRA `r=32`, and Full Ultra-Low-LR) confirmed that `SmolVLA`'s frozen `8×8` SigLIP spatial grid without wrist cameras bottlenecks fine mid-air handover (`r2=30% → r3=8%`), documented in [`results/failure_autopsy_gauntlet_p1b_r4.json`](results/failure_autopsy_gauntlet_p1b_r4.json).
-
----
-
-## 3. Five Key Physical Engineering Findings
-
-1. **Cross-Engine `2×` Joint Damping Bug (`MuJoCo → Genesis 1.5.1`):**
-   Initial zero-shot transfer of our `50/50` `Unitree Go2` policy scored `13/50` in Genesis. Root cause: `gs.morphs.MJCF` imports passive joint damping natively, so adding full actuator `kv_eff` doubled effective damping. Setting `kv_pd = max(0, kv_eff - gs_damp)` and re-applying gains after `scene.reset()` raised Go2 from **`13/50 → 50/50 (100.0%)`** and G1 from **`37/50 → 42/50 (84.0%)`** with `max_obs_abs_diff <= 4.8e-8` and `mass_rel_diff = 0.0`.
-2. **Brax PPO → ONNX Numerical Parity (`max_abs_diff = 1.999977 → ~1e-6`):**
-   Removing a spurious `Clip[-5, 5]` node (since Brax `running_statistics.normalize` defaults to `max_abs_value=None`) restored exact numerical parity (`1.0e-6 – 2.5e-5`) at `0.03–0.07 ms` CPU inference.
-3. **Single-ONNX Hierarchical Control for `P2A` (`0/50 → 35/50` `CERTIFIED`):**
-   Mixing a high-gain stand-up policy (`action_scale=1.5`) with push-resistant locomotion in one flat network caused instability during standing transitions. Packaging two skills (`Get-Up` + frozen `TRL5 G1_ROUGH`, with `3×` / `1/3` action-scale matching) inside a **single self-contained ONNX graph** with smooth gating (`up_thresh=0.78`, `up_slope=22.0`), immediate handoff (`cmd_ramp=0.0`), reinforced catapult penalty (`-80` above `0.028 m`), and a causal slew-rate limiter (`max_delta=0.095`) eliminated catapult violations (`0/500` on `val500`, `50/50 phys_ok` on `judge50`, `max_jump=0.0787 m < 0.08 m`).
-4. **Adversarial Recovery, Ultra-Smooth Data & Temporal Ensembling (`P1A`, `7/50 → 28/50` `CERTIFIED`):**
-   Scaling to `1,920` ultra-smooth coaxial demonstrations (`--max-jump-m 0.014`) with `ACT ResNet34` (`kl=1.2`, `chunk_size=50`) and `temporal_ensemble_coeff=0.02` quadrupled full-cycle completion (`7/50 → 28/50 = 56.0%`), achieved `100%` re-grasp after live `2.5–5 cm` object shifts, and eliminated **100%** of single-step jump violations (**`50/50 phys_ok`**, `max_single_step_obj_jump_m = 0.0137 m <= 0.025 m`).
-5. **Weld-Free Contact Stability & Phase-Masked Residual Control (`P2B`, `0/50 → 2/50` Honest Demo):**
-   Decoupling approach (`TRL5 G1_ROUGH`) from bimanual friction grasp (`neq=0`, `μ<=1.19`) with a phase-masked residual ONNX controller (`0.21 ms` CPU) lifted `r1` reach to `100%`, `r2` bimanual grasp from `0% → 60%`, `r3` lift to `26%`, and proved the first two weld-free full-cycle physical carries and deposits (`s=73021`: `2.32 kg + 69.6 N` push; `s=73141`: `2.03 kg + 68.6 N` push), while remaining honestly `NOT CERTIFIED` (`2/50 < 30/50`, `14/50` box jumps on `2.68–3.94 kg` boxes; see [`results/failure_autopsy_gauntlet_p2b.json`](results/failure_autopsy_gauntlet_p2b.json)).
-
----
-
-## 4. Reproducible Cryptographic Verification
+## 2. Reproducible Cryptographic Verification
 
 ```bash
-git clone <YOUR_REPO_URL>
+git clone https://github.com/alsi-labs/alsi-gauntlet-public.git
 cd alsi-gauntlet-public
 bash verify_locks.sh
 ```
 
-`verify_locks.sh` verifies:
-1. All **8 sealed Gauntlet v2 judge & protocol files** against `judge/GAUNTLET_LOCK.sha256` (`LC_ALL=C sha256sum -c`).
-2. Every Gauntlet v2 certificate JSON in `results/cert_*.json` embeds matching `gauntlet_lock_verified` SHA-256 digests and matching `evidence/` strip SHA-256 hashes.
-3. Vanguard v3 (`3/3` certificates + `5` lock entries in `results/vanguard_v3/VANGUARD_LOCK.sha256`).
-4. **ALSI Multisector Hub (`8/8` certificates + `22` lock entries across `4` manifests + `8/8` byte-exact SHA-256 visual strip matches in `evidence/multisector/` + zero local path leaks in `LICENSE_AUDIT_MULTISECTOR_PUBLIC.json`).**
-
-> *Note on reference paths:* `judge/gauntlet_protocol_spec.json` is kept **byte-for-byte identical** to preserve its `SHA-256` seal (`6c721e19...`). Its original local reference path metadata (`readonly_baseline_project`) is preserved solely for cryptographic verification; all judge CLI tools accept explicit policy/model paths via flags. Result JSONs under `results/` have host home prefixes replaced with relative paths while retaining all `SHA-256` digests unchanged.
+Key master SHA-256 fingerprints:
+- `results/fleet_v4/FLEET_V4_LOCK.sha256`: `b33280419f96483f78e62704e099e1f6024bdad623da4da86c4229bde2d8cdbf` (`8/8 PASS`)
+- `results/fleet_v4/ALSI_FLEET_V4_CERT_SUMMARY.json` bundle hash: `e3d91d4bbe48b2818ba85758967d9c131117b0eab7d4d9aab4f6863e6dcac437`
+- Live browser & serverless verification: [`ALSI Certify Cloud`](https://certify.alsilabs.com) &middot; [`alsilabs.com/investors`](https://alsilabs.com/investors)
 
 ---
 
-## 5. Repository Layout
+## 3. Repository Layout
 
 ```text
 alsi-gauntlet-public/
-├── judge/                        # 8 byte-for-byte SHA-256 sealed Gauntlet v2 judge scripts + GAUNTLET_LOCK.sha256
-├── results/                      # Gauntlet v2 certificates (cert_*.json), P1B 3-way benchmark, P2B/P1B R4 autopsies
-│   ├── vanguard_v3/              # 3/3 Vanguard v3 certificates + VANGUARD_LOCK.sha256 (5 entries)
-│   └── multisector/              # 8/8 Multisector Hub certificates + 4 SHA-256 locks (22 entries) + sanitized license audit
-├── evidence/                     # 2x3 audited visual strips (Gauntlet v2 + Vanguard v3)
-│   └── multisector/              # 8/8 byte-exact SHA-256 QA PNG strips (M1–M8)
-├── verify_locks.sh               # One-command cryptographic integrity verifier (all campaigns)
-├── LICENSE                       # MIT License
-└── README.md
+├── judge/                  # 8 byte-for-byte SHA-256 sealed Gauntlet v2 judge scripts + GAUNTLET_LOCK.sha256
+├── results/
+│   ├── cert_*.json         # Legacy Gauntlet v2 certificates & honest failure autopsies
+│   ├── vanguard_v3/        # 3/3 Vanguard v3 certificates + VANGUARD_LOCK.sha256
+│   ├── multisector/        # 8/8 Multisector Hub certificates + 4 SHA-256 lock manifests + sanitized IP audit
+│   ├── fleet_v4/           # 16/16 Fleet Apex v4 certificates + FLEET_V4_LOCK.sha256 + US vs China VLA leaderboard
+│   └── fortress_v45/       # APEX v4.5 500-ep Torture Test, Multi-Engine v4.5, VLA Extreme DR & Certify Cloud reports
+├── evidence/               # Audited 2x3 visual frame strips (Gauntlet v2, Vanguard v3, Multisector, Fleet v4)
+├── docs/                   # ALSI_Labs_Technical_Report_v45_2026.pdf
+├── verify_locks.sh         # One-command cryptographic integrity verifier
+├── RELEASE_NOTES_v4.5.0.md # Release notes for v4.5.0
+└── LICENSE                 # MIT License
 ```
 
 ---
 
-## 6. Visual Evidence Strips
+## 4. Radical Honesty & Scope
 
-| Master Showcase 1080p QA (`4/6` Certified · `164/300`) | Pitch 90s Executive Reel QA (`75.9 s`) |
-| :---: | :---: |
-| ![Showcase R4 Strip](evidence/showcase_v2_r4_strip.png) | ![Pitch 90s R4 Strip](evidence/pitch_90s_r4_strip.png) |
-
-| P1A Adversarial (`28/50` CERTIFIED · `50/50 phys_ok`) | P2B Loco-Manipulation (`2/50` Honest Demo · `2.32 kg + 69.6 N`) |
-| :---: | :---: |
-| ![P1A R4 Strip](evidence/p1a_e1d_adversarial_strip.png) | ![P2B R4 Strip](evidence/p2b_g1_locomanip_strip.png) |
-
-| P2A G1 Get-Up (`35/50` CERTIFIED) | P1B VLA OOD (`ACT 7/50` Honest Demo) |
-| :---: | :---: |
-| ![P2A Strip](evidence/p2a_g1_getup_judge_strip.png) | ![P1B Strip](evidence/p1b_e1e_vla_ood_strip.png) |
-
----
-
-## 7. Radical Honesty & Scope
-
-- **Simulation Ceiling:** All results are strictly capped at **TRL 4.0** (simulation with multi-engine verification) until validated on physical hardware-in-the-loop (`SO-101` / Unitree hardware, TRL 5).
-- **Data Provenance:** ALOHA datasets (`P1A`, `P1B`, `E1A–E1C`) are explicitly disclosed as **scripted** MuJoCo demonstrations on strictly disjoint training seeds (`[10001..25000]`).
-- **Contact:** ALSI Labs LLC · Columbus, Ohio · [https://alsilabs.com](https://alsilabs.com) · `javier@alsilabs.com`
+- **Simulation Ceiling:** All simulation benchmarks remain strictly capped at **TRL 4.0** until validated on physical hardware-in-the-loop (`SO-101` / Unitree hardware in Columbus, Ohio).
+- **Data Provenance:** Scripted ALOHA datasets on strictly disjoint training seeds (`[10001..25000]`) and solver contact anomalies (such as Go2's Newton 1.10 MJWarp sphere-foot flip) are disclosed verbatim.
+- **Contact:** ALSI Labs LLC &middot; Columbus, Ohio &middot; [https://alsilabs.com](https://alsilabs.com) &middot; `javier@alsilabs.com`

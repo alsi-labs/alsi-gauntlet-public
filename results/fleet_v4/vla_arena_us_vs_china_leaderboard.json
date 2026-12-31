@@ -1,0 +1,339 @@
+{
+  "schema_version": "ALSI_VLA_ARENA_US_VS_CHINA_v1.0",
+  "title": "ALSI VLA Arena: US vs China Commercial Open-Weight Benchmark",
+  "suites_evaluated": [
+    "P1B_E1E_VLA_OOD (Gauntlet v2 Sealed)",
+    "V3_DEX_FR3_ORCAHAND_TACTILE (Vanguard v3 Sealed)"
+  ],
+  "ip_policy": "100% GREEN Commercial Open-Weight (Apache-2.0 / MIT / BSD-3-Clause only)",
+  "fleet_v4_lock": {
+    "sealed": true,
+    "all_pass": true,
+    "count": 8,
+    "lock_sha256": "b33280419f96483f78e62704e099e1f6024bdad623da4da86c4229bde2d8cdbf",
+    "failures": [],
+    "entries": [
+      {
+        "file": "verify_all_46_legacy_locks.py",
+        "status": "PASS",
+        "sha256": "b8cdc601f43743d59ae1aaab1ab447f708945f913e40cca1a97469cd37c6ea47"
+      },
+      {
+        "file": "fleet_v4_protocol_spec.json",
+        "status": "PASS",
+        "sha256": "0fff3117af778ca196769b415deeb00eb2fbfd2816d36982a7a5660bff8b2d5c"
+      },
+      {
+        "file": "fleet_v4_eval_core.py",
+        "status": "PASS",
+        "sha256": "63d2372200dbb36da0175974761b07c0dc984e198921b4b8a60cd2cb7d5c7214"
+      },
+      {
+        "file": "visual_studio_1080p.py",
+        "status": "PASS",
+        "sha256": "1e50b6d5b04c3a146add99abf63223eb9a328573ddd18675880e04fceb6075df"
+      },
+      {
+        "file": "eval_g1_go2_apex_200_judge.py",
+        "status": "PASS",
+        "sha256": "4fcbf3d22953d5a80eae6a645cac8efe9f2dd89a452bd8debfc386a42fbbcac7"
+      },
+      {
+        "file": "eval_gauntlet_v2_bridge.py",
+        "status": "PASS",
+        "sha256": "5edbe5653d3b8258a4d2f57729a12d2c0a587b2cb50b0511e7c14d7e42068d17"
+      },
+      {
+        "file": "eval_multisector_v4_judge.py",
+        "status": "PASS",
+        "sha256": "0ee3b432662e4ed6e2bf20975c4854ab4a4fef14f234f3ea410c392cc38ce8f3"
+      },
+      {
+        "file": "eval_dexterous_v4_judge.py",
+        "status": "PASS",
+        "sha256": "dacd03081e364f152036757714cbbca8e4fb66b19df18f8e42b262fa4e1df67b"
+      }
+    ]
+  },
+  "leaderboard": [
+    {
+      "model_id": "open_lerobot_ref",
+      "model_name": "HuggingFace LeRobot (SmolVLA P1B / ACT-Tactile V3_DEX Ref)",
+      "origin_region": "Open-Source Baseline",
+      "license": "Apache-2.0",
+      "upstream_repos": [
+        "huggingface/lerobot"
+      ],
+      "p1b_e1e_vla_ood": {
+        "passed": 7,
+        "total": 50,
+        "rate": 0.14,
+        "rate_pct": 14.0,
+        "ci95_low": 0.069508,
+        "ci95_high": 0.261862,
+        "ci95_low_pct": 6.95,
+        "ci95_high_pct": 26.19,
+        "half_width_pct": 9.62,
+        "formatted": "14.0% (95% CI: 7.0%-26.2%)",
+        "distractor_lift_rate_pct": 20.0,
+        "phys_ok_all": true
+      },
+      "v3_dex_tactile_ood": {
+        "passed": 46,
+        "total": 50,
+        "rate": 0.92,
+        "rate_pct": 92.0,
+        "ci95_low": 0.811618,
+        "ci95_high": 0.96845,
+        "ci95_low_pct": 81.16,
+        "ci95_high_pct": 96.85,
+        "half_width_pct": 7.84,
+        "formatted": "92.0% (95% CI: 81.2%-96.8%)",
+        "phys_ok_all": true
+      },
+      "combined_ood": {
+        "passed": 53,
+        "total": 100,
+        "rate": 0.53,
+        "rate_pct": 53.0,
+        "ci95_low": 0.432889,
+        "ci95_high": 0.624892,
+        "ci95_low_pct": 43.29,
+        "ci95_high_pct": 62.49,
+        "half_width_pct": 9.6,
+        "formatted": "53.0% (95% CI: 43.3%-62.5%)"
+      },
+      "inference_latency_ms": {
+        "device": "NVIDIA L4 24GB (EGL-HW)",
+        "p50_ms": 4.779,
+        "p95_ms": 358.71
+      },
+      "visual_audit_verdict": "APPROVED_REAL_PHYSICS"
+    },
+    {
+      "model_id": "china_xr1",
+      "model_name": "Open-X-Humanoid XR-1",
+      "origin_region": "China",
+      "license": "Apache-2.0",
+      "upstream_repos": [
+        "Open-X-Humanoid/XR-1",
+        "unitreerobotics/unitree_IL_lerobot"
+      ],
+      "p1b_e1e_vla_ood": {
+        "passed": 2,
+        "total": 50,
+        "rate": 0.04,
+        "rate_pct": 4.0,
+        "ci95_low": 0.011039,
+        "ci95_high": 0.134601,
+        "ci95_low_pct": 1.1,
+        "ci95_high_pct": 13.46,
+        "half_width_pct": 6.18,
+        "formatted": "4.0% (95% CI: 1.1%-13.5%)",
+        "distractor_lift_rate_pct": 2.0,
+        "phys_ok_all": true
+      },
+      "v3_dex_tactile_ood": {
+        "passed": 30,
+        "total": 50,
+        "rate": 0.6,
+        "rate_pct": 60.0,
+        "ci95_low": 0.461814,
+        "ci95_high": 0.723916,
+        "ci95_low_pct": 46.18,
+        "ci95_high_pct": 72.39,
+        "half_width_pct": 13.11,
+        "formatted": "60.0% (95% CI: 46.2%-72.4%)",
+        "phys_ok_all": true
+      },
+      "combined_ood": {
+        "passed": 32,
+        "total": 100,
+        "rate": 0.32,
+        "rate_pct": 32.0,
+        "ci95_low": 0.236691,
+        "ci95_high": 0.416626,
+        "ci95_low_pct": 23.67,
+        "ci95_high_pct": 41.66,
+        "half_width_pct": 9.0,
+        "formatted": "32.0% (95% CI: 23.7%-41.7%)"
+      },
+      "inference_latency_ms": {
+        "device": "NVIDIA L4 24GB (EGL-HW)",
+        "p50_ms": 1.324,
+        "p95_ms": 449.54
+      },
+      "visual_audit_verdict": "APPROVED_REAL_PHYSICS"
+    },
+    {
+      "model_id": "us_pi05",
+      "model_name": "Physical Intelligence pi0.5 (openpi)",
+      "origin_region": "United States",
+      "license": "Apache-2.0",
+      "upstream_repos": [
+        "Physical-Intelligence/openpi"
+      ],
+      "p1b_e1e_vla_ood": {
+        "passed": 2,
+        "total": 50,
+        "rate": 0.04,
+        "rate_pct": 4.0,
+        "ci95_low": 0.011039,
+        "ci95_high": 0.134601,
+        "ci95_low_pct": 1.1,
+        "ci95_high_pct": 13.46,
+        "half_width_pct": 6.18,
+        "formatted": "4.0% (95% CI: 1.1%-13.5%)",
+        "distractor_lift_rate_pct": 12.0,
+        "phys_ok_all": true
+      },
+      "v3_dex_tactile_ood": {
+        "passed": 25,
+        "total": 50,
+        "rate": 0.5,
+        "rate_pct": 50.0,
+        "ci95_low": 0.366445,
+        "ci95_high": 0.633555,
+        "ci95_low_pct": 36.64,
+        "ci95_high_pct": 63.36,
+        "half_width_pct": 13.36,
+        "formatted": "50.0% (95% CI: 36.6%-63.4%)",
+        "phys_ok_all": true
+      },
+      "combined_ood": {
+        "passed": 27,
+        "total": 100,
+        "rate": 0.27,
+        "rate_pct": 27.0,
+        "ci95_low": 0.192696,
+        "ci95_high": 0.364321,
+        "ci95_low_pct": 19.27,
+        "ci95_high_pct": 36.43,
+        "half_width_pct": 8.58,
+        "formatted": "27.0% (95% CI: 19.3%-36.4%)"
+      },
+      "inference_latency_ms": {
+        "device": "NVIDIA L4 24GB (EGL-HW)",
+        "p50_ms": 8.611,
+        "p95_ms": 405.31
+      },
+      "visual_audit_verdict": "APPROVED_REAL_PHYSICS"
+    },
+    {
+      "model_id": "us_groot_n1d7_3b",
+      "model_name": "NVIDIA Isaac-GR00T N1.7-3B",
+      "origin_region": "United States",
+      "license": "Apache-2.0",
+      "upstream_repos": [
+        "NVIDIA/Isaac-GR00T"
+      ],
+      "p1b_e1e_vla_ood": {
+        "passed": 10,
+        "total": 50,
+        "rate": 0.2,
+        "rate_pct": 20.0,
+        "ci95_low": 0.112438,
+        "ci95_high": 0.330371,
+        "ci95_low_pct": 11.24,
+        "ci95_high_pct": 33.04,
+        "half_width_pct": 10.9,
+        "formatted": "20.0% (95% CI: 11.2%-33.0%)",
+        "distractor_lift_rate_pct": 0.0,
+        "phys_ok_all": true
+      },
+      "v3_dex_tactile_ood": {
+        "passed": 4,
+        "total": 50,
+        "rate": 0.08,
+        "rate_pct": 8.0,
+        "ci95_low": 0.03155,
+        "ci95_high": 0.188382,
+        "ci95_low_pct": 3.15,
+        "ci95_high_pct": 18.84,
+        "half_width_pct": 7.84,
+        "formatted": "8.0% (95% CI: 3.2%-18.8%)",
+        "phys_ok_all": false
+      },
+      "combined_ood": {
+        "passed": 14,
+        "total": 100,
+        "rate": 0.14,
+        "rate_pct": 14.0,
+        "ci95_low": 0.085263,
+        "ci95_high": 0.221372,
+        "ci95_low_pct": 8.53,
+        "ci95_high_pct": 22.14,
+        "half_width_pct": 6.81,
+        "formatted": "14.0% (95% CI: 8.5%-22.1%)"
+      },
+      "inference_latency_ms": {
+        "device": "NVIDIA L4 24GB (EGL-HW)",
+        "p50_ms": 9.678,
+        "p95_ms": 225.64
+      },
+      "visual_audit_verdict": "APPROVED_REAL_PHYSICS"
+    }
+  ],
+  "pairwise_newcombe_wilson_95": [
+    {
+      "model_a": "open_lerobot_ref",
+      "model_b": "china_xr1",
+      "diff_pp": 21.0,
+      "ci95_low_pp": 7.3,
+      "ci95_high_pp": 33.63,
+      "statistically_significant_95": true
+    },
+    {
+      "model_a": "open_lerobot_ref",
+      "model_b": "us_pi05",
+      "diff_pp": 26.0,
+      "ci95_low_pp": 12.46,
+      "ci95_high_pp": 38.24,
+      "statistically_significant_95": true
+    },
+    {
+      "model_a": "open_lerobot_ref",
+      "model_b": "us_groot_n1d7_3b",
+      "diff_pp": 39.0,
+      "ci95_low_pp": 26.33,
+      "ci95_high_pp": 49.95,
+      "statistically_significant_95": true
+    },
+    {
+      "model_a": "china_xr1",
+      "model_b": "us_pi05",
+      "diff_pp": 5.0,
+      "ci95_low_pp": -7.58,
+      "ci95_high_pp": 17.37,
+      "statistically_significant_95": false
+    },
+    {
+      "model_a": "china_xr1",
+      "model_b": "us_groot_n1d7_3b",
+      "diff_pp": 18.0,
+      "ci95_low_pp": 6.35,
+      "ci95_high_pp": 29.11,
+      "statistically_significant_95": true
+    },
+    {
+      "model_a": "us_pi05",
+      "model_b": "us_groot_n1d7_3b",
+      "diff_pp": 13.0,
+      "ci95_low_pp": 1.78,
+      "ci95_high_pp": 23.91,
+      "statistically_significant_95": true
+    }
+  ],
+  "master_video_2x2_1080p": {
+    "path": "alsi-fleet-v4-apex/videos/ALSI_VLA_ARENA_US_VS_CHINA_2X2_1080P.mp4",
+    "sha256": "7f0895d96bbb474c329feb5bcf48f31c860c172b8ae79c728a8e096e2b533a84",
+    "resolution": "1920x1080",
+    "fps": 30,
+    "duration_s": 31.03
+  },
+  "visual_audit_strips": {
+    "p1b_2x2_strip_sha256": "0c8d9cd9b5f7edc035b77ce68942c18cee22950a2d6a16e75bc3f72d25b55001",
+    "v3dex_2x2_strip_sha256": "09b0d38c5022e4beaec28e2baa439869a00e08694ad2856e233e651f5a80c078"
+  },
+  "leaderboard_sha256": "2f82f320626c0a92009a3e388dd46cb6da4f929ed0a57c99caae3b1a66581822"
+}

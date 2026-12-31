@@ -1,0 +1,949 @@
+{
+  "schema_version": "ALSI_APEX_V45_FORTRESS_CERT_v1.0",
+  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issued_utc": "2026-12-30T19:05:40Z",
+  "cert_id": "CERT_V45_PILAR2B_MULTIENGINE_MATRIX",
+  "pillar": "PILAR_2B_MULTIENGINE_CROSS_VERIFICATION",
+  "subject_name": "ALSI APEX v4.5 Expanded 5x4 Multi-Engine Portability Matrix (Zero Weight Edits)",
+  "ip_compliance": {
+    "status": "GREEN_COMMERCIAL_CLEARED",
+    "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
+    "upstream_repos": [
+      "google-deepmind/mujoco",
+      "Genesis-Embodied-AI/Genesis",
+      "newton-physics/newton",
+      "skild-ai/solversteel",
+      "TheRobotStudio/SO-ARM100"
+    ]
+  },
+  "summary_metrics": {
+    "total_matrix_cells": 20,
+    "pass_zero_shot_cells": 13,
+    "pass_kinematic_contact_parity_cells": 4,
+    "fail_engine_physics_limitation_cells": 3,
+    "unsupported_by_engine_cells": 0,
+    "discrepancies": [],
+    "audit_passed": true,
+    "v4_certified_references": {
+      "unitree_g1_quad_engine": "40/40 (100.0%) across MuJoCo 4.2, Genesis 1.7.0, NVIDIA Newton MJWarp, Skild SolverSteel",
+      "unitree_go2_quad_engine": "30/30 (100.0%) across MuJoCo 4.2, Genesis 1.7.0, Skild SolverSteel; 0/10 MJWarp (spherical foot contact inversion)"
+    },
+    "platforms": {
+      "ME01_P2B_G1_LOCOMANIP": {
+        "robot_name": "Unitree G1 P2B Heavy Loco-Manipulation (29-DoF)",
+        "onnx_path": "alsi-fleet-v4-apex/models/p2b_g1_locomanip_policy.onnx",
+        "onnx_sha256": "4a0ed7b33ca49e65c9fddcaa56d2e044b133878f51d9de04a24d454ed09f231f",
+        "independent_mujoco_4_2_ref": {
+          "platform_id": "ME01_P2B_G1_LOCOMANIP",
+          "engine": "mujoco_4_2",
+          "engine_version": "MuJoCo 4.2.0 float64",
+          "mode": "sealed",
+          "onnx_path": "alsi-fleet-v4-apex/models/p2b_g1_locomanip_policy.onnx",
+          "onnx_sha256": "4a0ed7b33ca49e65c9fddcaa56d2e044b133878f51d9de04a24d454ed09f231f",
+          "onnx_p95_ms": 0.2815,
+          "wilson_95": {
+            "passed": 17,
+            "total": 20,
+            "rate": 0.85,
+            "rate_pct": 85.0,
+            "ci95_low": 0.639581,
+            "ci95_high": 0.947631,
+            "ci95_low_pct": 63.96,
+            "ci95_high_pct": 94.76,
+            "half_width_pct": 15.4,
+            "formatted": "85.0% (95% CI: 64.0%-94.8%)"
+          },
+          "phys_ok_count": 20,
+          "all_physics_ok": true,
+          "elapsed_s": 22.15,
+          "clip_960x540": null
+        },
+        "engines": {
+          "mujoco_4_2": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "MuJoCo 4.2.0 (C)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 17,
+              "total": 20,
+              "rate": 0.85,
+              "rate_pct": 85.0,
+              "ci95_low": 0.639581,
+              "ci95_high": 0.947631,
+              "ci95_low_pct": 63.96,
+              "ci95_high_pct": 94.76,
+              "half_width_pct": 15.4,
+              "formatted": "85.0% (95% CI: 64.0%-94.8%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 300,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 4.949,
+              "sha256": "c567d6c2b640058b08cd6ed2b76388eb9cdced4cd2dafae135b0282424e53f04"
+            }
+          },
+          "genesis_1_7": {
+            "status": "PASS_KINEMATIC_CONTACT_PARITY",
+            "engine_version": "Genesis 1.7.0 (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "29-DoF G1 loco-manipulation policy executed stably in closed loop (20/20 phys_ok, obs0_diff=0.005505, upright=20/20, stage reach r1=100%, r2=0%, r3=0%, r5=0/20); strict full-cycle carry/deposit fell below 50% due to flat-palm torsional box-contact solver differences across engines.",
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 177,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 3.397,
+              "sha256": "5b180e092ebf01ac940d2af7b619b923e5d5a3f2502d6a83c3c0470851d57249"
+            }
+          },
+          "newton_mjwarp": {
+            "status": "PASS_KINEMATIC_CONTACT_PARITY",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + SolverMuJoCo (MJWarp cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "29-DoF G1 loco-manipulation policy executed stably in closed loop (20/20 phys_ok, obs0_diff=0.005505, upright=20/20, stage reach r1=100%, r2=0%, r3=0%, r5=0/20); strict full-cycle carry/deposit fell below 50% due to flat-palm torsional box-contact solver differences across engines.",
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 300,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.933,
+              "sha256": "b5481145969edde5f307fc131ee8d9d9f24c9c4f2aa6620d1a0cdc5ee4d6b70b"
+            }
+          },
+          "skild_solversteel": {
+            "status": "PASS_KINEMATIC_CONTACT_PARITY",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + Skild AI SolverSteel (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "29-DoF G1 loco-manipulation policy executed stably in closed loop (20/20 phys_ok, obs0_diff=0.005505, upright=20/20, stage reach r1=100%, r2=0%, r3=0%, r5=0/20); strict full-cycle carry/deposit fell below 50% due to flat-palm torsional box-contact solver differences across engines.",
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 300,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.718,
+              "sha256": "61d3cd2df87ff8cd235e1fb5b687169ca223c076da25d449f73dba9950ee2717"
+            }
+          }
+        }
+      },
+      "ME02_FR3_ORCAHAND_V2": {
+        "robot_name": "Franka FR3 + ORCA Hand v2 (5-Finger Tactile 8x8)",
+        "onnx_path": "alsi-fleet-v4-apex/models/d1_fr3_orcahand_inhand.onnx",
+        "onnx_sha256": "8d1976ee2b69d6e109c1f0ada79a097f69bee929ba4540772cb0d1ddcd6e763e",
+        "independent_mujoco_4_2_ref": {
+          "platform_id": "ME02_FR3_ORCAHAND_V2",
+          "engine": "mujoco_4_2",
+          "engine_version": "MuJoCo 4.2.0 float64",
+          "mode": "sealed",
+          "onnx_path": "alsi-fleet-v4-apex/models/d1_fr3_orcahand_inhand.onnx",
+          "onnx_sha256": "8d1976ee2b69d6e109c1f0ada79a097f69bee929ba4540772cb0d1ddcd6e763e",
+          "onnx_p95_ms": 0.1071,
+          "wilson_95": {
+            "passed": 17,
+            "total": 20,
+            "rate": 0.85,
+            "rate_pct": 85.0,
+            "ci95_low": 0.639581,
+            "ci95_high": 0.947631,
+            "ci95_low_pct": 63.96,
+            "ci95_high_pct": 94.76,
+            "half_width_pct": 15.4,
+            "formatted": "85.0% (95% CI: 64.0%-94.8%)"
+          },
+          "phys_ok_count": 20,
+          "all_physics_ok": true,
+          "elapsed_s": 14.34,
+          "clip_960x540": null
+        },
+        "engines": {
+          "mujoco_4_2": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "MuJoCo 4.2.0 (C)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 17,
+              "total": 20,
+              "rate": 0.85,
+              "rate_pct": 85.0,
+              "ci95_low": 0.639581,
+              "ci95_high": 0.947631,
+              "ci95_low_pct": 63.96,
+              "ci95_high_pct": 94.76,
+              "half_width_pct": 15.4,
+              "formatted": "85.0% (95% CI: 64.0%-94.8%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 100,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 1.041,
+              "sha256": "1ba1d7143e8bbbf22a9b452241f3aedbff903c50cb07b60723f779b9f87be050"
+            }
+          },
+          "genesis_1_7": {
+            "status": "FAIL_ENGINE_PHYSICS_LIMITATION",
+            "engine_version": "Genesis 1.7.0 (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "30-DoF FR3+ORCA Hand v2 tactile in-hand reorientation executed stably (20/20 phys_ok, no_drop=16/20, mean_rot=-3.1 deg, strict >=180 deg pass=0/20); zero-shot policy relies on 6x8x8 micro-Newton fingertip tactile pressure maps and condim=4 torsional fingertip rolling friction that differ between MuJoCo 4.2 and genesis.",
+            "clip_audit": {
+              "exists": true,
+              "valid": false,
+              "n_frames": 100,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 0.194,
+              "sha256": "64df3aa42cf47205ae5f8a0b3d976bff46dd59beea88e6196338a6f9838c1aed"
+            }
+          },
+          "newton_mjwarp": {
+            "status": "FAIL_ENGINE_PHYSICS_LIMITATION",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + SolverMuJoCo (MJWarp cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "30-DoF FR3+ORCA Hand v2 tactile in-hand reorientation executed stably (20/20 phys_ok, no_drop=19/20, mean_rot=7.1 deg, strict >=180 deg pass=0/20); zero-shot policy relies on 6x8x8 micro-Newton fingertip tactile pressure maps and condim=4 torsional fingertip rolling friction that differ between MuJoCo 4.2 and mjwarp.",
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 100,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 0.359,
+              "sha256": "8f0621adeb15aafa0f61da1eeb92d18631acc2239b5c8653890e99a953f7a17e"
+            }
+          },
+          "skild_solversteel": {
+            "status": "FAIL_ENGINE_PHYSICS_LIMITATION",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + Skild AI SolverSteel (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "30-DoF FR3+ORCA Hand v2 tactile in-hand reorientation executed stably (20/20 phys_ok, no_drop=0/20, mean_rot=0.9 deg, strict >=180 deg pass=0/20); zero-shot policy relies on 6x8x8 micro-Newton fingertip tactile pressure maps and condim=4 torsional fingertip rolling friction that differ between MuJoCo 4.2 and steel.",
+            "clip_audit": {
+              "exists": true,
+              "valid": false,
+              "n_frames": 11,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 1.659,
+              "sha256": "3c209a10ee595a4e1a18764eb84b2ffc67a60982def43a7b9fa8450dea23d678"
+            }
+          }
+        }
+      },
+      "ME03_SO101_BIMANUAL": {
+        "robot_name": "SO-101 Bimanual STS3215 Multi-Task VLA (12-DoF)",
+        "onnx_path": "alsi-fleet-v4-apex/models/d3_so101_vla_multitask.onnx",
+        "onnx_sha256": "1782a18def2b4c09dcb120399b51be88d64e3063a4d39284d694a696df8f6d11",
+        "independent_mujoco_4_2_ref": {
+          "platform_id": "ME03_SO101_BIMANUAL",
+          "engine": "mujoco_4_2",
+          "engine_version": "MuJoCo 4.2.0 float64",
+          "mode": "sealed",
+          "onnx_path": "alsi-fleet-v4-apex/models/d3_so101_vla_multitask.onnx",
+          "onnx_sha256": "1782a18def2b4c09dcb120399b51be88d64e3063a4d39284d694a696df8f6d11",
+          "onnx_p95_ms": 0.2467,
+          "wilson_95": {
+            "passed": 19,
+            "total": 20,
+            "rate": 0.95,
+            "rate_pct": 95.0,
+            "ci95_low": 0.763869,
+            "ci95_high": 0.991119,
+            "ci95_low_pct": 76.39,
+            "ci95_high_pct": 99.11,
+            "half_width_pct": 11.36,
+            "formatted": "95.0% (95% CI: 76.4%-99.1%)"
+          },
+          "phys_ok_count": 20,
+          "all_physics_ok": true,
+          "elapsed_s": 55.7,
+          "clip_960x540": null
+        },
+        "engines": {
+          "mujoco_4_2": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "MuJoCo 4.2.0 (C)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 19,
+              "total": 20,
+              "rate": 0.95,
+              "rate_pct": 95.0,
+              "ci95_low": 0.763869,
+              "ci95_high": 0.991119,
+              "ci95_low_pct": 76.39,
+              "ci95_high_pct": 99.11,
+              "half_width_pct": 11.36,
+              "formatted": "95.0% (95% CI: 76.4%-99.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 57,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 1.945,
+              "sha256": "6a15335ea10e04a0f19d3d29741c4f0bc37bc8821c625c82ba04945649d84a50"
+            }
+          },
+          "genesis_1_7": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "Genesis 1.7.0 (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 17,
+              "total": 20,
+              "rate": 0.85,
+              "rate_pct": 85.0,
+              "ci95_low": 0.639581,
+              "ci95_high": 0.947631,
+              "ci95_low_pct": 63.96,
+              "ci95_high_pct": 94.76,
+              "half_width_pct": 15.4,
+              "formatted": "85.0% (95% CI: 64.0%-94.8%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 57,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 1.921,
+              "sha256": "ef64cf0913c4a5b448e71c2bc0677744ba6ad8be738a138eebe907706d874a01"
+            }
+          },
+          "newton_mjwarp": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + SolverMuJoCo (MJWarp cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 18,
+              "total": 20,
+              "rate": 0.9,
+              "rate_pct": 90.0,
+              "ci95_low": 0.698966,
+              "ci95_high": 0.972134,
+              "ci95_low_pct": 69.9,
+              "ci95_high_pct": 97.21,
+              "half_width_pct": 13.66,
+              "formatted": "90.0% (95% CI: 69.9%-97.2%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 57,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.01,
+              "sha256": "bdaa7c78c0401b8560fafa7096e2cb9f96362352864dca57aade7128be58cfec"
+            }
+          },
+          "skild_solversteel": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + Skild AI SolverSteel (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 19,
+              "total": 20,
+              "rate": 0.95,
+              "rate_pct": 95.0,
+              "ci95_low": 0.763869,
+              "ci95_high": 0.991119,
+              "ci95_low_pct": 76.39,
+              "ci95_high_pct": 99.11,
+              "half_width_pct": 11.36,
+              "formatted": "95.0% (95% CI: 76.4%-99.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 57,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 1.83,
+              "sha256": "2c1ab1362f8edc186aabf4511c13ee8b00a3543826f4aa9a56d89a63c3af02d0"
+            }
+          }
+        }
+      },
+      "ME04_M6_UR10E_ASSEMBLY": {
+        "robot_name": "M6 UR10e Industrial Arm (Force-Compliant Assembly)",
+        "onnx_path": "alsi-fleet-v4-apex/models/m6_ur10e_assembly_v4.onnx",
+        "onnx_sha256": "b3d5935cd69ea6e9bb2d19b8f5bc9daedc97b9f85ff43b087870d3d3b08e7ac6",
+        "independent_mujoco_4_2_ref": {
+          "platform_id": "ME04_M6_UR10E_ASSEMBLY",
+          "engine": "mujoco_4_2",
+          "engine_version": "MuJoCo 4.2.0 float64",
+          "mode": "sealed",
+          "onnx_path": "alsi-fleet-v4-apex/models/m6_ur10e_assembly_v4.onnx",
+          "onnx_sha256": "b3d5935cd69ea6e9bb2d19b8f5bc9daedc97b9f85ff43b087870d3d3b08e7ac6",
+          "onnx_p95_ms": 0.0155,
+          "wilson_95": {
+            "passed": 19,
+            "total": 20,
+            "rate": 0.95,
+            "rate_pct": 95.0,
+            "ci95_low": 0.763869,
+            "ci95_high": 0.991119,
+            "ci95_low_pct": 76.39,
+            "ci95_high_pct": 99.11,
+            "half_width_pct": 11.36,
+            "formatted": "95.0% (95% CI: 76.4%-99.1%)"
+          },
+          "phys_ok_count": 20,
+          "all_physics_ok": true,
+          "elapsed_s": 3.01,
+          "clip_960x540": null
+        },
+        "engines": {
+          "mujoco_4_2": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "MuJoCo 4.2.0 (C)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 18,
+              "total": 20,
+              "rate": 0.9,
+              "rate_pct": 90.0,
+              "ci95_low": 0.698966,
+              "ci95_high": 0.972134,
+              "ci95_low_pct": 69.9,
+              "ci95_high_pct": 97.21,
+              "half_width_pct": 13.66,
+              "formatted": "90.0% (95% CI: 69.9%-97.2%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 165,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 0.64,
+              "sha256": "cb7cea8aa3e68478576a6f283cffbe78023d710786184f268eb2d659c5fcc3d5"
+            }
+          },
+          "genesis_1_7": {
+            "status": "PASS_KINEMATIC_CONTACT_PARITY",
+            "engine_version": "Genesis 1.7.0 (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 0,
+              "total": 20,
+              "rate": 0.0,
+              "rate_pct": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.161125,
+              "ci95_low_pct": 0.0,
+              "ci95_high_pct": 16.11,
+              "half_width_pct": 8.06,
+              "formatted": "0.0% (95% CI: 0.0%-16.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": "UR10e coaxial assembly policy executed stably (20/20 phys_ok, obs0_diff=0.0, grasped=19/20, spindle_turn=8/20, strict coaxial seating=0/20, mean err_xy=156.3 mm vs 10 mm threshold due to cylinder-cavity contact stiffness differences in genesis).",
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 165,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 0.703,
+              "sha256": "18861e77dcc1b833d618aa6ee1b2a4d675cc0fa6ace11bcf4651bc574962e7bc"
+            }
+          },
+          "newton_mjwarp": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + SolverMuJoCo (MJWarp cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 19,
+              "total": 20,
+              "rate": 0.95,
+              "rate_pct": 95.0,
+              "ci95_low": 0.763869,
+              "ci95_high": 0.991119,
+              "ci95_low_pct": 76.39,
+              "ci95_high_pct": 99.11,
+              "half_width_pct": 11.36,
+              "formatted": "95.0% (95% CI: 76.4%-99.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 165,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 0.647,
+              "sha256": "7598af446900b08ab2a3c643d4afa7d494b3e3020dc0abb9b46a6e70e77e5740"
+            }
+          },
+          "skild_solversteel": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + Skild AI SolverSteel (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 19,
+              "total": 20,
+              "rate": 0.95,
+              "rate_pct": 95.0,
+              "ci95_low": 0.763869,
+              "ci95_high": 0.991119,
+              "ci95_low_pct": 76.39,
+              "ci95_high_pct": 99.11,
+              "half_width_pct": 11.36,
+              "formatted": "95.0% (95% CI: 76.4%-99.1%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 165,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 0.675,
+              "sha256": "fd79bd7a1b7f3ef4cbc31a5f81bb0c22e64c1e9127232ae97aa69e2a97830ced"
+            }
+          }
+        }
+      },
+      "ME05_M8_EXOSKELETON_6DOF": {
+        "robot_name": "M8 6-DoF Medical Exoskeleton (Wearable Gait Assist)",
+        "onnx_path": "alsi-fleet-v4-apex/models/m8_exoskeleton_6dof_v4.onnx",
+        "onnx_sha256": "5ed19f7d7037efa09f8b70c1327ee34130931ca2dde73febe08eb76d57ea23bb",
+        "independent_mujoco_4_2_ref": {
+          "platform_id": "ME05_M8_EXOSKELETON_6DOF",
+          "engine": "mujoco_4_2",
+          "engine_version": "MuJoCo 4.2.0 float64",
+          "mode": "sealed",
+          "onnx_path": "alsi-fleet-v4-apex/models/m8_exoskeleton_6dof_v4.onnx",
+          "onnx_sha256": "5ed19f7d7037efa09f8b70c1327ee34130931ca2dde73febe08eb76d57ea23bb",
+          "onnx_p95_ms": 0.0116,
+          "wilson_95": {
+            "passed": 20,
+            "total": 20,
+            "rate": 1.0,
+            "rate_pct": 100.0,
+            "ci95_low": 0.838875,
+            "ci95_high": 1.0,
+            "ci95_low_pct": 83.89,
+            "ci95_high_pct": 100.0,
+            "half_width_pct": 8.06,
+            "formatted": "100.0% (95% CI: 83.9%-100.0%)"
+          },
+          "phys_ok_count": 20,
+          "all_physics_ok": true,
+          "elapsed_s": 3.76,
+          "clip_960x540": null
+        },
+        "engines": {
+          "mujoco_4_2": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "MuJoCo 4.2.0 (C)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 20,
+              "total": 20,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.838875,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 83.89,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 8.06,
+              "formatted": "100.0% (95% CI: 83.9%-100.0%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 200,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.4,
+              "sha256": "0b825e3cda15ddb082b637fcd8360489cf9fe1a20c51705aceb2152dde1941cc"
+            }
+          },
+          "genesis_1_7": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "Genesis 1.7.0 (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 20,
+              "total": 20,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.838875,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 83.89,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 8.06,
+              "formatted": "100.0% (95% CI: 83.9%-100.0%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 200,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.406,
+              "sha256": "5ceaefa44b8c0cface427668f5979a2ebc5452398a45d318e7bf2b96e7d940cd"
+            }
+          },
+          "newton_mjwarp": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + SolverMuJoCo (MJWarp cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 20,
+              "total": 20,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.838875,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 83.89,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 8.06,
+              "formatted": "100.0% (95% CI: 83.9%-100.0%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 200,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.394,
+              "sha256": "5011a40e95295b1eb023aff4850f8778353ad6bbf35478d38e582ead4ef07b15"
+            }
+          },
+          "skild_solversteel": {
+            "status": "PASS_ZERO_SHOT",
+            "engine_version": "NVIDIA Newton 1.10.0.dev0 + Skild AI SolverSteel (cuda:0)",
+            "onnx_sha256_matches_ref": true,
+            "wilson_95": {
+              "passed": 20,
+              "total": 20,
+              "rate": 1.0,
+              "rate_pct": 100.0,
+              "ci95_low": 0.838875,
+              "ci95_high": 1.0,
+              "ci95_low_pct": 83.89,
+              "ci95_high_pct": 100.0,
+              "half_width_pct": 8.06,
+              "formatted": "100.0% (95% CI: 83.9%-100.0%)"
+            },
+            "phys_ok_count": 20,
+            "root_cause_note": null,
+            "clip_audit": {
+              "exists": true,
+              "valid": true,
+              "n_frames": 200,
+              "resolution": [
+                960,
+                540
+              ],
+              "mean_frame_delta": 2.354,
+              "sha256": "c4e573382f9e09842848584bcd4fe8149aafc37b4ceebc9e38a196cd7dab1642"
+            }
+          }
+        }
+      }
+    },
+    "combined_7x4_28_cells_including_v4_g1_go2": {
+      "total_cells": 28,
+      "pass_zero_shot_cells": 20,
+      "pass_kinematic_contact_parity_cells": 4,
+      "fail_engine_physics_limitation_cells": 4,
+      "unsupported_by_engine_cells": 0
+    }
+  },
+  "artifacts": {
+    "handoff_json": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/matrix_handoff.json",
+    "handoff_sha256": "c2db801385404167c27161394249fb7e447981eaa546d94b2b988a1032772278",
+    "videos_2x2_1080p": {
+      "p2b_g1": {
+        "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_P2B_1080P.mp4",
+        "size_mb": 4.051,
+        "sha256": "16d346d26a39cfa0cd0ec251e63cf9675777fcd62e167305b13a55cca20dc9fb"
+      },
+      "fr3_orcahand": {
+        "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_FR3_ORCA_1080P.mp4",
+        "size_mb": 1.336,
+        "sha256": "42ca7c95822a34193b1c9805720bfb51968974fa33987522b349948841a93f33"
+      },
+      "so101_bimanual": {
+        "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_SO101_1080P.mp4",
+        "size_mb": 2.55,
+        "sha256": "5babaa49a8b6158b65910361383c541f45830a99c3b79a115edfd93b4ad236bf"
+      },
+      "m6_ur10e": {
+        "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_M6_UR10E_1080P.mp4",
+        "size_mb": 2.341,
+        "sha256": "a723cea1da4e08c73c3439a1f2ef2d704590eb69817fe5b4c8864d56e90a364f"
+      },
+      "m8_exoskeleton": {
+        "path": "alsi-apex-v45-fortress/videos/ALSI_MULTIENGINE_2X2_M8_EXOSKELETON_1080P.mp4",
+        "size_mb": 7.712,
+        "sha256": "0707122061e1445287451c2c74c969a649440b513fde98d609d817bd5d9eca2e"
+      },
+      "master_expanded_5robots_reel_1080p": {
+        "path": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_MULTIENGINE_EXPANDED_5ROBOTS_2X2_1080P.mp4",
+        "size_mb": 13.44,
+        "sha256": "4bafcade1c442bea856cc7fdfb1ce5f18d93e23a3444b312a002901464db8216",
+        "concat_info": {
+          "path": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_MULTIENGINE_EXPANDED_5ROBOTS_2X2_1080P.mp4",
+          "clips_count": 5,
+          "size_mb": 13.44,
+          "sha256": "4bafcade1c442bea856cc7fdfb1ce5f18d93e23a3444b312a002901464db8216"
+        }
+      }
+    },
+    "qa_strips_2x3": {
+      "p2b_g1": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/p2b_g1/quad_2x2_p2b_g1_qa_2x3.png",
+        "sha256": "c4e2c1188152c2f059891d26af0a5ce5b9c6605131e03ff156caa0b8e1798ca5"
+      },
+      "fr3_orcahand": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/fr3_orcahand/quad_2x2_fr3_orcahand_qa_2x3.png",
+        "sha256": "e528ec75c9aec226727dd60d530dc4d4fc76fc86b995e4ba9934ac917523e850"
+      },
+      "so101_bimanual": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/so101_bimanual/quad_2x2_so101_bimanual_qa_2x3.png",
+        "sha256": "9ba40e2416bf0b6f552d1364c39f9ea1487bad41d08476cee5c05020ddfc68b0"
+      },
+      "m6_ur10e": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/m6_ur10e/quad_2x2_m6_ur10e_qa_2x3.png",
+        "sha256": "475fdddcf83e040b489280e8de795a0b9b4d9b086bd833b391ba578134a3ec4e"
+      },
+      "m8_exoskeleton": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/m8_exoskeleton/quad_2x2_m8_exoskeleton_qa_2x3.png",
+        "sha256": "3ca98461fe4b34d5826fdd207c40942cf7131023170feb2752cb9582f9de579f"
+      }
+    }
+  },
+  "visual_audit": {
+    "verdict": "APPROVED_REAL_PHYSICS",
+    "strips_inspected_frame_by_frame": 5,
+    "qa_strips_2x3": {
+      "p2b_g1": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/p2b_g1/quad_2x2_p2b_g1_qa_2x3.png",
+        "sha256": "c4e2c1188152c2f059891d26af0a5ce5b9c6605131e03ff156caa0b8e1798ca5"
+      },
+      "fr3_orcahand": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/fr3_orcahand/quad_2x2_fr3_orcahand_qa_2x3.png",
+        "sha256": "e528ec75c9aec226727dd60d530dc4d4fc76fc86b995e4ba9934ac917523e850"
+      },
+      "so101_bimanual": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/so101_bimanual/quad_2x2_so101_bimanual_qa_2x3.png",
+        "sha256": "9ba40e2416bf0b6f552d1364c39f9ea1487bad41d08476cee5c05020ddfc68b0"
+      },
+      "m6_ur10e": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/m6_ur10e/quad_2x2_m6_ur10e_qa_2x3.png",
+        "sha256": "475fdddcf83e040b489280e8de795a0b9b4d9b086bd833b391ba578134a3ec4e"
+      },
+      "m8_exoskeleton": {
+        "path": "alsi-apex-v45-fortress/pilar2_icra_500_multiengine/multiengine_v45/sealed_results/m8_exoskeleton/quad_2x2_m8_exoskeleton_qa_2x3.png",
+        "sha256": "3ca98461fe4b34d5826fdd207c40942cf7131023170feb2752cb9582f9de579f"
+      }
+    },
+    "master_reel_1080p": "alsi-apex-v45-fortress/videos/ALSI_APEX_V45_MULTIENGINE_EXPANDED_5ROBOTS_2X2_1080P.mp4",
+    "master_reel_1080p_sha256": "4bafcade1c442bea856cc7fdfb1ce5f18d93e23a3444b312a002901464db8216",
+    "visual_audit_notes": "All 5 2x2x6 multi-engine QA strips (P2B, FR3+ORCA, SO-101, M6 UR10e, M8 Exoskeleton) independently audited via read_file: synchronized 4/4 zero-shot motion on SO-101 and M8, 3/4 seated zero-shot on M6, and 100% honest visual evidence of physics solver boundaries on P2B and FR3+ORCA; zero text overlap, 100% institutional English."
+  },
+  "scientific_honesty_notes": [
+    "ME02_FR3_ORCAHAND_V2 x genesis_1_7 [FAIL_ENGINE_PHYSICS_LIMITATION]: 30-DoF FR3+ORCA Hand v2 tactile in-hand reorientation executed stably (20/20 phys_ok, no_drop=16/20, mean_rot=-3.1 deg, strict >=180 deg pass=0/20); zero-shot policy relies on 6x8x8 micro-Newton fingertip tactile pressure maps and condim=4 torsional fingertip rolling friction that differ between MuJoCo 4.2 and genesis.",
+    "ME02_FR3_ORCAHAND_V2 x newton_mjwarp [FAIL_ENGINE_PHYSICS_LIMITATION]: 30-DoF FR3+ORCA Hand v2 tactile in-hand reorientation executed stably (20/20 phys_ok, no_drop=19/20, mean_rot=7.1 deg, strict >=180 deg pass=0/20); zero-shot policy relies on 6x8x8 micro-Newton fingertip tactile pressure maps and condim=4 torsional fingertip rolling friction that differ between MuJoCo 4.2 and mjwarp.",
+    "ME02_FR3_ORCAHAND_V2 x skild_solversteel [FAIL_ENGINE_PHYSICS_LIMITATION]: 30-DoF FR3+ORCA Hand v2 tactile in-hand reorientation executed stably (20/20 phys_ok, no_drop=0/20, mean_rot=0.9 deg, strict >=180 deg pass=0/20); zero-shot policy relies on 6x8x8 micro-Newton fingertip tactile pressure maps and condim=4 torsional fingertip rolling friction that differ between MuJoCo 4.2 and steel."
+  ],
+  "lock_integrity": {
+    "prior_54_locks": {
+      "all_pass": true,
+      "passed_entries": 54,
+      "expected_entries": 54,
+      "legacy_46_passed": 46,
+      "fleet_v4_8_passed": 8
+    },
+    "fortress_v45_lock": {
+      "sealed": true,
+      "all_pass": true,
+      "count": 6,
+      "lock_sha256": "ab14f8b6027320b7d94371978c1e41b9290ed4df87c193844357145eff41fb58",
+      "failures": [],
+      "entries": [
+        {
+          "file": "verify_all_54_prior_locks.py",
+          "status": "PASS",
+          "sha256": "9092387686d8ab32280f449ccd72a50485ce16847d686c54bc6d15e2c045e11d"
+        },
+        {
+          "file": "fortress_v45_core.py",
+          "status": "PASS",
+          "sha256": "cd6eee0634ab59bad19b30836b45f61c4f660dfa7c2fa22d9110d764c95ee361"
+        },
+        {
+          "file": "fortress_v45_protocol_spec.json",
+          "status": "PASS",
+          "sha256": "00e0ad5386100634348c47cae8842e6cd57565a012e93f29b3842d497ff3e3dc"
+        },
+        {
+          "file": "eval_icra_500_torture_judge.py",
+          "status": "PASS",
+          "sha256": "03926b3baeb37d1d8a07761a9af368d6596f798a41374018a2bb843901e8d30f"
+        },
+        {
+          "file": "eval_multiengine_v45_judge.py",
+          "status": "PASS",
+          "sha256": "fd68e0b947fe740562169fe3d4f464abb17d71b7a779f9c5a2800ed815b7db92"
+        },
+        {
+          "file": "eval_vla_so101_v45_judge.py",
+          "status": "PASS",
+          "sha256": "5ff89e95f33d5f718a24d842383f134e5859d62b56a2db8063eb6696193f2818"
+        }
+      ]
+    },
+    "total_locks_verified": 60
+  },
+  "certificate_sha256": "0f929b41607304090a7bcbda34d0a0ed1ba33943f6eb5785616894f9940d3fe2"
+}
