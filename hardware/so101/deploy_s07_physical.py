@@ -1695,6 +1695,7 @@ def run_bridge(
         }
         last_chain_sha = _append_jsonl_record(jsonl_path, resume_header_rec, prev_line_sha256=last_chain_sha)
         record_count += 1
+        _print_chain_anchor("session_opened", session_id, last_chain_sha, record_count)
 
         # M7: Any episode with 'started' and no completion record counts as crashed abort & is NOT re-run
         for crash_ep in dangling_started:
@@ -1831,6 +1832,7 @@ def run_bridge(
             }
             last_chain_sha = _append_jsonl_record(jsonl_path, session_header_rec, prev_line_sha256=last_chain_sha)
             record_count += 1
+            _print_chain_anchor("session_opened", session_id, last_chain_sha, record_count)
 
         # M10: Mandatory full reset protocol (move_to_home_safely + operator confirmation) BEFORE the first resumed episode
         if is_resume and start_ep_idx < run_target_eps:
