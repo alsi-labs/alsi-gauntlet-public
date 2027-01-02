@@ -35,13 +35,18 @@
   "common_pass_count_3_live": 39,
   "quad_2x2_video_1080p_sha256": "3298f05fb831ad7873ccab0ecfc3468d5eb9ecc22a83712dda520bf01845f3f1",
   "master_showcase_video_1080p_sha256": "13de00c88536017f6f38ac0da4327cba856b61684ac61188aee3556c7ba2dd59",
+  "certificate_schema_version": "4.6.2",
+  "canonicalization": "RFC8785-JCS",
   "signature": {
+    "schema_version": "2.0",
     "algorithm": "Ed25519",
+    "canonicalization": "RFC8785-JCS",
+    "signed_message_format": "ALSI-CERT-ED25519-JCS-V2:<canonical_payload_sha256_hex>",
     "key_id": "alsi-ed25519-17ca6f57b5eb0123",
     "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
-    "canonical_payload_sha256": "78b0186d28ef793c2a00e7c851b1cf559b5dd4e73a1e9a46eb6ac487b2722604",
-    "signature_b64": "ZiW76uhfnMFYqUWgTGNuAlQDhcvNiyFvJdiVvPe32nLeRFd+9Zit4SizERfeG1OroNjzQw2T9K5YgE8J8LHsCQ==",
-    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "canonical_payload_sha256": "37068046451daa560970bae85b44114568f447ebc1083ff15cec4f5fba943900",
+    "signature_b64": "r1pCtnhamIzVY6zjMGd7rtBVXbh0W8XoJqFfED8DpBldBBaTiNSILqD9T1pMpkdmAOgKylg221H2tzUnpPJMAw==",
+    "signed_at_utc": "2027-01-02T05:29:01Z",
     "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ALSI Labs Reproducible Single-Command Suite Evaluator (CLI & Docker Entrypoint, v4.6.1).
+"""ALSI Labs Reproducible Single-Command Suite Evaluator (CLI & Docker Entrypoint, v4.6.2).
 
 Reproduces sealed MuJoCo C float64 + single-thread ONNX Runtime CPU (OMP_NUM_THREADS=1)
 evaluations locally or inside Docker across ALL 15/15 ONNX control and dexterous suites
@@ -11,7 +11,7 @@ Examples:
   python3 -m repro.run_suite --suite S03 --seeds 0-4
   python3 -m repro.run_suite --suite S01 --seeds 0-4
   python3 -m repro.run_suite --suite S07 --seeds 0-49
-  docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4
+  docker run --rm alsi/gauntlet:4.6.2 --suite S03 --seeds 0-4
 """
 
 from __future__ import annotations
@@ -812,7 +812,7 @@ def run_suite(
         }
 
     return {
-        "schema_version": "alsi_repro_runner_v4.6.1",
+        "schema_version": "alsi_repro_runner_v4.6.2",
         "trl_status": "TRL 4 (simulation-validated)",
         "suite_code": suite_code.upper(),
         "suite_id": cfg["suite_id"],
@@ -835,7 +835,7 @@ def run_suite(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ALSI Labs Reproducible Suite Runner (v4.6.1 — 15/15 ONNX Suites)")
+    parser = argparse.ArgumentParser(description="ALSI Labs Reproducible Suite Runner (v4.6.2 — 15/15 ONNX Suites)")
     parser.add_argument(
         "--suite",
         required=True,

@@ -1,14 +1,16 @@
-# ALSI Gauntlet Public (`v4.6.1`)
+# ALSI Gauntlet Public (`v4.6.2`)
 
 **Tamper-Evident Multi-Backend Physics Evaluation, Open-Weight Commercial VLA Benchmarking & Pre-Certification CI/CD for Robotics AI**
 
+[![Verify Locks & Physics CI](https://github.com/alsi-labs/alsi-gauntlet-public/actions/workflows/verify-locks.yml/badge.svg)](https://github.com/alsi-labs/alsi-gauntlet-public/actions/workflows/verify-locks.yml)
+[![Nightly 15-Suite Full Reproduction](https://github.com/alsi-labs/alsi-gauntlet-public/actions/workflows/nightly-15-suites.yml/badge.svg)](https://github.com/alsi-labs/alsi-gauntlet-public/actions/workflows/nightly-15-suites.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![TRL 4 Simulation](https://img.shields.io/badge/Maturity-TRL%204%20(Simulation--Validated)-0284c7.svg)](hardware/so101/SO101_PHYSICAL_PROTOCOL.md)
-[![Ed25519 Signed](https://img.shields.io/badge/Signatures-Live%20%26%20Offline%20Ed25519-059669.svg)](keys/alsi-signing-key.pub)
+[![RFC 8785 JCS + Ed25519](https://img.shields.io/badge/Signatures-RFC%208785%20JCS%20%2B%20Ed25519-059669.svg)](keys/alsi-signing-key.pub)
 
 **Entity:** ALSI Labs LLC (Columbus, Ohio · Ohio Charter `#5725287` · Member of NVIDIA Inception)  
 **Web & Benchmarks:** [alsilabs.com](https://alsilabs.com) · [alsilabs.com/benchmarks](https://alsilabs.com/benchmarks)  
-**Live Ed25519 Quick-Check Sandbox (3–5 eps demo):** [certify.alsilabs.com](https://certify.alsilabs.com)  
+**Live RFC 8785 JCS + Ed25519 Quick-Check Sandbox (3–5 eps demo, MuJoCo + PyBullet M1):** [certify.alsilabs.com](https://certify.alsilabs.com)  
 **Hugging Face Parquet Logs (`7,850` exact episodes) & ONNX Models:** [huggingface.co/alsi-labs](https://huggingface.co/alsi-labs)  
 **Technical Report (`v4.6.1` PDF):** [docs/ALSI_Labs_Technical_Report_v4.6.1_2026.pdf](docs/ALSI_Labs_Technical_Report_v4.6.1_2026.pdf)  
 **Design Partner Pilot & 25-min Intro Call:** [calendar.app.google/i2tR4Um6pQiYGqkz6](https://calendar.app.google/i2tR4Um6pQiYGqkz6) · `javier@alsilabs.com`
@@ -21,7 +23,7 @@
 2. **Unified Pass Criterion (`15 / 16` Passed Threshold):** A suite passes our gate iff it achieves **>= 70.0% OOD task pass rate AND 100.0% real-physics compliance** (`neq = 0`, zero kinematic welds, zero teleports). Under this single criterion, **15 of 16 suites pass threshold** (`1,803/1,900 = 94.9%`, Wilson 95% CI `[93.8%, 95.8%]`), while **`S04` (Open-Weight Commercial VLA on monocular P1B)** scores **`10/50 (20.0%)`** nominal and is explicitly classified as **BELOW THRESHOLD**.
 3. **Reference CPU & Portable SLA Disclosure:** Single-thread ONNX CPU latencies (`0.0061–0.2727 ms p95`, `< 0.50 ms`) were profiled on our reference **`Intel Core 3 100U`** host (`8` threads, `OMP_NUM_THREADS=1`, Linux x86_64). Because external virtualized x86_64 CPUs measured `0.66 ms p95` on `p2b_g1_locomanip_policy.onnx`, our portable cross-CPU real-time target is **`< 1.0 ms p95`**.
 4. **Strict TRL 4 Classification:** Every simulated metric in this repository is strictly classified at **TRL 4 (simulation-validated)**. Advancing to TRL 5 requires executing our published 50-episode physical hardware protocol in [hardware/so101/SO101_PHYSICAL_PROTOCOL.md](hardware/so101/SO101_PHYSICAL_PROTOCOL.md).
-5. **Cryptographic Scope Disclaimer:** SHA-256 hashes, live & offline **Ed25519** signatures (`key_id: alsi-ed25519-17ca6f57b5eb0123`, pinned public key SHA-256 `a71606d565aefc9c38a3ca0c4d2df6454950121f324afbd42a2b38b18358fafd` in [`keys/alsi-signing-key.pub`](keys/alsi-signing-key.pub) and `https://alsilabs.com/.well-known/alsi-signing-key.pub`), and verified RFC 3161 `.tsr` timestamps prove **integrity and authorship of the evaluation record only** (tamper-evident audit trail). They do **not** guarantee physical robot safety or constitute accredited third-party regulatory certification.
+5. **Cryptographic Scope Disclaimer:** SHA-256 hashes, **RFC 8785 (JCS)** canonicalized live & offline **Ed25519** signatures (`key_id: alsi-ed25519-17ca6f57b5eb0123`, pinned public key SHA-256 `a71606d565aefc9c38a3ca0c4d2df6454950121f324afbd42a2b38b18358fafd` in [`keys/alsi-signing-key.pub`](keys/alsi-signing-key.pub) and `https://alsilabs.com/.well-known/alsi-signing-key.pub`, verified identically across Python, Node.js, and Go), and verified RFC 3161 `.tsr` timestamps prove **integrity and authorship of the evaluation record only** (tamper-evident audit trail). They do **not** guarantee physical robot safety or constitute accredited third-party regulatory certification.
 
 ---
 
@@ -32,34 +34,35 @@
 make check
 # Runs:
 #   1. bash verify_locks.sh                                              (8/8 judge SHA-256 locks + hygiene)
-#   2. python3 verify_cert.py --all                                      (40/40 pinned Ed25519 certs)
+#   2. python3 verify_cert.py --all                                      (40/40 RFC 8785 JCS + pinned Ed25519 certs)
 #   3. python3 verify_cert.py --all --force-openssl                      (hardened OpenSSL fallback check)
-#   4. python3 -m unittest discover -s tests -v                          (tamper, SPKI OID, NFC, live v4.6.1 & RFC 3161 .tsr tests)
+#   4. python3 -m unittest discover -s tests -v                          (RFC 8785 JCS vectors, Python/Node/Go cross-lang, Parquet schema, tamper, SPKI OID & RFC 3161 .tsr tests)
 ```
 
-Verify a **live Ed25519 certificate** returned by `https://certify.alsilabs.com`:
+Verify a **live RFC 8785 (JCS) + Ed25519 certificate** returned by `https://certify.alsilabs.com` (MuJoCo across all 15 robots, or selectable PyBullet Bullet 3.x on `m1-drone-6dof`):
 ```bash
 curl -fsSL -X POST https://certify.alsilabs.com/api/v1/demo/certify \
   -H 'Content-Type: application/json' \
-  -d '{"robot_id":"unitree-go2","n_episodes":3}' -o /tmp/live_cert.json
+  -d '{"robot_id":"m1-drone-6dof","engine":"pybullet","n_episodes":3}' -o /tmp/live_cert.json
 python3 verify_cert.py --pubkey-url https://alsilabs.com/.well-known/alsi-signing-key.pub /tmp/live_cert.json
+node tests/jcs_cross_lang/verify_jcs.mjs --cert /tmp/live_cert.json --pubkey keys/alsi-signing-key.pub
 ```
 
 ### B. Reproduce All 15/15 Real MuJoCo + ONNX Suites Locally in Pinned Docker (`S01, S02, S03, S05, S06, S07–S16`)
 ```bash
-docker build -t alsi/gauntlet:4.6.1 .
-docker run --rm alsi/gauntlet:4.6.1 --suite S02 --seeds 0-4 --compare-published
-docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4 --compare-published
-docker run --rm alsi/gauntlet:4.6.1 --suite S01 --seeds 0-4 --compare-published
-docker run --rm alsi/gauntlet:4.6.1 --suite S07 --seeds 0-49 --compare-published
+docker build -t alsi/gauntlet:4.6.2 .
+docker run --rm alsi/gauntlet:4.6.2 --suite S02 --seeds 0-4 --compare-published
+docker run --rm alsi/gauntlet:4.6.2 --suite S03 --seeds 0-4 --compare-published
+docker run --rm alsi/gauntlet:4.6.2 --suite S05 --seeds 0-4 --compare-published
+docker run --rm alsi/gauntlet:4.6.2 --suite S07 --seeds 0-49 --compare-published
 ```
 Or run directly on host Python 3.12 (see [REPRODUCIBILITY.md](REPRODUCIBILITY.md) and [`repro/adapter_spec.example.yaml`](repro/adapter_spec.example.yaml)):
 ```bash
 python3 -m repro.run_suite --suite S02 --seeds 0-4 --compare-published
 ```
 
-### C. Reusable GitHub Action (`>= 50` Episodes in CI)
-See [`.github/actions/alsi-certify/action.yml`](.github/actions/alsi-certify/action.yml) and [`.github/workflows/verify-locks.yml`](.github/workflows/verify-locks.yml) (runs `verify-integrity`, `repro-physics-ci` across `S02, S03, S08, S09, S16`, and `docker-repro-ci`).
+### C. Reusable GitHub Action (`>= 50` Episodes in CI) & Nightly Full Suite
+See [`.github/actions/alsi-certify/action.yml`](.github/actions/alsi-certify/action.yml), [`.github/workflows/verify-locks.yml`](.github/workflows/verify-locks.yml) (every push: Python/Node/Go RFC 8785 JCS + `repro-physics-ci` across **9 suites**: `S01, S02, S03, S05, S06, S07, S08, S09, S16` + `docker-repro-ci` across `S03, S02, S05`), and [`.github/workflows/nightly-15-suites.yml`](.github/workflows/nightly-15-suites.yml) (scheduled nightly **15/15 suites × `n=50` = 750 episodes** with Wilson 95% CI artifact).
 
 ---
 
@@ -100,14 +103,18 @@ See [`.github/actions/alsi-certify/action.yml`](.github/actions/alsi-certify/act
   - Simulation pre-screening aligned with published **UL 3115 AI safety pillars** (robustness, reliability, lifecycle traceability), `ISO 10218-1/-2`, `ISO/TS 15066`, and `ISO 25785-1 (Draft)`, alongside explicit non-coverage boundaries (electrical/EMC safety, functional safety PL d / SIL 2, accredited NRTL sign-off).
 - **[docs/VLA_BENCHMARK_PROTOCOL.md](docs/VLA_BENCHMARK_PROTOCOL.md)**:
   - Neutral technical specification for the **Open-Weight Commercial VLA Benchmark** (`NVIDIA Isaac-GR00T N1.7-3B`, `Physical Intelligence pi0.5`, `Open-X-Humanoid XR-1`, `HuggingFace LeRobot SmolVLA`, and compact specialist `ACT-Tactile`, 100% Apache-2.0).
+- **[docs/COMPETITIVE_LANDSCAPE.md](docs/COMPETITIVE_LANDSCAPE.md)**:
+  - Strictly factual, sourced side-by-side comparison across ALSI Labs, SafeWorld, UL Solutions (`UL 3115`), NVIDIA Isaac Lab/Isaac Sim, Applied Intuition, and Duality AI (Falcon).
+- **[docs/PARQUET_SCHEMA.md](docs/PARQUET_SCHEMA.md)** & [`docs/parquet_schema_spec.json`](docs/parquet_schema_spec.json):
+  - Machine-checked 11-column Parquet schema specification covering all **7,850** episode rows (`Family1_SolverMuJoCo`, `Family2_TaichiImpulse`, `Family3_Bullet` with `pybullet_3_x_featherstone`).
 - **[hardware/so101/SO101_PHYSICAL_PROTOCOL.md](hardware/so101/SO101_PHYSICAL_PROTOCOL.md)**:
-  - Complete physical hardware validation plan (5-min calibration, 50-episode physical protocol, `F1–F6` failure taxonomy, [`deploy_s07_physical.py`](hardware/so101/deploy_s07_physical.py) mock-verified bridge, and [`SIM_VS_REAL_REPORT_TEMPLATE.md`](hardware/so101/SIM_VS_REAL_REPORT_TEMPLATE.md)) defining our exact gate from TRL 4 to TRL 5.
+  - Complete physical hardware TRL 5 publication protocol (5-min calibration, 50-episode physical protocol, `F1–F6` failure taxonomy, uncut 1080p video rules, RFC 8785 JCS + Ed25519 + RFC 3161 signing/sealing commands, [`deploy_s07_physical.py`](hardware/so101/deploy_s07_physical.py), and [`SIM_VS_REAL_REPORT_TEMPLATE.md`](hardware/so101/SIM_VS_REAL_REPORT_TEMPLATE.md)).
 
 ---
 
 ## Commercial IP Hygiene & Licensing
 
-Every repository integrated into ALSI APEX v4.6.1 is audited to commercially permissive open licenses (`MIT`, `Apache-2.0`, `BSD-3-Clause`). Repositories carrying `GPL-3.0` or non-commercial (`CC-BY-NC`) licenses are strictly excluded from commercial pipelines.
+Every repository integrated into ALSI APEX v4.6.2 is audited to commercially permissive open licenses (`MIT`, `Apache-2.0`, `BSD-3-Clause`). Repositories carrying `GPL-3.0` or non-commercial (`CC-BY-NC`) licenses are strictly excluded from commercial pipelines.
 
 - Repository code & documentation: **MIT License** ([LICENSE](LICENSE))
 - Contact & Design Partner Pilot inquiries: `javier@alsilabs.com` · [Book 25-min Intro](https://calendar.app.google/i2tR4Um6pQiYGqkz6)

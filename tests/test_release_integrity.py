@@ -1,4 +1,4 @@
-"""Zero-dependency cryptographic, schema, and hygiene integrity tests for alsi-gauntlet-public (v4.6.1)."""
+"""Zero-dependency cryptographic, schema, and hygiene integrity tests for alsi-gauntlet-public (v4.6.2)."""
 
 from __future__ import annotations
 
@@ -102,17 +102,17 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
         with self.assertRaises(ValueError):
             compute_key_id(b"-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n")
 
-        # Unicode NFC canonicalization equivalence (composed vs decomposed accents)
-        nfc_cert = {"title": unicodedata.normalize("NFC", "café"), "score": 1}
-        nfd_cert = {"title": unicodedata.normalize("NFD", "café"), "score": 1}
-        self.assertEqual(canonical_payload_bytes(nfc_cert), canonical_payload_bytes(nfd_cert))
+        # RFC 8785 (JCS) numeric invariance: 1.0 == 1, -0.0 == 0, key order invariant
+        jcs_a = {"b": 1.0, "a": -0.0, "canonicalization": "RFC8785-JCS"}
+        jcs_b = {"canonicalization": "RFC8785-JCS", "a": 0, "b": 1}
+        self.assertEqual(canonical_payload_bytes(jcs_a), canonical_payload_bytes(jcs_b))
 
-        # Test public key pin rejection + explicit allow_unpinned + live Certify Cloud v4.6.1 format
+        # Test public key pin rejection + explicit allow_unpinned + live Certify Cloud v4.6.2 (RFC8785-JCS) format
         try:
             import base64
             from cryptography.hazmat.primitives import serialization
             from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-            from verify_cert import canonical_payload_sha256, signing_message
+            from verify_cert import CANONICALIZATION_JCS, canonical_payload_sha256, signing_message
 
             ephem = Ed25519PrivateKey.generate()
             ephem_pub = ephem.public_key().public_bytes(
@@ -121,21 +121,23 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
             )
             ephem_kid = compute_key_id(ephem_pub)
             live_payload = {
-                "certificate_schema": "4.6.1",
+                "certificate_schema": "4.6.2",
+                "canonicalization": CANONICALIZATION_JCS,
                 "cert_id": "CERT_ALSI_PUB_CI_TEST",
                 "certification_level": "demo",
                 "evaluation_scope": "LIVE QUICK-CHECK DEMO (3-5 eps)",
                 "verdict": "LIVE_QUICK_CHECK_DEMO_PASS",
+                "pass_rate": 1.0,
             }
-            live_sha = canonical_payload_sha256(live_payload)
-            live_sig = base64.b64encode(ephem.sign(signing_message(live_sha))).decode("ascii")
+            live_sha = canonical_payload_sha256(live_payload, mode=CANONICALIZATION_JCS)
+            live_sig = base64.b64encode(ephem.sign(signing_message(live_sha, mode=CANONICALIZATION_JCS))).decode("ascii")
             live_cert = {
                 **live_payload,
                 "canonical_payload_sha256": live_sha,
                 "signature_algorithm": "Ed25519",
                 "signature_key_id": ephem_kid,
                 "signature_b64": live_sig,
-                "signed_at_utc": "2027-01-02T00:00:00Z",
+                "signed_at_utc": "2027-01-02T05:00:00Z",
             }
             ok_pin, rep_pin = verify_certificate_dict({"certificate": live_cert}, ephem_pub, allow_unpinned=False)
             self.assertFalse(ok_pin)
@@ -143,7 +145,9 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
 
             ok_live, rep_live = verify_certificate_dict({"certificate": live_cert}, ephem_pub, allow_unpinned=True)
             self.assertTrue(ok_live, msg=str(rep_live))
-            self.assertEqual(rep_live["format"], "live_certify_cloud_v4.6.1")
+            self.assertEqual(rep_live["format"], "live_certify_cloud_v4.6.2")
+            self.assertEqual(rep_live["canonicalization"], CANONICALIZATION_JCS)
+            self.assertEqual(rep_live["warnings"], [])
             ok_live_ossl, _ = verify_certificate_dict(live_cert, ephem_pub, allow_unpinned=True, force_openssl=True)
             self.assertTrue(ok_live_ossl)
         except ImportError:
@@ -272,6 +276,21 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
                     msg=f"Broken relative link '{href}' in {md.name}",
                 )
 
+    def test_zero_legacy_reviewer_field_names(self) -> None:
+        legacy_field_re = re.compile(r"\b(?:co_auditor|reality_advocate_ref)\b")
+        exempt = {"CHANGELOG.md", "RELEASE_NOTES_v4.6.2.md", "test_release_integrity.py"}
+        text_exts = {".md", ".json", ".txt", ".sh", ".py", ".yml", ".yaml", ".cff"}
+        for fp in sorted(REPO_ROOT.rglob("*")):
+            if not fp.is_file() or ".git/" in str(fp) or "__pycache__" in fp.parts:
+                continue
+            if fp.suffix not in text_exts or fp.name in exempt:
+                continue
+            content = fp.read_text(encoding="utf-8", errors="ignore")
+            self.assertIsNone(
+                legacy_field_re.search(content),
+                msg=f"Legacy reviewer field found in {fp.relative_to(REPO_ROOT)}",
+            )
+
     def test_required_engineering_docs_exist(self) -> None:
         for req in [
             "README.md",
@@ -284,9 +303,19 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
             "Makefile",
             "LICENSE",
             "verify_locks.sh",
+            "rfc8785_jcs.py",
             "RELEASE_NOTES_v4.6.1.md",
+            "RELEASE_NOTES_v4.6.2.md",
             "docs/ALSI_Labs_Technical_Report_v4.6.1_2026.pdf",
+            "docs/COMPETITIVE_LANDSCAPE.md",
+            "docs/PARQUET_SCHEMA.md",
+            "docs/parquet_schema_spec.json",
             ".github/workflows/verify-locks.yml",
+            ".github/workflows/nightly-15-suites.yml",
+            "tests/test_rfc8785_jcs.py",
+            "tests/test_parquet_schema.py",
+            "tests/jcs_cross_lang/verify_jcs.mjs",
+            "tests/jcs_cross_lang/verify_jcs.go",
         ]:
             self.assertTrue((REPO_ROOT / req).is_file(), msg=f"Missing required engineering file: {req}")
 

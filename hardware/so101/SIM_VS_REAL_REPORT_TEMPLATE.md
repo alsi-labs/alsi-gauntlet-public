@@ -44,5 +44,11 @@
 
 ---
 
-## 4. Cryptographic Sign-Off
-Sign the accompanying `physical_eval_results_50ep.json` with `python3 scripts/sign_certificates.py` (Ed25519) and verify with `python3 verify_cert.py`. Remember: cryptographic signatures prove record integrity and authorship only, not third-party safety certification.
+## 4. Cryptographic Sign-Off (`RFC 8785 JCS + Ed25519 + RFC 3161`)
+1. Record the certificate with `"canonicalization": "RFC8785-JCS"` and `"certificate_schema": "4.6.2"`.
+2. Sign `cert_s07_so101_physical_50ep.json` via `python3 scripts/sign_certificates.py --private-key ~/.config/alsi-labs/keys/alsi_cert_ed25519.pem --certs results/hardware_so101/cert_s07_so101_physical_50ep.json`.
+3. Generate `SO101_TRL5_ARTIFACTS.sha256`, detached Ed25519 `.sig`, and FreeTSA RFC 3161 `.tsr` (exact commands in `SO101_PHYSICAL_PROTOCOL.md` §5).
+4. Verify end-to-end with `python3 verify_cert.py` (Python + `--force-openssl` + `--verify-tsr`) and `node tests/jcs_cross_lang/verify_jcs.mjs`.
+5. Publish a new immutable GitHub Release tag (e.g., `v5.0.0-so101-trl5`) with `main == tag`, plus the raw `so101_physical_50ep.parquet` on Hugging Face.
+
+> *Scope disclosure: Cryptographic signatures and RFC 3161 timestamps prove record integrity, authorship, and date only — never accredited third-party physical safety certification.*

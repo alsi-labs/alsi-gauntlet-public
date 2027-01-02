@@ -1,0 +1,43 @@
+{
+  "schema_version": "4.6.2",
+  "dataset_repo": "alsi-labs/alsi-apex-v45-benchmark",
+  "historical_name_note": "Repository name `alsi-apex-v45-benchmark` is historical (preserved for permanent link stability); current published content is v4.6.2.",
+  "expected_total_rows": 7850,
+  "table_row_counts": {
+    "alsi_episodes_all_v46.parquet": 7850,
+    "perturbation_500_episodes.parquet": 6000,
+    "multiengine_matrix_episodes.parquet": 400,
+    "vla_benchmark_episodes.parquet": 1400,
+    "pybullet_m1_drone_episodes.parquet": 50
+  },
+  "columns": [
+    {"name": "campaign", "type": "string", "nullable": false, "description": "Evaluation wave / campaign identifier (snake_case)."},
+    {"name": "suite", "type": "string", "nullable": false, "description": "Suite or benchmark task identifier."},
+    {"name": "model", "type": "string", "nullable": false, "description": "Evaluated policy / model identifier."},
+    {"name": "regime", "type": "string", "nullable": false, "description": "Evaluation regime (e.g., nominal, torture, dr, extreme_visual_dr, cross_engine, nominal_50ep)."},
+    {"name": "seed", "type": "int64", "nullable": false, "description": "Deterministic integer evaluation seed."},
+    {"name": "engine", "type": "string", "nullable": false, "pattern": "^[a-z0-9_]+$", "description": "Lowercase snake_case physics backend identifier."},
+    {"name": "physics_family", "type": "string", "nullable": false, "pattern": "^Family[0-9]+_[A-Za-z0-9_]+$", "description": "Canonical physics solver family taxonomy (no spaces or parentheses)."},
+    {"name": "passed", "type": "bool", "nullable": false, "description": "Binary task completion outcome under sealed suite gate."},
+    {"name": "phys_ok", "type": "bool", "nullable": false, "description": "Real-physics integrity flag (neq=0, zero welds, zero teleports, finite dynamics)."},
+    {"name": "metrics_json", "type": "string", "nullable": false, "description": "JSON-encoded per-episode physical metrics dictionary."},
+    {"name": "failure_reason", "type": "string", "nullable": true, "description": "Null/empty on pass; structured failure tag when passed=false."}
+  ],
+  "allowed_values": {
+    "engine": [
+      "genesis",
+      "mjwarp",
+      "mujoco",
+      "mujoco_4_2_cpu_f64",
+      "pybullet_3_x_featherstone",
+      "steel"
+    ],
+    "physics_family": [
+      "Family1_MuJoCo",
+      "Family1_MuJoCo_GPU_Steel",
+      "Family1_MuJoCo_GPU_Warp",
+      "Family2_Genesis_Independent",
+      "Family3_Bullet"
+    ]
+  }
+}

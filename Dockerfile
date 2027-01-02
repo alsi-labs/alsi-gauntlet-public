@@ -1,13 +1,14 @@
-# ALSI Labs Reproducible Benchmark Container (v4.6.1 — 15/15 ONNX Suites)
+# ALSI Labs Reproducible Benchmark Container (v4.6.2 — 15/15 ONNX Suites, RFC 8785 JCS)
 # CPU by default; optional GPU inference via `--build-arg DEVICE=gpu`.
 #
 # Build:
-#   docker build -t alsi/gauntlet:4.6.1 .
+#   docker build -t alsi/gauntlet:4.6.2 .
 # Run (auto-downloads SHA-256-verified ONNX weights from Hugging Face):
-#   docker run --rm alsi/gauntlet:4.6.1 --suite S02 --seeds 0-4
-#   docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4
-#   docker run --rm alsi/gauntlet:4.6.1 --suite S01 --seeds 0-4
-#   docker run --rm alsi/gauntlet:4.6.1 --suite S07 --seeds 0-49
+#   docker run --rm alsi/gauntlet:4.6.2 --suite S02 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.2 --suite S03 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.2 --suite S01 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.2 --suite S05 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.2 --suite S07 --seeds 0-49
 
 FROM python:3.12-slim-bookworm
 

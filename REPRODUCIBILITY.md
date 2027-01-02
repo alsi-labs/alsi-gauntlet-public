@@ -1,4 +1,4 @@
-# Reproducibility & Verification Guide (`v4.6.1`)
+# Reproducibility & Verification Guide (`v4.6.2`)
 
 Every result reported by ALSI Labs LLC is self-evaluated and packaged for independent offline and local reproduction at `$0` cloud cost.
 
@@ -15,8 +15,8 @@ make check
 This executes:
 1. `bash verify_locks.sh` — verifies `judge/GAUNTLET_LOCK.sha256` (8/8 files) and all JSON/evidence digests.
 2. `python3 verify_cert.py --all` — verifies SHA-256 payload hashes and **pinned Ed25519** signatures (`key_id: alsi-ed25519-17ca6f57b5eb0123`, public key PEM SHA-256 `a71606d565aefc9c38a3ca0c4d2df6454950121f324afbd42a2b38b18358fafd`) across all `40/40` certificates (both `cryptography` and hardened `--force-openssl` fallback checking `"Signature Verified Successfully"`).
-3. `python3 verify_cert.py --verify-tsr keys/RELEASE_MANIFEST_v4.6.1.sha256 keys/RELEASE_MANIFEST_v4.6.1.sha256.tsr` — verifies the RFC 3161 FreeTSA timestamp cryptographically via `openssl ts -verify`.
-4. `python3 -m unittest discover -s tests -v` — verifies tamper-rejection, SPKI DER OID validation, Unicode NFC canonicalization, live Certify Cloud `v4.6.1` format, zero personal emails/paths, and zero internal agent handles.
+3. `python3 verify_cert.py --verify-tsr keys/RELEASE_MANIFEST_v4.6.2.sha256 keys/RELEASE_MANIFEST_v4.6.2.sha256.tsr` — verifies the RFC 3161 FreeTSA timestamp cryptographically via `openssl ts -verify`.
+4. `python3 -m unittest discover -s tests -v` — verifies RFC 8785 (JCS) official Appendix B vectors, Python/Node.js/Go cross-language signature invariance (`1.0` vs `1`, key order, whitespace, Unicode), Parquet 11-column schema validation, tamper-rejection, SPKI DER OID validation, live Certify Cloud `v4.6.2` format, zero personal emails/paths, and zero internal agent handles.
 
 Verify a live Ed25519 certificate issued by `https://certify.alsilabs.com`:
 ```bash
@@ -34,11 +34,11 @@ All **15/15 open-license ONNX control & dexterous suites (`S01, S02, S03, S05, S
 
 ```bash
 # Pinned CPU Docker container (GPU optional via --build-arg DEVICE=gpu)
-docker build -t alsi/gauntlet:4.6.1 .
-docker run --rm alsi/gauntlet:4.6.1 --suite S02 --seeds 0-4 --compare-published
-docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4 --compare-published
-docker run --rm alsi/gauntlet:4.6.1 --suite S01 --seeds 0-4 --compare-published
-docker run --rm alsi/gauntlet:4.6.1 --suite S07 --seeds 0-49 --compare-published
+docker build -t alsi/gauntlet:4.6.2 .
+docker run --rm alsi/gauntlet:4.6.2 --suite S02 --seeds 0-4 --compare-published
+docker run --rm alsi/gauntlet:4.6.2 --suite S03 --seeds 0-4 --compare-published
+docker run --rm alsi/gauntlet:4.6.2 --suite S05 --seeds 0-4 --compare-published
+docker run --rm alsi/gauntlet:4.6.2 --suite S07 --seeds 0-49 --compare-published
 ```
 
 To evaluate a custom policy with non-default observation/action mapping, supply `--adapter-spec`:

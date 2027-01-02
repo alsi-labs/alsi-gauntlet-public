@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "=== 1. Verifying judge/GAUNTLET_LOCK.sha256 (8/8 v4.6.1 sanitized sealed files) ==="
+echo "=== 1. Verifying judge/GAUNTLET_LOCK.sha256 (8/8 v4.6.2 sanitized sealed files) ==="
 (cd "$ROOT/judge" && LC_ALL=C sha256sum -c GAUNTLET_LOCK.sha256)
 
 echo ""
@@ -118,7 +118,7 @@ lic_txt = (ms_dir / "LICENSE_AUDIT_MULTISECTOR_PUBLIC.json").read_text(encoding=
 assert not host_path_re.search(lic_txt)
 
 print(
-    f"ALL CHECKS PASSED: 8/8 Gauntlet v4.6.1 locks ({checked_certs} certs, {checked_strips} strips), "
+    f"ALL CHECKS PASSED: 8/8 Gauntlet v4.6.2 locks ({checked_certs} certs, {checked_strips} strips), "
     f"3/3 Vanguard v3 (5 locks), 8/8 Multisector ({ms_lock_total} locks), "
     f"16/16 Fleet Apex v4 (8 locks, {ev4_checked} strips SHA-256 MATCH), "
     f"Fortress v4.5 ({f45_entries} lock entries), 0 local path leaks."

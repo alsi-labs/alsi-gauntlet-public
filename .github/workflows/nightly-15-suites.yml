@@ -1,0 +1,157 @@
+name: Nightly 15-Suite Statistical Physics Audit (n=50 per Suite)
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+    inputs:
+      n_episodes:
+        description: "Number of OOD episodes per suite (default 50 -> 750 total across 15 suites)"
+        required: false
+        default: "50"
+
+jobs:
+  run-suite-matrix:
+    name: Nightly ${{ matrix.suite }} (n=${{ inputs.n_episodes || '50' }})
+    runs-on: ubuntu-latest
+    fail-fast: false
+    strategy:
+      matrix:
+        suite:
+          - S01
+          - S02
+          - S03
+          - S05
+          - S06
+          - S07
+          - S08
+          - S09
+          - S10
+          - S11
+          - S12
+          - S13
+          - S14
+          - S15
+          - S16
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OS Mesa & pinned MuJoCo/ONNX runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libosmesa6 libgl1
+          python3 -m pip install --no-cache-dir numpy==2.6.0 pillow==12.3.0 pyyaml==6.0.2 mujoco==4.2.0 onnxruntime==1.32.0
+
+      - name: Execute ${{ matrix.suite }} with Wilson 95% CI & published tolerance comparison
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+          N_EPS: ${{ inputs.n_episodes || '50' }}
+        run: |
+          END_SEED=$((N_EPS - 1))
+          mkdir -p nightly_reports
+          python3 -m repro.run_suite \
+            --suite "${{ matrix.suite }}" \
+            --seeds "0-${END_SEED}" \
+            --compare-published \
+            --out-json "nightly_reports/${{ matrix.suite }}_report.json"
+
+      - name: Upload per-suite report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-suite-${{ matrix.suite }}
+          path: nightly_reports/${{ matrix.suite }}_report.json
+          retention-days: 30
+
+  aggregate-nightly-report:
+    name: Aggregate 15-Suite Wilson 95% CI Summary Artifact
+    runs-on: ubuntu-latest
+    needs: run-suite-matrix
+    if: always()
+    steps:
+      - name: Download all 15 suite reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: nightly-suite-*
+          path: all_reports
+          merge-multiple: true
+
+      - name: Aggregate Wilson 95% CIs & tolerance check vs published certificates
+        run: |
+          python3 - <<'PY'
+          import datetime, json
+          from pathlib import Path
+
+          rows = []
+          for p in sorted(Path("all_reports").glob("S*_report.json")):
+              d = json.loads(p.read_text(encoding="utf-8"))
+              w = d["wilson_95"]
+              cmp_d = d.get("published_comparison") or {}
+              rows.append({
+                  "suite_code": d["suite_code"],
+                  "suite_id": d["suite_id"],
+                  "robot": d["robot"],
+                  "passed": w["passed"],
+                  "total": w["total"],
+                  "reproduced_rate_pct": w["rate_pct"],
+                  "wilson_ci95_pct": [w["ci95_low_pct"], w["ci95_high_pct"]],
+                  "phys_ok_episodes": d["phys_ok_episodes"],
+                  "published_rate_pct": cmp_d.get("published_rate_pct"),
+                  "within_sampling_envelope": cmp_d.get("within_sampling_envelope"),
+                  "cpu_p95_ms": d["onnx_cpu_latency_ms"]["p95"],
+              })
+
+          summary = {
+              "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "suites_evaluated": len(rows),
+              "total_episodes": sum(r["total"] for r in rows),
+              "total_passed": sum(r["passed"] for r in rows),
+              "all_physics_ok": all(r["phys_ok_episodes"] == r["total"] for r in rows),
+              "all_within_published_tolerance": all(bool(r["within_sampling_envelope"]) for r in rows),
+              "tolerance_rule": "Reproduced Wilson 95% CI (+/-5.0 pp sampling buffer) overlaps published certificate pass rate.",
+              "suites": rows,
+          }
+          Path("nightly_15_suites_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+
+          md_lines = [
+              "# ALSI Labs Nightly 15-Suite Statistical Audit",
+              "",
+              f"- **Generated UTC:** `{summary['generated_at_utc']}`",
+              f"- **Suites Evaluated:** `{summary['suites_evaluated']}/15`",
+              f"- **Total Episodes:** `{summary['total_passed']}/{summary['total_episodes']}`",
+              f"- **100% Real Physics (`neq=0`):** `{summary['all_physics_ok']}`",
+              f"- **Within Published Tolerance:** `{summary['all_within_published_tolerance']}`",
+              "",
+              "| Suite | Robot | Reproduced (Wilson 95% CI) | Published | Envelope OK | Phys OK | CPU p95 |",
+              "|---|---|---|---:|---|---|---:|",
+          ]
+          for r in rows:
+              lo, hi = r["wilson_ci95_pct"]
+              md_lines.append(
+                  f"| `{r['suite_code']}` | {r['robot']} | **{r['passed']}/{r['total']}** ({r['reproduced_rate_pct']:.1f}% `[{lo:.1f}, {hi:.1f}]`) "
+                  f"| {r['published_rate_pct']}% | {'PASS' if r['within_sampling_envelope'] else 'DRIFT'} "
+                  f"| {r['phys_ok_episodes']}/{r['total']} | {r['cpu_p95_ms']:.4f} ms |"
+              )
+          md_text = "\n".join(md_lines) + "\n"
+          Path("NIGHTLY_15_SUITES_SUMMARY.md").write_text(md_text, encoding="utf-8")
+          with open(Path("/tmp/summary.md"), "w", encoding="utf-8") as f:
+              f.write(md_text)
+          print(md_text)
+          PY
+          cat /tmp/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish consolidated nightly summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-15-suites-summary
+          path: |
+            nightly_15_suites_summary.json
+            NIGHTLY_15_SUITES_SUMMARY.md
+          retention-days: 90

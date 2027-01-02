@@ -32,7 +32,7 @@
   "eval_report_path": "reports/eval_p2b_g1_locomanip_50ep.json",
   "eval_report_sha256": "fe3754c95b09aae0ae7f7806c94ad0c54febb559c2a6cdc5130fda1ade05fbfc",
   "gauntlet_lock_verified": {
-    "gauntlet_protocol_spec.json": "2ab412b4f4d191508c8022fa08398590e2b168ccdc4cb1aeaee9a9c8903c5434",
+    "gauntlet_protocol_spec.json": "d3635edc92a03290d5dbf15c6c20fc722aa12f9416dc76a0ad3f2f969eaf322c",
     "make_strip.py": "a633f032599813925e5ed403d5fc10b700d2fb5bd9dbc33aff4a318dfc805233",
     "certify_gauntlet.py": "e55f7f948cab545b281d6448e3fb931259a3bec768f452a26d50a60885d0a887",
     "eval_p3_cross_engine_judge.py": "7c8588db9dad35536c833678ac16beb2ca431f7ec7b741376ef4330c52845816",
@@ -78,13 +78,18 @@
     "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
   },
   "lock_sanitization_note": "Re-sealed in v4.6.0 after removing host-local path strings and internal workflow handles from judge/ files (0 changes to seeds, physics tolerances, or scoring logic); original v4.5.0 lock hashes preserved in legacy_v45_gauntlet_lock_verified and CHANGELOG.md.",
+  "certificate_schema_version": "4.6.2",
+  "canonicalization": "RFC8785-JCS",
   "signature": {
+    "schema_version": "2.0",
     "algorithm": "Ed25519",
+    "canonicalization": "RFC8785-JCS",
+    "signed_message_format": "ALSI-CERT-ED25519-JCS-V2:<canonical_payload_sha256_hex>",
     "key_id": "alsi-ed25519-17ca6f57b5eb0123",
     "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
-    "canonical_payload_sha256": "cd77be96799da23a8ec0ff7a819ca7b18ec1de6bee53c5db20abac6088f77e5e",
-    "signature_b64": "bR6m50rmAGNJG5VJtMJm78SSLZZwolBmZyXy9i3OYe+U+Y16pncqnanKhLVTYs9VUVozQO+1px36Whc0YcECCg==",
-    "signed_at_utc": "2027-01-02T04:25:47Z",
+    "canonical_payload_sha256": "bdcc9ad09b56af509b0280308f360bd619ae675888308f125676814a9e922825",
+    "signature_b64": "aCYPSc/RXEyKNGOToP/L31geV62hIK6fWV8GayA5YD5HFMwhvv/HMOiRZP0yNLFsvx5h4Y3mHl/g9g1Ymb9GDA==",
+    "signed_at_utc": "2027-01-02T05:29:01Z",
     "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }

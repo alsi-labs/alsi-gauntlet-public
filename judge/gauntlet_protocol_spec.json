@@ -3,7 +3,7 @@
   "protocol_name": "ALSI_GAUNTLET_V2_SEALED_JUDGE_PROTOCOL",
   "project": "alsi-gauntlet-v2",
   "owner": "automated_audit_verifier",
-  "co_auditor": "independent_review_gate",
+  "reviewer_ref": "independent_review_gate",
   "human_eye_rule": "Visual inspection of the 2x3 QA contact strip and non-frozen MP4 verification is mandatory under dual sign-off (automated_audit_verifier + independent_review_gate). Any fake motion, artificial weld constraint, hidden impulse, gripper slip violation, motor replay, or distractor manipulation triggers an automatic P0 physics/visual rejection.",
   "readonly_baseline_project": "alsi-baseline-v1",
   "seed_governance": {
@@ -676,5 +676,5 @@
       }
     }
   },
-  "sanitization_revision": "4.6.0"
+  "sanitization_revision": "4.6.2"
 }

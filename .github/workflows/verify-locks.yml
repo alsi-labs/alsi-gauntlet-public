@@ -1,4 +1,4 @@
-name: Verify Cryptographic Locks, Ed25519 Signatures, Physics Repro & Docker
+name: Verify Cryptographic Locks, RFC 8785 JCS, Physics Repro & Docker
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 
 jobs:
   verify-integrity:
-    name: SHA-256 Locks, Ed25519 Signatures (cryptography + OpenSSL) & RFC 3161 TSR
+    name: SHA-256 Locks, RFC 8785 JCS (Python + Node + Go), Ed25519, RFC 3161 & Parquet Schema
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,13 +20,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install cryptography for pinned Ed25519 CI verification
-        run: python3 -m pip install --no-cache-dir cryptography==44.0.0
+      - name: Set up Node.js 22 (cross-language JCS verification)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-      - name: Run full cryptographic, Ed25519, RFC 3161 TSR, JSON, and hygiene suite
+      - name: Set up Go 1.23 (cross-language JCS verification)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Install cryptography & pyarrow for pinned Ed25519 + Parquet schema tests
+        run: python3 -m pip install --no-cache-dir cryptography==44.0.0 pyarrow==19.0.1
+
+      - name: Run full cryptographic, RFC 8785 JCS (Python/Node/Go), Ed25519, RFC 3161 TSR, Parquet schema & hygiene suite
         run: make check
 
-      - name: Verify live Certify Cloud Ed25519 endpoint (non-blocking if external network unavailable)
+      - name: Verify live Certify Cloud Ed25519 RFC 8785 JCS endpoint (non-blocking if external network unavailable)
         continue-on-error: true
         run: |
           curl -fsSL -X POST https://certify.alsilabs.com/api/v1/demo/certify \
@@ -37,7 +47,7 @@ jobs:
           python3 verify_cert.py --force-openssl --pubkey-url https://alsilabs.com/.well-known/alsi-signing-key.pub /tmp/live_ci_cert.json
 
   repro-physics-ci:
-    name: Live MuJoCo + ONNX Reproduction (S02 G1, S03 Go2, S08, S09, S16)
+    name: Live MuJoCo + ONNX Reproduction (9 Suites: Loco, Manip S01/S05/S06/S07 & Pilots)
     runs-on: ubuntu-latest
     needs: verify-integrity
     steps:
@@ -55,49 +65,76 @@ jobs:
           sudo apt-get install -y --no-install-recommends libosmesa6 libgl1
           python3 -m pip install --no-cache-dir numpy==2.6.0 pillow==12.3.0 pyyaml==6.0.2 mujoco==4.2.0 onnxruntime==1.32.0
 
-      - name: Reproduce S02 (Unitree G1 29-DoF Humanoid) — 5 OOD episodes + published comparison
+      - name: Reproduce S01 (Unitree G1 P2B Heavy-Box Loco-Manipulation) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S01 --seeds 0-4 --min-pass-rate 60 --compare-published
+
+      - name: Reproduce S02 (Unitree G1 29-DoF Humanoid Locomotion) — 5 OOD episodes
         env:
           OMP_NUM_THREADS: "1"
           MUJOCO_GL: "osmesa"
         run: python3 -m repro.run_suite --suite S02 --seeds 0-4 --min-pass-rate 60 --compare-published
 
-      - name: Reproduce S03 (Unitree Go2 12-DoF Quadruped) — 5 OOD episodes + published comparison
+      - name: Reproduce S03 (Unitree Go2 12-DoF Quadruped Locomotion) — 5 OOD episodes
         env:
           OMP_NUM_THREADS: "1"
           MUJOCO_GL: "osmesa"
         run: python3 -m repro.run_suite --suite S03 --seeds 0-4 --min-pass-rate 80 --compare-published
 
-      - name: Reproduce S08 (M1 6-DOF Quadrotor) — 5 OOD episodes + published comparison
+      - name: Reproduce S05 (Franka FR3 + ORCA Hand v2 5-Finger Tactile Manipulation) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S05 --seeds 0-4 --min-pass-rate 60 --compare-published
+
+      - name: Reproduce S06 (FR3 + ORCA Hand v2 3-AGV Logistics Cell) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S06 --seeds 0-4 --min-pass-rate 60 --compare-published
+
+      - name: Reproduce S07 (SO-101 Bimanual Multi-Task Manipulation) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S07 --seeds 0-4 --min-pass-rate 60 --compare-published
+
+      - name: Reproduce S08 (M1 6-DOF Quadrotor) — 5 OOD episodes
         env:
           OMP_NUM_THREADS: "1"
           MUJOCO_GL: "osmesa"
         run: python3 -m repro.run_suite --suite S08 --seeds 0-4 --min-pass-rate 80 --compare-published
 
-      - name: Reproduce S09 (M2 dVRK Surgical) — 5 OOD episodes + published comparison
+      - name: Reproduce S09 (M2 dVRK Surgical) — 5 OOD episodes
         env:
           OMP_NUM_THREADS: "1"
           MUJOCO_GL: "osmesa"
         run: python3 -m repro.run_suite --suite S09 --seeds 0-4 --min-pass-rate 80 --compare-published
 
-      - name: Reproduce S16 (M8 Medical Exoskeleton) — 5 OOD episodes + published comparison
+      - name: Reproduce S16 (M8 Medical Exoskeleton) — 5 OOD episodes
         env:
           OMP_NUM_THREADS: "1"
           MUJOCO_GL: "osmesa"
         run: python3 -m repro.run_suite --suite S16 --seeds 0-4 --min-pass-rate 80 --compare-published
 
   docker-repro-ci:
-    name: Docker Build + In-Container Real Physics Suite PASS
+    name: Docker Build + In-Container Real Physics Suites (S02, S03, S05)
     runs-on: ubuntu-latest
     needs: verify-integrity
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build pinned reproducible Docker image (verifies locks + Ed25519 at build time)
-        run: docker build -t alsi/gauntlet:4.6.1 .
+      - name: Build pinned reproducible Docker image (verifies locks + RFC8785-JCS Ed25519 at build time)
+        run: docker build -t alsi/gauntlet:4.6.2 .
 
       - name: Run real S03 (Unitree Go2) physics reproduction inside container
-        run: docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4 --min-pass-rate 80 --compare-published
+        run: docker run --rm alsi/gauntlet:4.6.2 --suite S03 --seeds 0-4 --min-pass-rate 80 --compare-published
 
       - name: Run real S02 (Unitree G1) physics reproduction inside container
-        run: docker run --rm alsi/gauntlet:4.6.1 --suite S02 --seeds 0-4 --min-pass-rate 60 --compare-published
+        run: docker run --rm alsi/gauntlet:4.6.2 --suite S02 --seeds 0-4 --min-pass-rate 60 --compare-published
+
+      - name: Run real S05 (FR3 + ORCA Hand v2 Manipulation) physics reproduction inside container
+        run: docker run --rm alsi/gauntlet:4.6.2 --suite S05 --seeds 0-4 --min-pass-rate 60 --compare-published

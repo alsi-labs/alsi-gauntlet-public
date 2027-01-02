@@ -2,6 +2,27 @@
 
 All notable changes to the ALSI Labs public benchmark specification, sealed evaluation artifacts, and integrity tooling are documented in this file.
 
+## [4.6.2] — 2027-01-02 (RFC 8785 JCS Cross-Language Signing, 9-Suite Push + Nightly 15-Suite CI, PyBullet Live Sandbox & Parquet Schema Lock)
+
+### Cryptographic Canonicalization — RFC 8785 (JCS)
+- **Migrated certificate signing & verification to RFC 8785 (JCS):** Implemented zero-dependency ECMAScript/RFC 8785 canonicalizer (`rfc8785_jcs.py`, byte-verified against official RFC 8785 Appendix B vectors, PyPI `rfc8785`, and 376 Node.js v24 floats) across `verify_cert.py`, `scripts/sign_certificates.py`, and live `https://certify.alsilabs.com`.
+- **Schema bump (`v4.6.2`) & anti-downgrade domain separation:** Certificates now embed `"canonicalization": "RFC8785-JCS"` inside the signed payload under domain separator `ALSI-CERT-ED25519-JCS-V2:`, making `1.0` vs `1`, `-0.0` vs `0`, key ordering, and whitespace invariant across Python, Node.js, and Go. Legacy pre-JCS (`v4.6.0`/`v4.6.1`) certificates remain verifiable with an explicit `LEGACY_SCHEMA_WARNING`.
+- **Cross-language verification tests:** Added `tests/test_rfc8785_jcs.py`, `tests/jcs_cross_lang/verify_jcs.mjs` (Node.js `node:crypto`), and `tests/jcs_cross_lang/verify_jcs.go` (Go `crypto/ed25519`) wired into GitHub Actions CI (`Python 3.12 + Node 22 + Go 1.23`). Re-signed all 40/40 repository certificates and sealed `keys/RELEASE_MANIFEST_v4.6.2.sha256` with Ed25519 (`.sig`) and FreeTSA RFC 3161 (`.tsr`).
+
+### Expanded CI Coverage & Live Multi-Engine Demo
+- **Push CI (`verify-locks.yml`):** Expanded `repro-physics-ci` from 5 → **9 suites per push** by adding manipulation and logistics suites **`S01` (P2B G1 Loco-Manip), `S05` (FR3+ORCA 5-Finger Tactile), `S06` (3-AGV Cell), and `S07` (SO-101 Multi-Task VLA)** alongside `S02, S03, S08, S09, S16` (`n=5`). Expanded `docker-repro-ci` (`alsi/gauntlet:4.6.2`) to verify `S03`, `S02`, and `S05`.
+- **Nightly 15-Suite Workflow (`nightly-15-suites.yml`):** Scheduled daily job (`05:00 UTC` + manual dispatch) running all **15/15 ONNX suites × `n=50` = 750 episodes** in parallel and publishing a Wilson 95% CI comparison artifact against published certificates. Added live CI & Nightly badges to `README.md`.
+- **Live Second Physics Engine on `https://certify.alsilabs.com`:** Added selectable `engine: "pybullet"` (`pybullet_3_x_featherstone`, Family 3 Bullet 3.x) for `m1-drone-6dof` on both `/api/v1/demo/certify` and `/api/v1/certify/upload`, preserving explicit `LIVE QUICK-CHECK DEMO (3–5 eps — NOT a statistical certification)` / `certification_level: "demo"` banners and documenting Design Partner Pilot paths for full `>=50–500` episode evaluations.
+
+### Data Schema Normalization, Documentation & Residual Hygiene
+- **Normalized Parquet schema (`7,850` rows):** Standardized PyBullet rows in `alsi_episodes_all_v46.parquet` and `pybullet_m1_drone_episodes.parquet` to snake_case (`Family3_Bullet` / `pybullet_3_x_featherstone`), documented all 11 columns in `docs/PARQUET_SCHEMA.md` + `docs/parquet_schema_spec.json`, and added automated schema validation (`tests/test_parquet_schema.py`).
+- **Pilot & Investor Docs:** Published factual `docs/COMPETITIVE_LANDSCAPE.md` and upgraded `hardware/so101/SO101_PHYSICAL_PROTOCOL.md` + `SIM_VS_REAL_REPORT_TEMPLATE.md` with the complete TRL 5 RFC 8785 JCS + Ed25519 + RFC 3161 publication pipeline.
+- **Residual field rename (`v4.6.1 -> v4.6.2`):** Renamed legacy key `co_auditor` → `reviewer_ref` in `judge/gauntlet_protocol_spec.json` (`sanitization_revision: "4.6.2"`). **Zero seeds, zero physics tolerances, zero ONNX expectations, and zero thresholds were altered.**
+
+| File (`judge/`) | `v4.6.1` SHA-256 | Re-Sealed `v4.6.2` SHA-256 |
+| :--- | :--- | :--- |
+| `gauntlet_protocol_spec.json` | `2ab412b4f4d191508c8022fa08398590e2b168ccdc4cb1aeaee9a9c8903c5434` | `d3635edc92a03290d5dbf15c6c20fc722aa12f9416dc76a0ad3f2f969eaf322c` |
+
 ## [4.6.1] — 2027-01-02 (Live Ed25519, Full 15/15 Docker Reproducibility, 7,850 Parquet Sync & Clean History Purge)
 
 ### Cryptographic Verification & Live Certify Cloud

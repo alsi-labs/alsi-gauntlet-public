@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Verify SHA-256 integrity, pinned Ed25519 signatures, and RFC 3161 timestamps on ALSI Labs artifacts.
+"""Verify SHA-256 integrity, RFC 8785 (JCS) canonicalization, pinned Ed25519 signatures, and RFC 3161 timestamps.
 
-Zero-dependency verification: uses `cryptography` when available and falls back
-automatically to the hardened OpenSSL 3.x CLI (`openssl pkeyutl -verify -rawin`
-requiring exact stdout confirmation `"Signature Verified Successfully"`).
-
-Supports:
-  1. Static repository Ed25519 certificates (`results/**/cert_*.json` with nested `signature: {...}`).
-  2. Live `https://certify.alsilabs.com` API responses (`POST /api/v1/demo/certify` and
-     `POST /api/v1/certify/upload`, either the full response JSON or the `.certificate` object).
-  3. RFC 3161 timestamp response files (`--verify-tsr <manifest> <manifest.tsr>`).
+Zero-dependency verification:
+  - Uses RFC 8785 JSON Canonicalization Scheme (JCS) via `rfc8785_jcs.py` for v4.6.2+
+    certificates (`"canonicalization": "RFC8785-JCS"`, domain prefix `ALSI-CERT-ED25519-JCS-V2:`),
+    guaranteeing byte-identical digests across Python, Node.js/TS, and Go (`1.0 == 1`, `-0.0 == 0`,
+    UTF-16 key order, compact UTF-8).
+  - Preserves backward-compatible read/verify support for legacy v4.6.0/v4.6.1 certificates
+    (`ALSI-CERT-ED25519-V1:`), emitting an explicit `LEGACY_SCHEMA_WARNING`.
+  - Uses `cryptography` when available and falls back automatically to hardened OpenSSL 3.x CLI
+    (`openssl pkeyutl -verify -rawin` requiring `"Signature Verified Successfully"`).
+  - Supports RFC 3161 timestamp verification (`--verify-tsr <manifest> <manifest.tsr>`).
 
 IMPORTANT SCOPE DISCLAIMER:
   SHA-256 digests, Ed25519 digital signatures, and RFC 3161 timestamps prove byte-level
@@ -33,6 +34,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from rfc8785_jcs import canonicalize as jcs_canonicalize  # noqa: E402
+
 DEFAULT_PUBKEY = REPO_ROOT / "keys" / "alsi-signing-key.pub"
 DEFAULT_PUBKEY_URL = "https://alsilabs.com/.well-known/alsi-signing-key.pub"
 DEFAULT_FREETSA_CA = REPO_ROOT / "keys" / "freetsa_cacert.pem"
@@ -46,7 +52,14 @@ OFFICIAL_KEY_ID = "alsi-ed25519-17ca6f57b5eb0123"
 ED25519_SPKI_DER_PREFIX = bytes.fromhex("302a300506032b6570032100")
 ED25519_SPKI_DER_LEN = 44
 
-DOMAIN_PREFIX = "ALSI-CERT-ED25519-V1:"
+CANONICALIZATION_JCS = "RFC8785-JCS"
+CANONICALIZATION_LEGACY = "LEGACY-PYTHON-NFC-V1"
+
+DOMAIN_PREFIX_JCS_V2 = "ALSI-CERT-ED25519-JCS-V2:"
+DOMAIN_PREFIX_LEGACY_V1 = "ALSI-CERT-ED25519-V1:"
+DOMAIN_PREFIX = DOMAIN_PREFIX_JCS_V2
+
+# Notice: `canonicalization` and `certificate_schema` remain INSIDE the signed payload to prevent downgrade attacks.
 LIVE_ENVELOPE_FIELDS = frozenset(
     {
         "canonical_payload_sha256",
@@ -64,10 +77,14 @@ SCOPE_DISCLAIMER = (
     "provenance, and tamper-evidence of this evaluation record only; they do NOT "
     "certify physical hardware safety or constitute accredited third-party regulatory certification."
 )
+LEGACY_SCHEMA_WARNING = (
+    "LEGACY_SCHEMA_WARNING: Certificate uses pre-RFC8785 legacy canonicalization "
+    "(ALSI-CERT-ED25519-V1). Re-sign with RFC8785-JCS (schema v4.6.2) for cross-language verification."
+)
 
 
 def _nfc_normalize(obj: Any) -> Any:
-    """Recursively normalize all strings (keys and values) to Unicode NFC."""
+    """Legacy v4.6.0/v4.6.1 recursive Unicode NFC normalization (kept solely for backward compatibility)."""
     if isinstance(obj, str):
         return unicodedata.normalize("NFC", obj)
     if isinstance(obj, dict):
@@ -96,23 +113,70 @@ def _is_live_flat_cert(cert: Dict[str, Any]) -> bool:
     )
 
 
-def canonical_payload_bytes(cert: Dict[str, Any]) -> bytes:
-    """Serialize certificate deterministically (Unicode NFC, UTF-8, sort_keys=True, compact separators)."""
+def _extract_unsigned_body(cert: Dict[str, Any]) -> Dict[str, Any]:
     unwrapped = _unwrap_live_response(cert)
     if _is_live_flat_cert(unwrapped):
-        body = {k: v for k, v in unwrapped.items() if k not in LIVE_ENVELOPE_FIELDS}
-    else:
-        body = {k: v for k, v in unwrapped.items() if k != "signature"}
-    normalized = _nfc_normalize(body)
-    return json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        return {k: v for k, v in unwrapped.items() if k not in LIVE_ENVELOPE_FIELDS}
+    return {k: v for k, v in unwrapped.items() if k != "signature"}
 
 
-def canonical_payload_sha256(cert: Dict[str, Any]) -> str:
-    return hashlib.sha256(canonical_payload_bytes(cert)).hexdigest()
+def detect_canonicalization(cert: Dict[str, Any]) -> Tuple[str, Optional[str]]:
+    """Detect canonicalization scheme (`RFC8785-JCS` vs legacy pre-JCS v1).
+
+    Returns `(canonicalization_mode, error_or_none)`.
+    """
+    unwrapped = _unwrap_live_response(cert)
+    is_live = _is_live_flat_cert(unwrapped)
+    top_canon = unwrapped.get("canonicalization")
+
+    if is_live:
+        if top_canon is None:
+            return CANONICALIZATION_LEGACY, None
+        if top_canon == CANONICALIZATION_JCS:
+            return CANONICALIZATION_JCS, None
+        return str(top_canon), f"Unsupported canonicalization: {top_canon}"
+
+    sig = unwrapped.get("signature")
+    sig_canon = sig.get("canonicalization") if isinstance(sig, dict) else None
+    if top_canon is not None and sig_canon is not None and top_canon != sig_canon:
+        return str(sig_canon), f"Canonicalization mismatch between payload ({top_canon}) and signature ({sig_canon})"
+    chosen = sig_canon if sig_canon is not None else top_canon
+    if chosen is None:
+        return CANONICALIZATION_LEGACY, None
+    if chosen == CANONICALIZATION_JCS:
+        return CANONICALIZATION_JCS, None
+    return str(chosen), f"Unsupported canonicalization: {chosen}"
 
 
-def signing_message(payload_sha256: str) -> bytes:
-    return f"{DOMAIN_PREFIX}{payload_sha256}".encode("utf-8")
+def canonical_payload_bytes(cert: Dict[str, Any], *, mode: Optional[str] = None) -> bytes:
+    """Serialize unsigned certificate payload deterministically using RFC 8785 (JCS) or legacy v1."""
+    if mode is None:
+        detected, err = detect_canonicalization(cert)
+        if err:
+            raise ValueError(err)
+        # Default to RFC8785-JCS for unsigned payloads that don't yet carry signature fields
+        unwrapped = _unwrap_live_response(cert)
+        has_sig = ("signature" in unwrapped) or ("signature_b64" in unwrapped) or ("canonical_payload_sha256" in unwrapped)
+        mode = detected if has_sig else (
+            CANONICALIZATION_JCS if unwrapped.get("canonicalization") in (None, CANONICALIZATION_JCS) else detected
+        )
+
+    body = _extract_unsigned_body(cert)
+    if mode == CANONICALIZATION_JCS:
+        return jcs_canonicalize(body)
+    if mode == CANONICALIZATION_LEGACY:
+        normalized = _nfc_normalize(body)
+        return json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    raise ValueError(f"Unsupported canonicalization mode: {mode}")
+
+
+def canonical_payload_sha256(cert: Dict[str, Any], *, mode: Optional[str] = None) -> str:
+    return hashlib.sha256(canonical_payload_bytes(cert, mode=mode)).hexdigest()
+
+
+def signing_message(payload_sha256: str, *, mode: str = CANONICALIZATION_JCS) -> bytes:
+    prefix = DOMAIN_PREFIX_JCS_V2 if mode == CANONICALIZATION_JCS else DOMAIN_PREFIX_LEGACY_V1
+    return f"{prefix}{payload_sha256}".encode("utf-8")
 
 
 def extract_ed25519_raw_pubkey(pubkey_pem: bytes) -> bytes:
@@ -146,13 +210,17 @@ def check_pubkey_pin(pubkey_pem: bytes, allow_unpinned: bool = False) -> Tuple[b
         return True, got_sha
     if allow_unpinned:
         return True, f"UNPINNED:{got_sha}"
-    return False, f"Public key SHA-256 pin mismatch: got={got_sha} expected={OFFICIAL_PUBKEY_PEM_SHA256} (pass --allow-unpinned-key only for non-official test keys)"
+    return (
+        False,
+        f"Public key SHA-256 pin mismatch: got={got_sha} expected={OFFICIAL_PUBKEY_PEM_SHA256} "
+        "(pass --allow-unpinned-key only for non-official test keys)",
+    )
 
 
 def fetch_pubkey_from_url(url: str = DEFAULT_PUBKEY_URL, timeout: float = 15.0) -> bytes:
     if not url.startswith("https://"):
         raise ValueError(f"Refusing non-HTTPS public key URL: {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "alsi-verify-cert/4.6.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "alsi-verify-cert/4.6.2"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         if resp.status != 200:
             raise RuntimeError(f"HTTP {resp.status} fetching public key from {url}")
@@ -249,7 +317,6 @@ def verify_rfc3161_tsr(
     res = subprocess.run(cmd, capture_output=True, text=True)
     ok = res.returncode == 0 and "Verification: OK" in res.stdout
 
-    # Also extract human-readable timestamp metadata via `openssl ts -reply -text`
     reply_res = subprocess.run(
         ["openssl", "ts", "-reply", "-in", str(tsr_path), "-text"],
         capture_output=True,
@@ -279,6 +346,7 @@ def verify_certificate_dict(
     force_openssl: bool = False,
 ) -> Tuple[bool, Dict[str, Any]]:
     errors: List[str] = []
+    warnings: List[str] = []
 
     pin_ok, pin_info = check_pubkey_pin(pubkey_pem, allow_unpinned=allow_unpinned)
     if not pin_ok:
@@ -287,10 +355,17 @@ def verify_certificate_dict(
     try:
         expected_kid = compute_key_id(pubkey_pem)
     except Exception as exc:
-        return False, {"verified": False, "errors": [f"Invalid Ed25519 public key: {exc}"]}
+        return False, {"verified": False, "errors": [f"Invalid Ed25519 public key: {exc}"], "warnings": []}
 
     unwrapped = _unwrap_live_response(cert)
     is_live = _is_live_flat_cert(unwrapped)
+    canon_mode, canon_err = detect_canonicalization(unwrapped)
+    if canon_err:
+        errors.append(canon_err)
+
+    is_legacy = canon_mode == CANONICALIZATION_LEGACY
+    if is_legacy:
+        warnings.append(LEGACY_SCHEMA_WARNING)
 
     if is_live:
         alg = unwrapped.get("signature_algorithm")
@@ -298,17 +373,22 @@ def verify_certificate_dict(
         claimed_sha = unwrapped.get("canonical_payload_sha256")
         sig_b64 = unwrapped.get("signature_b64", "")
         signed_at = unwrapped.get("signed_at_utc") or unwrapped.get("issued_at_utc")
-        cert_format = "live_certify_cloud_v4.6.1"
+        cert_schema = unwrapped.get("certificate_schema") or ("4.6.2" if not is_legacy else "4.6.1")
+        cert_format = f"live_certify_cloud_v{cert_schema}"
     else:
         sig = unwrapped.get("signature")
         if not isinstance(sig, dict):
-            return False, {"verified": False, "errors": ["Missing top-level 'signature' block (or live Ed25519 fields)"]}
+            return False, {
+                "verified": False,
+                "errors": ["Missing top-level 'signature' block (or live Ed25519 fields)"],
+                "warnings": warnings,
+            }
         alg = sig.get("algorithm")
         kid = sig.get("key_id")
         claimed_sha = sig.get("canonical_payload_sha256")
         sig_b64 = sig.get("signature_b64", "")
         signed_at = sig.get("signed_at_utc")
-        cert_format = "repo_nested_ed25519"
+        cert_format = "repo_nested_ed25519_jcs_v2" if not is_legacy else "repo_nested_ed25519_legacy_v1"
 
     if alg != "Ed25519":
         errors.append(f"Unsupported signature algorithm: {alg}")
@@ -316,9 +396,14 @@ def verify_certificate_dict(
     if kid != expected_kid:
         errors.append(f"key_id mismatch: cert={kid} expected={expected_kid}")
 
-    recomputed_sha = canonical_payload_sha256(unwrapped)
-    if claimed_sha != recomputed_sha:
-        errors.append(f"SHA-256 tamper detected: claimed={claimed_sha} computed={recomputed_sha}")
+    recomputed_sha = ""
+    if not canon_err:
+        try:
+            recomputed_sha = canonical_payload_sha256(unwrapped, mode=canon_mode)
+            if claimed_sha != recomputed_sha:
+                errors.append(f"SHA-256 tamper detected: claimed={claimed_sha} computed={recomputed_sha}")
+        except Exception as exc:
+            errors.append(f"Canonicalization error ({canon_mode}): {exc}")
 
     backend = "none"
     try:
@@ -327,10 +412,10 @@ def verify_certificate_dict(
         sig_bytes = b""
         errors.append(f"Invalid base64 signature: {exc}")
 
-    if sig_bytes:
+    if sig_bytes and recomputed_sha:
         ok, backend = verify_ed25519_signature(
             pubkey_pem,
-            signing_message(recomputed_sha),
+            signing_message(recomputed_sha, mode=canon_mode),
             sig_bytes,
             force_openssl=force_openssl,
         )
@@ -343,12 +428,15 @@ def verify_certificate_dict(
     return len(errors) == 0, {
         "verified": len(errors) == 0,
         "format": cert_format,
+        "canonicalization": canon_mode,
+        "legacy_schema": is_legacy,
         "algorithm": alg,
         "key_id": kid,
         "pubkey_pin": pin_info,
         "canonical_payload_sha256": recomputed_sha,
         "signed_at_utc": signed_at,
         "backend": backend,
+        "warnings": warnings,
         "errors": errors,
         "scope_disclaimer": SCOPE_DISCLAIMER,
     }
@@ -381,7 +469,7 @@ def discover_certificate_files(root: Path) -> List[Path]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify SHA-256 hash, pinned Ed25519 signature, and RFC 3161 timestamps of ALSI Labs records."
+        description="Verify SHA-256 hash, RFC 8785 (JCS), pinned Ed25519 signature, and RFC 3161 timestamps of ALSI Labs records."
     )
     parser.add_argument("files", nargs="*", help="Certificate JSON file(s) to verify (repo or live Certify Cloud output).")
     parser.add_argument("--all", action="store_true", help="Verify all results/**/cert_*.json certificates in the repository.")
@@ -463,7 +551,10 @@ def main() -> int:
                 pass
             tag = "OK" if r["verified"] else "FAIL"
             sha_disp = (r.get("canonical_payload_sha256") or "")[:16]
-            print(f"[{tag}] {rel} | key_id={r.get('key_id')} | sha256={sha_disp}... | backend={r.get('backend')}")
+            canon = r.get("canonicalization")
+            print(f"[{tag}] {rel} | canon={canon} | key_id={r.get('key_id')} | sha256={sha_disp}... | backend={r.get('backend')}")
+            for warn in r.get("warnings", []):
+                print(f"       WARNING: {warn}", file=sys.stderr)
             for err in r.get("errors", []):
                 print(f"       -> {err}")
         print(f"\nVerified {len(reports) - failures}/{len(reports)} certificates (Ed25519 + SHA-256).")

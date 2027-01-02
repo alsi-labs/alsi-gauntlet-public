@@ -127,13 +127,18 @@
       "duration_s": 11.98
     }
   ],
+  "certificate_schema_version": "4.6.2",
+  "canonicalization": "RFC8785-JCS",
   "signature": {
+    "schema_version": "2.0",
     "algorithm": "Ed25519",
+    "canonicalization": "RFC8785-JCS",
+    "signed_message_format": "ALSI-CERT-ED25519-JCS-V2:<canonical_payload_sha256_hex>",
     "key_id": "alsi-ed25519-17ca6f57b5eb0123",
     "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
-    "canonical_payload_sha256": "db6d663d0620b076286c118d7f692163f2b3936abe238f5f37e17d7fb29679ec",
-    "signature_b64": "MgPQkW6YZikQ9ikFPG33CvOnGiS3sQQGgGj4J6cNCTvZi9dv92aLz0U1rfcr6d5jAyFlqYoM2dbsYnetZbU+AA==",
-    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "canonical_payload_sha256": "c48964e631f4028210e6840f11c36f0a381ae26e35ac31da962d4d24d88c2007",
+    "signature_b64": "rgpaojpZgxf8zFUbNEGnN6cVnmJMYKi07AOBJX/JZdaKMO2Ru7j/Vwdr0lJ5lU4UktQ/Qvh2UkjIoMtwj6sJDQ==",
+    "signed_at_utc": "2027-01-02T05:29:01Z",
     "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }

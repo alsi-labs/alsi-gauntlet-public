@@ -1,10 +1,12 @@
-# SO-101 Hardware-Ready Software Bridge (Mock-Verified, TRL 4) — Physical Sim-to-Real Validation Protocol
+# SO-101 Hardware-Ready Software Bridge (Mock-Verified, TRL 4) — Physical Sim-to-Real Publication Protocol (`v4.6.2`)
 
-> **Strict TRL Status (`v4.6.0`):** **`TRL 4 (simulation-validated)`**. The software inference bridge, camera pipeline, and safety watchdogs have been verified with `--mock-camera --mock-servos` and against MuJoCo 4.2 (`S07_SO101_VLA_MULTITASK`: `88/100 = 88.0%`, 95% Wilson CI `[80.2%, 93.0%]`, `100/100` physics-clean). **No physical hardware-in-the-loop claim (`TRL 5+`) is made until the 50-episode bench protocol below is executed on assembled physical SO-101 arms.**
+> **Strict TRL Status (`v4.6.2`):** **`TRL 4 (simulation-validated)`**. The software inference bridge, camera pipeline, and safety watchdogs have been verified with `--mock-hardware` and against MuJoCo 4.2 (`S07_SO101_VLA_MULTITASK`: `88/100 = 88.0%`, 95% Wilson CI `[80.2%, 93.0%]`, `100/100` physics-clean). **No physical hardware-in-the-loop claim (`TRL 5+`) is made until the 50-episode bench protocol below is executed on assembled physical SO-101 arms and published with signed cryptographic proof.**
 
 ---
 
-## 1. Exact Dual-Arm Bill of Materials (~$618 USD Target)
+## 1. Dual-Arm Bench Hardware Specification (`DIY ~$618` Reference or Assembled Dual-Kit)
+
+Both DIY-printed (`~$618` BOM below) and factory-assembled dual `SO-101` bench kits (2× `Follower` arms with `1/345` gear ratio on matching voltage rails, 1 overhead + 2 wrist `1080p` UVC cameras, 7-port powered USB 3.0 hub, physical latching DC E-Stop, C-clamps, matte workbench mat, and 4 cm target/distractor cubes) are supported by `deploy_s07_physical.py` provided **both Follower arms share identical servo voltage (`7.4 V` or `12 V` — never mix rails)**.
 
 | # | Component | Spec / Model | Qty | Est. Unit (USD) | Subtotal (USD) | Source Notes |
 | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -68,7 +70,52 @@ To compare directly against the simulated `S07_SO101_VLA_MULTITASK` baseline (`8
 
 ## 4. Uncut Single-Take Video Recording Guide
 
-1. **Zero Hidden Cuts:** Record every continuous batch of 10 episodes (or the full 50-episode session) in **one unedited `1920x1080 @ 30 fps` MP4** using an external tripod camera framing the entire dual-arm workspace, operator E-stop hand, and a physical stopwatch/clock (or live UTC terminal timestamp visible in frame).
-2. **Pre-Roll Slate (`5 s`):** Show the terminal running `sha256sum d3_so101_vla_multitask.onnx` and `sha256sum physical_eval_plan_50ep.json` before Episode 1 begins.
-3. **Verbal/Overlay Episode Counter:** Announce or log `EPISODE k/50 — TASK T{i} — PASS/FAIL (F#)` after each trial without stopping recording.
-4. **Honest Publication Rule:** Publish the full unedited video link alongside the completed `SIM_VS_REAL_REPORT_TEMPLATE.md` and Ed25519-signed JSON log — including all failed trials. Only after passing physical bench evaluation does the policy advance from **`TRL 4`** to **`TRL 5 (hardware bench validated)`**.
+1. **Zero Hidden Cuts:** Record every continuous batch of 10 episodes (or the full 50-episode session) in **one unedited `1920x1080 @ 30 fps` H.264 MP4** (`<= 12 Mbps`, AAC audio enabled) using an external tripod camera framing the entire dual-arm workspace, operator E-stop hand, and a physical stopwatch/clock (plus live UTC terminal timestamp visible in frame).
+2. **Mandatory Pre-Roll Slate (`5–10 s`):** Show the terminal running `sha256sum d3_so101_vla_multitask.onnx`, `sha256sum physical_eval_plan_50ep.json`, and `date -u` BEFORE Episode 1 begins.
+3. **Verbal/Overlay Episode Counter:** Announce and log `EPISODE k/50 — TASK T{i} — PASS/FAIL (F#)` after each trial without stopping recording.
+4. **Honest Publication Rule:** Publish the full unedited video link + video SHA-256 alongside the completed `SIM_VS_REAL_REPORT_TEMPLATE.md`, per-episode Parquet file (`so101_physical_50ep.parquet`), and Ed25519 + RFC 3161 signed certificate — including **all failed trials**. Only after passing physical bench evaluation does the policy advance from **`TRL 4`** to **`TRL 5 (hardware bench validated)`**.
+
+---
+
+## 5. Publication Signing, Timestamping & Verification Workflow (`RFC 8785 JCS + Ed25519 + RFC 3161`)
+
+Once `deploy_s07_physical.py` finishes all 50 consecutive physical trials and writes `physical_eval_results_50ep.json` plus `so101_physical_50ep.parquet`, seal the study for publication using the exact ALSI `v4.6.2` cryptographic pipeline (private key stays strictly off-repo at `~/.config/alsi-labs/keys/alsi_cert_ed25519.pem`):
+
+```bash
+# 1. Hash raw physical artifacts (uncut MP4, locked 50-ep plan, calibration, ONNX, Parquet)
+sha256sum \
+  d3_so101_vla_multitask.onnx \
+  physical_eval_plan_50ep.json \
+  so101_calibration.json \
+  so101_physical_50ep_uncut_1080p.mp4 \
+  so101_physical_50ep.parquet > results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256
+
+# 2. Sign the physical benchmark certificate with RFC 8785 (JCS) + Ed25519
+python3 scripts/sign_certificates.py \
+  --private-key ~/.config/alsi-labs/keys/alsi_cert_ed25519.pem \
+  --certs results/hardware_so101/cert_s07_so101_physical_50ep.json
+
+# 3. Create detached Ed25519 signature + RFC 3161 FreeTSA timestamp over the manifest
+openssl pkeyutl -sign -inkey ~/.config/alsi-labs/keys/alsi_cert_ed25519.pem \
+  -rawin -in results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256 \
+  -out results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256.sig
+
+openssl ts -query -data results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256 \
+  -no_nonce -sha256 -cert -out /tmp/so101_trl5.tsq
+curl -fsS -H "Content-Type: application/timestamp-query" \
+  --data-binary @/tmp/so101_trl5.tsq https://freetsa.org/tsr \
+  -o results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256.tsr
+
+# 4. Cross-language public verification (Python + OpenSSL + Node.js + RFC 3161)
+python3 verify_cert.py \
+  --cert results/hardware_so101/cert_s07_so101_physical_50ep.json \
+  --pubkey keys/alsi-signing-key.pub \
+  --verify-tsr results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256.tsr \
+  --tsr-data results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256 \
+  --tsa-ca keys/freetsa_cacert.pem --tsa-cert keys/freetsa_tsa.crt
+node tests/jcs_cross_lang/verify_jcs.mjs \
+  --cert results/hardware_so101/cert_s07_so101_physical_50ep.json \
+  --pubkey keys/alsi-signing-key.pub
+```
+
+> **Scope Reminder:** Ed25519 + RFC 8785 (JCS) + RFC 3161 signatures prove **record integrity, authorship, and timestamp** of the published physical bench dataset — they do **not** replace accredited third-party hardware/electrical safety certification (`ISO 10218` / `UL 3115`).

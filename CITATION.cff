@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "ALSI APEX v4.6.1: Reproducible Multi-Backend Physics Evaluation, Open-Weight Commercial VLA Benchmarking, and Simulated Perturbation Stress Testing for Physical AI"
+title: "ALSI APEX v4.6.2: Reproducible Multi-Backend Physics Evaluation, Open-Weight Commercial VLA Benchmarking, and RFC 8785 JCS Pre-Certification CI/CD for Physical AI"
 message: "If you use ALSI Labs benchmarks, sealed evaluation protocols, or multi-engine verification tooling in your research or engineering evaluation, please cite this repository."
 type: software
 authors:
@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/alsi-labs/alsi-gauntlet-public"
 url: "https://alsilabs.com"
 license: MIT
-version: "4.6.1"
+version: "4.6.2"
 date-released: "2027-01-02"
 keywords:
   - robotics

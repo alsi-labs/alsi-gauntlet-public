@@ -143,13 +143,18 @@
       "dual_finger_contact_steps": 1568
     }
   ],
+  "certificate_schema_version": "4.6.2",
+  "canonicalization": "RFC8785-JCS",
   "signature": {
+    "schema_version": "2.0",
     "algorithm": "Ed25519",
+    "canonicalization": "RFC8785-JCS",
+    "signed_message_format": "ALSI-CERT-ED25519-JCS-V2:<canonical_payload_sha256_hex>",
     "key_id": "alsi-ed25519-17ca6f57b5eb0123",
     "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
-    "canonical_payload_sha256": "a46a4f511efac71e8c7ae6e0ee8385b4024013847dd07a84f8b35abba4bec66c",
-    "signature_b64": "BE44hY3HZ/bb1hzxTshwlG9zjvfpIMOTrnJXflYLAsmaeWNWBwleOwDrCbRipwEBR8RicqVrSFsSI1SatyHhAg==",
-    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "canonical_payload_sha256": "9388ff20e0fd1bb72f7bb29d3580a698182cb385cc838ff421c629be5f67d6f4",
+    "signature_b64": "mIUzxSjOxnH6+Icmt7V5AbVdkrlLk0S1A3x3C54y5rR+ZARdQuapC0UMwDDPP3OtJdt6gxrd/Hx2XuODQiiABQ==",
+    "signed_at_utc": "2027-01-02T05:29:01Z",
     "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }
