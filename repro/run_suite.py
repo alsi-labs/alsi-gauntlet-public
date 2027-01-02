@@ -11,7 +11,8 @@ Examples:
   python3 -m repro.run_suite --suite S03 --seeds 0-4
   python3 -m repro.run_suite --suite S01 --seeds 0-4
   python3 -m repro.run_suite --suite S07 --seeds 0-49
-  docker run --rm alsi/gauntlet:4.6.2 --suite S03 --seeds 0-4
+  docker build -t alsi-gauntlet:local .
+  docker run --rm alsi-gauntlet:local --suite S03 --seeds 0-4
 """
 
 from __future__ import annotations
