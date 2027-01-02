@@ -147,42 +147,92 @@ def run_m1_quadrotor_pybullet_episode(
         pb.disconnect(cid)
 
 
+def _wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> List[float]:
+    if n <= 0:
+        return [0.0, 0.0]
+    p = k / n
+    denom = 1.0 + (z * z) / n
+    center = (p + (z * z) / (2.0 * n)) / denom
+    half = (z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * n)) / n)) / denom
+    return [round(max(0.0, center - half), 4), round(min(1.0, center + half), 4)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="PyBullet 3rd-physics-family CPU adapter prototype.")
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--seed-start", type=int, default=110001)
     parser.add_argument("--onnx", default="", help="Optional path to ONNX policy binary.")
     parser.add_argument("--out-json", default="")
+    parser.add_argument("--cert-out", default="", help="Optional Ed25519-signable certificate JSON output path.")
     args = parser.parse_args()
 
     sess = None
     onnx_sha = None
+    onnx_name = None
     if args.onnx and Path(args.onnx).is_file() and ort is not None:
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 1
         opts.inter_op_num_threads = 1
         sess = ort.InferenceSession(args.onnx, sess_options=opts, providers=["CPUExecutionProvider"])
         onnx_sha = hashlib.sha256(Path(args.onnx).read_bytes()).hexdigest()
+        onnx_name = Path(args.onnx).name
 
     eps = [run_m1_quadrotor_pybullet_episode(args.seed_start + i, onnx_session=sess) for i in range(args.episodes)]
+    n_total = len(eps)
     n_pass = sum(1 for e in eps if e["passed"])
     n_phys = sum(1 for e in eps if e["phys_ok"])
+    ci_low, ci_high = _wilson_ci(n_pass, n_total)
+    lats = [e["onnx_p50_ms"] for e in eps if e.get("onnx_p50_ms") is not None]
+    med_lat = round(float(np.median(lats)), 4) if lats else None
     report = {
-        "schema_version": "alsi_pybullet_prototype_v1.0",
+        "schema_version": "alsi_pybullet_prototype_v1.1",
         "engine": "pybullet",
         "pybullet_api_version": pb.getAPIVersion(),
         "physics_family": "Family 3 — Bullet Physics 3.x (independent of MuJoCo/MJWarp/SolverSteel and Genesis)",
         "trl_status": "TRL 4 (simulation-validated CPU prototype adapter)",
+        "self_evaluated_by": "ALSI Labs LLC",
+        "onnx_model": onnx_name,
         "onnx_sha256": onnx_sha,
-        "episodes_total": len(eps),
+        "seed_range": [args.seed_start, args.seed_start + n_total - 1] if n_total else [],
+        "episodes_total": n_total,
         "passed": n_pass,
+        "pass_rate": round(n_pass / n_total, 4) if n_total else 0.0,
+        "wilson_95_ci": [ci_low, ci_high],
         "phys_ok": n_phys,
+        "onnx_p50_ms_median": med_lat,
         "episodes": eps,
     }
     if args.out_json:
         Path(args.out_json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, indent=2))
-    return 0 if n_phys == len(eps) else 1
+    if args.cert_out:
+        cert = {
+            "schema_version": "alsi_fleet_certificate_v4.6",
+            "suite_id": "S08_PYBULLET_FAMILY3",
+            "title": "M1 Drone 6-DoF Gust Recovery — Bullet Physics 3.x (Family 3) Cross-Engine Evaluation",
+            "evaluator": "ALSI Labs LLC (self-evaluated, reproducible CPU open-source adapter)",
+            "trl_status": "TRL 4 (simulation-validated)",
+            "physics_engine": f"pybullet (Bullet3 API {pb.getAPIVersion()})",
+            "physics_family": "Family 3 — Bullet Physics 3.x Featherstone/LCP (independent of MuJoCo/MJWarp/SolverSteel and Genesis)",
+            "policy_artifact": {
+                "filename": onnx_name,
+                "sha256": onnx_sha,
+                "cpu_onnx_p50_ms": med_lat,
+            },
+            "ood_evaluation": {
+                "seed_range": [args.seed_start, args.seed_start + n_total - 1] if n_total else [],
+                "episodes_total": n_total,
+                "passed": n_pass,
+                "pass_rate": round(n_pass / n_total, 4) if n_total else 0.0,
+                "wilson_95_ci": [ci_low, ci_high],
+                "phys_ok": n_phys,
+                "threshold_gate": 0.70,
+                "status": "PASSED_THRESHOLD" if (n_total > 0 and n_pass / n_total >= 0.70 and n_phys == n_total) else "BELOW_THRESHOLD",
+            },
+            "scope_note": "Simulation-only cross-family verification prototype; does not constitute physical flight certification.",
+        }
+        Path(args.cert_out).write_text(json.dumps(cert, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in report.items() if k != "episodes"}, indent=2))
+    return 0 if n_phys == n_total else 1
 
 
 if __name__ == "__main__":

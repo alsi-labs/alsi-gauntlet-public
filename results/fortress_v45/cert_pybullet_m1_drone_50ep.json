@@ -1,0 +1,40 @@
+{
+  "schema_version": "alsi_fleet_certificate_v4.6",
+  "suite_id": "S08_PYBULLET_FAMILY3",
+  "title": "M1 Drone 6-DoF Gust Recovery — Bullet Physics 3.x (Family 3) Cross-Engine Evaluation",
+  "evaluator": "ALSI Labs LLC (self-evaluated, reproducible CPU open-source adapter)",
+  "trl_status": "TRL 4 (simulation-validated)",
+  "physics_engine": "pybullet (Bullet3 API 202010061)",
+  "physics_family": "Family 3 — Bullet Physics 3.x Featherstone/LCP (independent of MuJoCo/MJWarp/SolverSteel and Genesis)",
+  "policy_artifact": {
+    "filename": "m1_drone_v4_apex.onnx",
+    "sha256": "55683a855627eadc7f982ed19593ccc8da9b9f83c16e3428ef9f251b613e257f",
+    "cpu_onnx_p50_ms": 0.0106
+  },
+  "ood_evaluation": {
+    "seed_range": [
+      110001,
+      110050
+    ],
+    "episodes_total": 50,
+    "passed": 50,
+    "pass_rate": 1.0,
+    "wilson_95_ci": [
+      0.9287,
+      1.0
+    ],
+    "phys_ok": 50,
+    "threshold_gate": 0.7,
+    "status": "PASSED_THRESHOLD"
+  },
+  "scope_note": "Simulation-only cross-family verification prototype; does not constitute physical flight certification.",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "9a12507ea74a2670ac8c92e8a0ba2db41a81ebe6153f9a72ca752ee6f6e1cabd",
+    "signature_b64": "dXreT0KNRh8pRNrlM0mG+zz4edjddbUdkMPkGpxDtmLTRTOGp9WN6/VJSZuzDK6z11x5GI8HWro8cwD0lwV6DQ==",
+    "signed_at_utc": "2027-01-02T03:14:35Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
+}
