@@ -140,12 +140,34 @@ If zero-shot visual transfer underperforms on Day 1 due to real-world lighting, 
      --outcome-mode operator \
      --out-dir ./logs_trl5_50ep
    ```
-   The driver refuses to connect if `--eval-plan-sha256` mismatches or if `--episodes` exceeds the plan, logs every episode immediately to `so101_physical_episodes.jsonl`, and computes final success rate + Wilson 95% CI with aborted episodes included in the denominator.
+   The driver refuses to connect if `--eval-plan-sha256` mismatches or if `--episodes` exceeds the plan, logs every episode immediately to `so101_physical_episodes.jsonl` with a forward SHA-256 chain (`prev_record_sha256` / `record_sha256`), prints `chain_head_sha256` and `record_count` to stdout after every `episode` record and on session close (saving them in `so101_physical_run_log.json` and `chain_anchor.json`), and computes final success rate + Wilson 95% CI with aborted/unexecuted planned episodes included in the denominator.
+   - **External Chain Anchor & RFC 3161 Timestamp Before Any `--resume` (Mandatory):**
+     Whenever a physical session closes (complete, operator-aborted, E-Stopped, or interrupted), the operator MUST publish `chain_head_sha256`, `record_count`, and `session_id` in a comment on the active audit issue (`alsi-labs/audit-inbox#3`) **before** running any `--resume`. That external comment anchors the log against tail truncation and full-chain rewrites. Immediately stamp an RFC 3161 timestamp of `chain_anchor.json` using the locks pipeline and verify it offline:
+     ```bash
+     openssl ts -query -data ./logs_trl5_50ep/chain_anchor.json -no_nonce -sha256 -cert -out /tmp/chain_anchor.tsq
+     curl -fsS -H "Content-Type: application/timestamp-query" --data-binary @/tmp/chain_anchor.tsq \
+       https://freetsa.org/tsr -o ./logs_trl5_50ep/chain_anchor.json.tsr
+     python3 verify_cert.py --verify-tsr ./logs_trl5_50ep/chain_anchor.json ./logs_trl5_50ep/chain_anchor.json.tsr
+     ```
+     Include the RFC 3161 verification output (and `sha256sum ./logs_trl5_50ep/chain_anchor.json.tsr`) in the same GitHub audit comment. When resuming an interrupted session, `--resume` enforces both `--expected-chain-head` and `--expected-record-count` matching the published anchor before `connect()`:
+     ```bash
+     python3 hardware/so101/deploy_s07_physical.py \
+       --onnx ./d3_so101_vla_multitask.onnx \
+       --calibration-json ./so101_calibration.json \
+       --eval-plan ./physical_eval_plan_50ep.json \
+       --eval-plan-sha256 "$PLAN_SHA" \
+       --episodes 50 \
+       --outcome-mode operator \
+       --out-dir ./logs_trl5_50ep \
+       --resume \
+       --expected-chain-head "$PUBLISHED_CHAIN_HEAD" \
+       --expected-record-count "$PUBLISHED_RECORD_COUNT"
+     ```
 3. **Strict Task & Lighting Split:** `17 T0` (handover red R->L) + `17 T1` (handover blue L->R) + `16 T2` (place red on green center); `25` studio-lighting + `25` side-lighting. Never discard failed trials.
-3. **Binary Pass Criterion & Mandatory Failure Taxonomy (`F1..F6`):**
+4. **Binary Pass Criterion & Mandatory Failure Taxonomy (`F1..F6`):**
    - Pass: clean grasp & transfer/placement (`<= 30 mm` from goal, `>= 1.0 s` stationary), distractor moved `<= 20 mm`, `0` E-stops/overloads, loop `>= 20 Hz` & ONNX `< 5 ms`.
    - Failure codes: `F1_GRASP_MISS`, `F2_IN_TRANSIT_SLIP`, `F3_DISTRACTOR_CONTACT`, `F4_LATENCY_OR_OSCILLATION`, `F5_CAMERA_LIGHTING_SHIFT`, `F6_HARDWARE_FAULT_OR_ESTOP`.
-4. **Uncut `1920x1080 @ 30 fps` Video & `RFC 8785 JCS + Ed25519 + RFC 3161` Signing:**
+5. **Uncut `1920x1080 @ 30 fps` Video & `RFC 8785 JCS + Ed25519 + RFC 3161` Signing:**
    - Record continuous single-take H.264 MP4 framing both arms, operator E-Stop hand, and visible UTC clock; show `sha256sum` pre-roll slate for `.onnx` and `physical_eval_plan_50ep.json`.
    - Seal final artifacts (`SO101_TRL5_ARTIFACTS.sha256`, `.sig`, `.tsr`, `cert_s07_so101_physical_50ep.json` with `scripts/sign_certificates.py`, verified cross-language with `verify_cert.py --verify-tsr` and `node tests/jcs_cross_lang/verify_jcs.mjs`).
    - *Scope Reminder:* Signatures prove record integrity, authorship, and timestamp only — never third-party electrical/hardware safety certification.
