@@ -74,6 +74,7 @@ Key master SHA-256 fingerprints:
 
 ```text
 alsi-gauntlet-public/
+├── .github/workflows/      # Automated GitHub Actions CI (verify-locks.yml)
 ├── judge/                  # 8 byte-for-byte SHA-256 sealed Gauntlet v2 judge scripts + GAUNTLET_LOCK.sha256
 ├── results/
 │   ├── cert_*.json         # Legacy Gauntlet v2 certificates & honest failure autopsies
@@ -81,8 +82,15 @@ alsi-gauntlet-public/
 │   ├── multisector/        # 8/8 Multisector Hub certificates + 4 SHA-256 lock manifests + sanitized IP audit
 │   ├── fleet_v4/           # 16/16 Fleet Apex v4 certificates + FLEET_V4_LOCK.sha256 + US vs China VLA leaderboard
 │   └── fortress_v45/       # APEX v4.5 500-ep Torture Test, Multi-Engine v4.5, VLA Extreme DR & Certify Cloud reports
-├── evidence/               # Audited 2x3 visual frame strips (Gauntlet v2, Vanguard v3, Multisector, Fleet v4)
+├── evidence/               # Audited 2x3 visual frame strips (Gauntlet v2, Vanguard v3, Multisector, Fleet v4, v4.5)
 ├── docs/                   # ALSI_Labs_Technical_Report_v45_2026.pdf
+├── tests/                  # Stdlib zero-dependency cryptographic & schema integrity test suite
+├── ARCHITECTURE.md         # System architecture, anti-cheat threat model & 4-engine portability contract
+├── REPRODUCIBILITY.md      # Step-by-step independent audit & statistical verification guide
+├── SECURITY.md             # Vulnerability disclosure, IP governance & zero-secret guarantees
+├── CONTRIBUTING.md         # Engineering standards, immutable-lock rules & PR quality gates
+├── CITATION.cff            # Official GitHub academic citation metadata
+├── Makefile                # Standard engineering entrypoints (make verify, make test, make check)
 ├── verify_locks.sh         # One-command cryptographic integrity verifier
 ├── RELEASE_NOTES_v4.5.0.md # Release notes for v4.5.0
 └── LICENSE                 # MIT License
@@ -94,4 +102,5 @@ alsi-gauntlet-public/
 
 - **Simulation Ceiling:** All simulation benchmarks remain strictly capped at **TRL 4.0** until validated on physical hardware-in-the-loop (`SO-101` / Unitree hardware in Columbus, Ohio).
 - **Data Provenance:** Scripted ALOHA datasets on strictly disjoint training seeds (`[10001..25000]`) and solver contact anomalies (such as Go2's Newton 1.10 MJWarp sphere-foot flip) are disclosed verbatim.
+- **`2026-12-31` / `v4.5.0`:** See [ARCHITECTURE.md](ARCHITECTURE.md), [REPRODUCIBILITY.md](REPRODUCIBILITY.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md) for engineering standards, threat model, CI workflow, and reproduction commands (`make check`).
 - **Contact:** ALSI Labs LLC &middot; Columbus, Ohio &middot; [https://alsilabs.com](https://alsilabs.com) &middot; `javier@alsilabs.com`

@@ -1,6 +1,6 @@
 # Release `v4.5.0` — ALSI APEX v4.5 (Institutional Fortress Release)
 
-> **STAGING STATUS:** Local staging release package. Not yet pushed or published to GitHub.
+> **Release Status:** Published open-audit benchmark release (`v4.5.0`, MIT License) — cryptographically sealed under `60/60` immutable SHA-256 locks and independently audited with zero score masking.
 
 ## What's New in `v4.5.0`
 1. **16/16 Full Fleet Certified (`1,803/1,900 = 94.9% OOD`, `1,900/1,900` Real Physics, `0.0061-0.2727 ms` CPU ONNX p95):** Includes the `21.5x` Unitree G1 heavy loco-manipulation breakthrough (`P2B`: `43/50 = 86.0%` on the untouched Gauntlet v2 judge; `175/200 = 87.5%` on MuJoCo 4.2 `mj_setConst`), `40/40 (100%)` 4-engine portability on G1, 5-finger tactile in-hand reorientation (`90/100`), 3-AGV logistics (`93/100`), and `SO-101` multi-task VLA (`88/100`).

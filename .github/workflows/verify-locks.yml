@@ -1,0 +1,30 @@
+name: Cryptographic & Integrity Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: SHA-256 Locks, JSON Schemas & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify cryptographic SHA-256 locks
+        run: bash verify_locks.sh
+
+      - name: Run integrity & hygiene test suite
+        run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "ALSI APEX v4.5: Cryptographically Sealed Multi-Engine Verification, US vs. China Commercial VLA Benchmarking, and Real-World Torture Testing for Physical AI"
+message: "If you use ALSI Labs benchmarks, sealed judge protocols, or multi-engine verification results in your research or engineering evaluation, please cite this repository."
+type: software
+authors:
+  - family-names: "Alvarez Silva"
+    given-names: "Javier Alejandro"
+    affiliation: "ALSI Labs LLC (Columbus, Ohio, USA)"
+    email: "javier@alsilabs.com"
+repository-code: "https://github.com/alsi-labs/alsi-gauntlet-public"
+url: "https://alsilabs.com"
+license: MIT
+version: "4.5.0"
+date-released: "2026-12-31"
+keywords:
+  - robotics
+  - physical-ai
+  - sim2real
+  - mujoco
+  - multi-engine-verification
+  - vision-language-action
+  - humanoid-robotics
+  - cryptographic-verification
