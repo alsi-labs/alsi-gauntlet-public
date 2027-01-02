@@ -1,0 +1,12 @@
+# Example configurable observation/action adapter for ALSI Certify & repro/run_suite.py
+# Compatible with both `python3 -m repro.run_suite --adapter-spec ...` and `POST /api/v1/certify/upload`.
+adapter_version: "1.0"
+robot_id: "unitree-go2"
+description: "Identity pass-through adapter with explicit clipping and optional joint reordering."
+obs_indices: null       # Optional list of integer indices to reorder/slice environment observations
+obs_scale: 1.0          # Scalar or per-dimension float list
+obs_bias: 0.0           # Scalar or per-dimension float list
+action_indices: null    # Optional list of integer indices to reorder policy actions to actuator order
+action_scale: 1.0       # Scalar or per-dimension float list
+action_bias: 0.0        # Scalar or per-dimension float list
+action_clip: [-1.0, 1.0]

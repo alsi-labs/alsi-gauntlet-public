@@ -1,6 +1,6 @@
 {
   "schema_version": "ALSI_FLEET_APEX_V4_CERT_v1.0",
-  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issuer": "ALSI Labs LLC — Independent Verification & Certification Division",
   "issued_utc": "2026-12-29T17:26:09Z",
   "suite_id": "S13_M5_AGRI_HARVESTER",
   "robot_id": "R11_M5_AGRI_HARVESTER",
@@ -147,5 +147,14 @@
     "latency_ok": true,
     "visual_approved": true
   },
-  "certificate_sha256": "613d57bbc5e3a4217e60bec254d4b5652ec7270f6cb0dfb3e598bccd46c1f76b"
+  "certificate_sha256": "613d57bbc5e3a4217e60bec254d4b5652ec7270f6cb0dfb3e598bccd46c1f76b",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "7951f4a77dbf4af9fb61595ee0706877ea29ad5aee37d7fc516180529da3e30f",
+    "signature_b64": "1JwydZ3MEVx4Z/yS5lgT8lB2DyZ0EmyqxHkN/2S5mHpqd/TLBMZqOSgb8ksbmrAPAmwBG7VS7cgx0XS7XDchCg==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

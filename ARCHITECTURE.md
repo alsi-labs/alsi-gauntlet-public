@@ -1,104 +1,60 @@
-# System Architecture — ALSI Labs Sim2Real Verification Standard (ALSI APEX v4.5)
+# ALSI Labs Verification Architecture (`v4.6.0`)
 
-This document defines the engineering architecture, trust boundaries, anti-cheat invariants, and cryptographic verification pipeline published in `alsi-gauntlet-public`.
-
----
-
-## 1. Design Philosophy (Why Cryptographic Verification?)
-
-Most robotics benchmarks suffer from four silent failure modes:
-1. **Judge Drift:** Evaluation thresholds, termination bounds, or contact parameters are subtly relaxed during iteration.
-2. **Seed Leakage:** Policies are selected or tuned directly on evaluation seeds instead of disjoint validation domains.
-3. **Physics Cheating:** Kinematic welds (`neq > 0`), object teleportation, privileged ground-truth state leakage to the actor, or unrealistic solver damping inflate success metrics.
-4. **Single-Simulator Overfitting:** Policies exploit contact quirks of a single physics engine and collapse zero-shot under another solver or real-world actuator/latency faults.
-
-ALSI Labs resolves all four failure modes through a strict **Seal-Before-Train** architecture.
+This document describes the engineering architecture of **ALSI Gauntlet Public (`v4.6.0`)** — an open, reproducible pre-certification CI/CD verification layer for robotics AI policies.
 
 ---
 
-## 2. High-Level Pipeline Architecture
+## 1. System Overview
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                     PHASE 0: IMMUTABLE SEALING (BEFORE TRAINING)             │
-│  Judge Harness + Scene XML + Disjoint OOD Seed Domain  ──▶  SHA-256 Lock     │
-│  (Zero edits permitted once sealed; verified on every run & CI push)         │
-└───────────────────────────────────┬──────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                     PHASE 1: ISOLATED TRAINING & DEV SELECTION               │
-│  • Training seeds: strictly disjoint (e.g., [10001..25000])                  │
-│  • Dev selection:  disjoint validation split (zero peeking to sealed OOD)    │
-│  • Commercial IP:  100% GREEN licenses (MIT / Apache-2.0 / BSD-3-Clause)     │
-│  • Export format:  Frozen ONNX (CPU OMP_NUM_THREADS=1) or Apache-2.0 VLA     │
-└───────────────────────────────────┬──────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│               PHASE 2: INDEPENDENT SEALED EVALUATION & MULTI-ENGINE          │
-│  • Single-thread deterministic CPU ONNX execution (< 0.50 ms p95 target)     │
-│  • Zero-shot transfer across 4 independent physics engines (zero retrain):   │
-│      1. MuJoCo 4.2 (C float64)        3. NVIDIA Newton / MuJoCo-Warp         │
-│      2. Genesis 1.7                   4. Skild AI SolverSteel                │
-│  • 500-episode Real-World Torture Test (5 failure modes, Wilson 95% CI)      │
-│  • Physical invariants enforced per substep: neq=0, jump/penetration caps    │
-└───────────────────────────────────┬──────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│           PHASE 3: VISUAL AUDIT + CRYPTOGRAPHIC RECEIPT + LIVE CLOUD         │
-│  • Mandatory frame-by-frame visual QA strips (2x3) — zero fake motion        │
-│  • Canonical JSON certificate + SHA-256 digest + Newcombe-Wilson CI stats    │
-│  • Public verification: bash verify_locks.sh  |  https://certify.alsilabs.com│
-└──────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 1. POLICY & ADAPTER INPUT                                                  │
+│    • Frozen ONNX policy + optional adapter_spec.yaml (obs/act mapping)     │
+│    • Pinned Docker (repro/run_suite.py) / GitHub Action / Quick-Check API  │
+└────────────────────────────────────┬───────────────────────────────────────┘
+                                     ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 2. MULTI-FAMILY PHYSICS & PERTURBATION STRESS ENGINE (neq = 0)             │
+│    • Family 1 (SolverMuJoCo lineage): MuJoCo 4.2, Newton MJWarp, Steel     │
+│    • Family 2 (Independent Taichi impulse): Genesis 1.7                    │
+│    • Family 3 (Independent Bullet 3.x LCP): PyBullet CPU prototype         │
+│    • 500-Ep Simulated Perturbation Stress (T1 motor, T2 lag, T3 μ, T4+40%) │
+└────────────────────────────────────┬───────────────────────────────────────┘
+                                     ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 3. STATISTICAL RIGOR & STANDARDS ALIGNMENT                                 │
+│    • Exact Wilson 95% CIs + Holm-Bonferroni / BH-FDR multiple-testing      │
+│    • Unified Gate: >= 70% OOD pass rate AND 100% real-physics compliance   │
+│    • Pre-certification mapping: ISO 10218, ISO/TS 15066, UL 3115, 25785-1  │
+└────────────────────────────────────┬───────────────────────────────────────┘
+                                     ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 4. TAMPER-EVIDENT CRYPTOGRAPHIC AUDIT TRAIL                                │
+│    • 60 cumulative SHA-256 protocol locks + per-episode Parquet logs       │
+│    • Offline Ed25519 signatures (key_id: alsi-ed25519-17ca6f57b5eb0123)    │
+│    • RFC 3161 timestamped Git release manifest (verify_cert.py)            │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 3. Six-Wave Verification Lineage (`60/60` Immutable SHA-256 Locks)
+## 2. Repository Directory Layout
 
-| Wave | Scope | Sealed Lock Manifest(s) | Lock Count | Disjoint OOD Seed Domain |
-| :---: | :--- | :--- | :---: | :--- |
-| **1** | Core Robotics (`alsi-baseline-v1`) | `PROTOCOL_LOCK.sha256`, `E1C_PROTOCOL_LOCK.sha256` | `7` | `[70001..70999]` |
-| **2** | Adversarial Stress Frontier (`ALSI Gauntlet v2`) | `judge/GAUNTLET_LOCK.sha256` | `8` | `[71001..75999]` |
-| **3** | Quad-Engine + 5-Finger Tactile + Warehouse (`Vanguard v3`) | `results/vanguard_v3/VANGUARD_LOCK.sha256` | `5` | `[81001..83999]` |
-| **4** | 9-Industry Commercial Hub (`Multisector Hub`) | `results/multisector/MULTISECTOR*_LOCK.sha256` (4 files) | `22` | `[91001..99999]` |
-| **5** | Open Hardware + Full Fleet (`SO-101` + `Fleet Apex v4`) | `APEX_SO101_LOCK.sha256` (4) + `FLEET_V4_LOCK.sha256` (8) | `12` | `[95001..99999]` |
-| **6** | Institutional Fortress (`ALSI APEX v4.5`) | `results/fortress_v45/FORTRESS_V45_LOCK.sha256` | `6` | `[100001..109999]` |
-| **Total** | **All 6 Audited Waves** | **Verified by `bash verify_locks.sh` & CI** | **`60`** | **Strictly Disjoint** |
-
----
-
-## 4. Physical Anti-Cheat Contract (Enforced Per Episode)
-
-Every certified policy must pass all invariants simultaneously:
-- **Zero Kinematic Welds (`neq == 0`):** Grasping and load carrying rely strictly on frictional contact dynamics.
-- **Teleport / Jump Guards:** Maximum per-step and per-substep rigid-body displacement bounds detect physics explosions or synthetic resets.
-- **Contact Penetration Monitoring:** Non-trivial interpenetrations trigger automatic episode disqualification (e.g., 1/4,000 G1 impact fall in Torture Test and 9/600 V3_DEX multi-finger Extreme DR penetrations are auto-disqualified and disclosed verbatim).
-- **Zero Privileged Actor Observations:** Actors consume only onboard proprioception, contact/tactile arrays (`6×8×8` on ORCA Hand v2), or RGB cameras — never world-frame oracle object coordinates.
-- **Deterministic Edge Runtime Contract:** Single-threaded CPU ONNX Runtime (`OMP_NUM_THREADS=1`, `intra_op=1`, `inter_op=1`) with p95 latency strictly below `0.50 ms` (measured `0.0061–0.2727 ms` across all 15 certified ONNX policies).
+| Path | Purpose |
+|---|---|
+| `judge/` | Sealed evaluation protocol specs & `GAUNTLET_LOCK.sha256` (v4.6.0 sanitized) |
+| `repro/` | Runnable MuJoCo + ONNX reproduction harness (`run_suite.py`, `S07`–`S16`), `adapter_spec.example.yaml`, and `pybullet_adapter_prototype.py` |
+| `keys/` | Ed25519 public key (`alsi-signing-key.pub`), signed `RELEASE_MANIFEST_v4.6.0.sha256`, detached `.sig`, and RFC 3161 `.tsr` |
+| `results/` | 39 Ed25519-signed JSON certificates across all waves + `STATISTICAL_RIGOR_AUDIT_v46.json` + `pybullet_third_family_prototype.json` |
+| `docs/` | Technical Report PDF (`v4.6.0`), `STANDARDS_MAPPING.md`, `STATISTICAL_METHODOLOGY.md`, `MULTI_ENGINE_HONESTY_AND_AUTOPSY.md`, `VLA_BENCHMARK_PROTOCOL.md` |
+| `hardware/so101/` | Mock-verified SO-101 hardware bridge (`deploy_s07_physical.py`), 50-ep physical TRL 4→5 protocol, and Sim-vs-Real gap template |
+| `.github/actions/alsi-certify/` | Reusable GitHub Action for automated `>= 50`-episode CI regression gating |
+| `tests/` | Automated release integrity, SHA-256 lock, Ed25519 signature, tamper-rejection, and privacy/hygiene tests |
 
 ---
 
-## 5. Multi-Engine Portability Classification
+## 3. TRL Scope & Cryptographic Boundaries
 
-When evaluating frozen ONNX weights (`obs0_diff = 0.0`) across `MuJoCo 4.2`, `Genesis 1.7`, `NVIDIA Newton MJWarp`, and `Skild SolverSteel`, every `(platform, engine)` cell is graded under three explicit, non-padded verdicts:
-1. **`Zero-Shot`:** Frozen policy passes the sealed task gate natively in that physics engine (`20/28` cells in APEX v4.5).
-2. **`Kinematic Parity*`:** Stable closed-loop control with matching observations, while strict full-cycle score falls below 50% due to a documented contact-model discrepancy (`4/28` cells).
-3. **`Solver Limit†`:** Documented physics-engine limitation (e.g., Go2 sphere-foot contact inversion in Newton 1.10 MJWarp, or FR3+ORCA 5-finger tactile array fidelity outside MuJoCo; `4/28` cells).
-
----
-
-## 6. Live Serverless Verification Architecture (`ALSI Certify Cloud`)
-
-`https://certify.alsilabs.com` exposes the same MuJoCo C float64 + single-thread ONNX verification engine publicly:
-- **Edge Layer:** Cloudflare Worker (`alsi-certify-proxy`) enforcing HTTPS, strict CORS/CSP headers, and zero impact on main domain DNS/mail routing.
-- **Compute Layer:** Google Cloud Run (`minScale=0`, scale-to-zero) running FastAPI + MuJoCo C + ONNX Runtime CPU (`118` mapped commercial robot adapters, `15` live executable ONNX policies).
-- **Security & Integrity:** Per-IP sliding-window rate limiting (`HTTP 429`), request payload cap (`HTTP 413`), canonical JSON SHA-256 sealing, and live single-bit tamper detection (`POST /api/v1/verify`).
-
----
-
-## 7. TRL Boundary & Radical Honesty
-
-All simulation benchmarks in this repository remain strictly capped at **TRL 4.0** until validated on physical hardware-in-the-loop (HIL) rigs in Columbus, Ohio. The Apache-2.0 **SO-101 Camera-Ready** package provides a TRL-6-ready software deployment bridge (verified end-to-end in software dry-runs and unit tests) whose physical bench execution is explicitly tracked as the next hardware milestone.
+- **Strictly TRL 4 (simulation-validated):** All simulation benchmarks in this repository remain classified at **TRL 4** until physical hardware-in-the-loop (HIL) validation is completed on assembled hardware (`hardware/so101/SO101_PHYSICAL_PROTOCOL.md`).
+- **Pre-Certification Layer, Not an Accredited NRTL:** ALSI Labs provides reproducible software stress verification that prepares robotics teams ahead of accredited physical certification (e.g., UL Solutions `UL 3115`, ISO 10218).
+- **Ed25519 & SHA-256 Scope:** Cryptographic digests and signatures guarantee **tamper-evidence and authorship of the evaluation record only** — they do not guarantee physical robot safety.

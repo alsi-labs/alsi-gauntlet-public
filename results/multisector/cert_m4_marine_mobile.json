@@ -136,5 +136,14 @@
       "collisions": 0,
       "duration_s": 98.3
     }
-  ]
+  ],
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "9527124f23fa13c8e6c39dc07c56166a7287a65e0ca2afc73fd0c024434bccf5",
+    "signature_b64": "uJe/Awe7uD0g3/p3DMhIZX1L9Qk03X4cCE0bh0V2GAueW9FgglAIh2Q0qB4NWRB3d7cx699Z01tNcmcXcrmgCw==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

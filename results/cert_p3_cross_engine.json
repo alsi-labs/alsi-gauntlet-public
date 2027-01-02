@@ -15,5 +15,14 @@
     "passed": 42,
     "n": 50,
     "cert_file": "reports/cert_p3_cross_engine_g1_rough.json"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "6d85362bcafb988aac3dd9ece24446c4bc6f79f41741128af4bf81587d75de4f",
+    "signature_b64": "P6dfd+oeHKvUdz8eNnzHFiUXuT6WtIgorr0LLT+AKmFrnXodoqPPaMQyCs+zKQw5QFWR12zI5fnWsGLfox80Bg==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }

@@ -77,5 +77,14 @@
     "eval_p1a_e1d_adversarial_judge.py": "6b92b541a9c8d72dd580d3ab16c42d6ea1d8a14b9ee4a90add475fe006eac750",
     "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
   },
-  "lock_sanitization_note": "Re-sealed in v4.6.0 after removing host-local path strings and internal workflow handles from judge/ files (0 changes to seeds, physics tolerances, or scoring logic); original v4.5.0 lock hashes preserved in legacy_v45_gauntlet_lock_verified and CHANGELOG.md."
+  "lock_sanitization_note": "Re-sealed in v4.6.0 after removing host-local path strings and internal workflow handles from judge/ files (0 changes to seeds, physics tolerances, or scoring logic); original v4.5.0 lock hashes preserved in legacy_v45_gauntlet_lock_verified and CHANGELOG.md.",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "a1df93ba91c9e706c4a0052a399703411a0d37400c73d37aebccd27724b92758",
+    "signature_b64": "bDWrKuiYPhUFmpR7C3cSCH296pCbVgW9FfXM8401V4EUXbGwG1DlJitPKrKeEjN0575Al3Y/oHBfuEEjjNCMCw==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

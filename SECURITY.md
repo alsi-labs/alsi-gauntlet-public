@@ -1,28 +1,36 @@
-# Security, Integrity & Commercial IP Policy
+# Security & Cryptographic Integrity Policy
 
-## 1. Reporting Security or Verification Integrity Issues
+## 1. Responsible Disclosure
 
-If you discover a potential cryptographic discrepancy, physics-gate bypass, secret leak, or vulnerability in `alsi-gauntlet-public`, `https://alsilabs.com`, or `https://certify.alsilabs.com`, please report it responsibly via email:
+If you discover a security issue, cryptographic verification flaw, data leak, or evaluation exploit in `alsi-gauntlet-public`, `alsilabs.com`, or `certify.alsilabs.com`, please report it privately to:
 
-- **Security & Integrity Contact:** `javier@alsilabs.com`
-- **Organization:** ALSI Labs LLC (Columbus, Ohio, USA · Ohio Charter #5725287)
-- **Response Target:** Initial acknowledgement within 48 hours.
-
-Please do not run automated denial-of-service loads against `https://certify.alsilabs.com` (per-IP `429` rate limits and `413` payload caps are enforced to preserve free public sandbox availability).
+- **Email:** `javier@alsilabs.com`
+- **Target initial response:** within 48 hours
 
 ---
 
-## 2. Commercial IP Governance (100% GREEN Open Licenses)
+## 2. Cryptographic Signing & Key Management (`v4.6.0`)
 
-ALSI Labs enforces a strict permissive-license boundary across all commercial benchmarks, adapters, and published policies:
-- **Permitted upstream licenses:** `MIT`, `Apache-2.0`, `BSD-3-Clause` (plus `MPL-2.0` / `CC-BY-4.0` where applicable for documentation/data).
-- **Explicitly excluded from commercial code & weights:** `GPL-3.0`, `AGPL`, `LGPL`, and `CC-BY-NC` / non-commercial weights.
-
-See `results/multisector/LICENSE_AUDIT_MULTISECTOR_PUBLIC.json` for the audited 79-repository commercial license ledger.
+- **Signing Algorithm:** `Ed25519` over canonical RFC 8785-style sorted JSON + `SHA-256` payload digest.
+- **Key ID:** `alsi-ed25519-17ca6f57b5eb0123`
+- **Public Key Locations:**
+  - `https://alsilabs.com/.well-known/alsi-signing-key.pub`
+  - `keys/alsi-signing-key.pub`
+- **Private Key Isolation:** Stored strictly offline outside all Git repositories, cloud images, and public buckets (`chmod 600`).
+- **External Timestamp Anchor:** Signed release manifest (`keys/RELEASE_MANIFEST_v4.6.0.sha256` + `.sig`) anchored via annotated Git tag `v4.6.0` and RFC 3161 TSA token (`keys/RELEASE_MANIFEST_v4.6.0.sha256.tsr`).
 
 ---
 
-## 3. Zero-Secret & Zero-PII Public Repository Guarantee
+## 3. Explicit Security & Safety Scope Disclaimer
 
-- No API keys, cloud credentials, private keys, or personal contact data are stored in this repository.
-- Automated CI (`.github/workflows/verify-locks.yml`) and `tests/test_release_integrity.py` scan published artifacts on every commit to prevent accidental credential or private path leakage.
+**Cryptographic integrity is not physical safety.** A valid SHA-256 hash and Ed25519 signature prove only that a specific evaluation record was produced by ALSI Labs LLC and has not been altered since signing. They do **not** guarantee physical robot safety, functional safety compliance (`ISO 13849 PL d`, `IEC 61508 SIL 2`), or third-party NRTL certification (`UL 3115`).
+
+---
+
+## 4. Public Repository Privacy Guarantees
+
+Automated tests (`tests/test_release_integrity.py`) run in CI on every push to enforce:
+- Zero personal email addresses (checked via SHA-256 digests and personal-domain rules, never stored in plaintext in code).
+- Zero local workstation home-directory paths.
+- Zero API keys, cloud credentials, or private keys.
+- Zero internal automation handles.

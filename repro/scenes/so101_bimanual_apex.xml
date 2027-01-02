@@ -1,0 +1,304 @@
+<mujoco model="so101_bimanual_apex">
+  <!--
+    Modelo MJCF Bimanual SO-101 (12-DoF, 2x 6-DoF) — ALSI COLAB APEX Frontera #3.
+    Fiel a la geometría, cinemática, masas e inercias de TheRobotStudio/SO-ARM100
+    (so101_new_calib.urdf) y servos Feetech STS3215 7.4V 1/345 (16.5 kg·cm = 1.62 N·m).
+    Física 100% real: 0 equality constraints (neq == 0), gravedad -9.81 m/s^2,
+    contacto con fricción torsional real (condim="4") en almohadillas TPU de pinza.
+  -->
+  <compiler angle="radian" coordinate="local" inertiafromgeom="false"/>
+
+  <option timestep="0.0020833333" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="10" iterations="60" ls_iterations="20"/>
+
+  <visual>
+    <global offwidth="1920" offheight="1080"/>
+    <quality shadowsize="2048"/>
+    <map znear="0.01" zfar="8.0"/>
+    <headlight ambient="0.32 0.33 0.35" diffuse="0.55 0.55 0.55" specular="0.18 0.18 0.18"/>
+  </visual>
+
+  <asset>
+    <texture name="skybox_lab" type="skybox" builtin="gradient" rgb1="0.16 0.18 0.22" rgb2="0.06 0.07 0.09" width="512" height="512"/>
+    <texture name="grid_floor" type="2d" builtin="checker" rgb1="0.16 0.18 0.21" rgb2="0.19 0.21 0.24" width="512" height="512" mark="edge" markrgb="0.26 0.29 0.33"/>
+    <material name="mat_floor" texture="grid_floor" texrepeat="6 6" reflectance="0.04" roughness="0.85"/>
+    <texture name="table_tex" type="2d" builtin="flat" rgb1="0.25 0.27 0.30" width="64" height="64"/>
+    <material name="mat_table" texture="table_tex" reflectance="0.05" roughness="0.72"/>
+    <material name="mat_zone_right" rgba="0.34 0.31 0.26 1.0" roughness="0.8"/>
+    <material name="mat_zone_left" rgba="0.22 0.33 0.29 1.0" roughness="0.8"/>
+    <material name="mat_zone_center" rgba="0.28 0.30 0.34 1.0" roughness="0.8"/>
+
+    <!-- Materiales reales SO-101: PLA+/PETG amarillo, servos STS3215 negro, aluminio, TPU -->
+    <material name="mat_pla_yellow" rgba="0.95 0.74 0.13 1.0" roughness="0.45" specular="0.25"/>
+    <material name="mat_sts3215" rgba="0.11 0.12 0.14 1.0" roughness="0.38" specular="0.35"/>
+    <material name="mat_horn_metal" rgba="0.74 0.76 0.80 1.0" roughness="0.28" specular="0.65"/>
+    <material name="mat_pcb_green" rgba="0.10 0.34 0.20 1.0" roughness="0.5"/>
+    <material name="mat_tpu_pad" rgba="0.17 0.18 0.20 1.0" roughness="0.92" specular="0.05"/>
+    <material name="mat_tag_left" rgba="0.15 0.52 0.88 1.0" roughness="0.4"/>
+    <material name="mat_tag_right" rgba="0.90 0.36 0.14 1.0" roughness="0.4"/>
+    <material name="mat_cam_lens" rgba="0.05 0.08 0.16 1.0" roughness="0.1" specular="0.9"/>
+
+    <!-- Cubo de manipulación -->
+    <material name="mat_cube" rgba="0.84 0.18 0.15 1.0" roughness="0.55" specular="0.15"/>
+    <material name="mat_cube_stripe" rgba="0.95 0.94 0.90 1.0" roughness="0.6"/>
+  </asset>
+
+  <default>
+    <default class="so101_arm">
+      <!-- Armadura, fricción seca y amortiguamiento base realistas para Feetech STS3215 1/345 -->
+      <joint damping="0.35" frictionloss="0.06" armature="0.025"/>
+      <position kp="38.0" kv="3.2" forcerange="-1.65 1.65"/>
+      <default class="visual_only">
+        <geom contype="0" conaffinity="0" group="1"/>
+      </default>
+      <default class="arm_coll">
+        <geom contype="1" conaffinity="1" group="3" friction="0.6 0.005 0.0001"/>
+      </default>
+      <default class="jaw_pad">
+        <!-- Almohadillas TPU de alta fricción (condim=4: tangencial + torsional) -->
+        <geom type="box" contype="1" conaffinity="1" condim="4"
+              friction="1.05 0.015 0.002" solref="0.008 1.0" solimp="0.95 0.99 0.001"
+              material="mat_tpu_pad"/>
+      </default>
+    </default>
+  </default>
+
+  <worldbody>
+    <!-- Iluminación de taller/laboratorio (randomizada por episodio en ID/OOD) -->
+    <light name="key_light" pos="0.15 -0.35 1.15" dir="-0.12 0.28 -0.95" diffuse="0.85 0.84 0.82" specular="0.25 0.25 0.25" castshadow="true"/>
+    <light name="fill_light" pos="-0.45 0.35 0.95" dir="0.38 -0.30 -0.87" diffuse="0.38 0.40 0.44" specular="0.08 0.08 0.08" castshadow="false"/>
+
+    <!-- Suelo y mesa de trabajo real (superficie superior en z = 0.0) -->
+    <geom name="floor" type="plane" pos="0 0 -0.72" size="3.0 3.0 0.05" material="mat_floor" contype="1" conaffinity="1"/>
+
+    <body name="workbench" pos="0 0 0">
+      <geom name="table_top" type="box" pos="0 0 -0.02" size="0.48 0.28 0.02"
+            material="mat_table" condim="4" friction="0.90 0.008 0.001"
+            solref="0.008 1.0" solimp="0.95 0.99 0.001"/>
+      <!-- Marcas visuales no colisionantes en la superficie de la mesa -->
+      <geom name="zone_pick_right" type="box" pos="0.10 0.0 0.0004" size="0.075 0.095 0.0004" material="mat_zone_right" contype="0" conaffinity="0"/>
+      <geom name="zone_target_left" type="box" pos="-0.10 0.0 0.0004" size="0.075 0.095 0.0004" material="mat_zone_left" contype="0" conaffinity="0"/>
+      <geom name="zone_handover_center" type="box" pos="0.0 0.0 0.0003" size="0.022 0.095 0.0003" material="mat_zone_center" contype="0" conaffinity="0"/>
+      <!-- Patas de la mesa (visuales) -->
+      <geom name="leg_fl" type="cylinder" pos="-0.43 -0.23 -0.38" size="0.022 0.34" material="mat_sts3215" contype="0" conaffinity="0"/>
+      <geom name="leg_fr" type="cylinder" pos="0.43 -0.23 -0.38" size="0.022 0.34" material="mat_sts3215" contype="0" conaffinity="0"/>
+      <geom name="leg_bl" type="cylinder" pos="-0.43 0.23 -0.38" size="0.022 0.34" material="mat_sts3215" contype="0" conaffinity="0"/>
+      <geom name="leg_br" type="cylinder" pos="0.43 0.23 -0.38" size="0.022 0.34" material="mat_sts3215" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Cámaras globales: 'top' (política, cenital USB) y 'overview' (solo QA/video 1080p) -->
+    <camera name="top" pos="0.0 -0.18 0.45" xyaxes="1 0 0 0 0.90 0.44" fovy="58"/>
+    <camera name="overview" pos="0.0 -0.62 0.34" xyaxes="1 0 0 0 0.46 0.89" fovy="44"/>
+    <camera name="side_iso" pos="0.46 -0.46 0.34" xyaxes="0.707 0.707 0 -0.35 0.35 0.87" fovy="45"/>
+
+    <!-- ==================== BRAZO IZQUIERDO SO-101 (base en x = -0.320, mirando hacia +X) ==================== -->
+    <body name="left_base_link" pos="-0.320 0.0 0.0" euler="0 0 0" childclass="so101_arm">
+      <inertial pos="0.0137 0.0 0.0335" mass="0.147" diaginertia="0.000115 0.000136 0.000130"/>
+      <!-- Base PLA amarilla + collarín identificador izquierdo + servo ID 1 + placa Waveshare -->
+      <geom name="left_base_chassis" type="box" pos="0.0 0.0 0.014" size="0.052 0.044 0.014" material="mat_pla_yellow"/>
+      <geom name="left_base_tag" type="box" pos="-0.048 0.0 0.022" size="0.006 0.038 0.006" material="mat_tag_left" class="visual_only"/>
+      <geom name="left_waveshare_pcb" type="box" pos="-0.036 0.0 0.044" size="0.006 0.024 0.018" material="mat_pcb_green" class="visual_only"/>
+      <geom name="left_servo1" type="box" pos="0.030 0.0 0.039" size="0.020 0.014 0.022" material="mat_sts3215"/>
+
+      <!-- Joint 1: left_shoulder_pan (ID 1, axis Z, ±1.91986 rad = ±110 deg) -->
+      <body name="left_shoulder_link" pos="0.0388 0.0 0.0624">
+        <inertial pos="0.012 0.0 0.026" mass="0.100" diaginertia="0.000084 0.000081 0.000024"/>
+        <joint name="left_shoulder_pan" type="hinge" axis="0 0 1" range="-1.91986 1.91986"/>
+        <geom name="left_sh_turret" type="cylinder" pos="0.0 0.0 0.012" size="0.024 0.012" material="mat_pla_yellow"/>
+        <geom name="left_sh_bracket" type="box" pos="0.016 0.0 0.038" size="0.024 0.022 0.024" material="mat_pla_yellow"/>
+        <geom name="left_servo2" type="box" pos="0.028 0.0 0.052" size="0.018 0.020 0.016" material="mat_sts3215"/>
+        <geom name="left_horn2" type="cylinder" pos="0.0304 0.021 0.0542" euler="1.5708 0 0" size="0.010 0.003" material="mat_horn_metal" class="visual_only"/>
+
+        <!-- Joint 2: left_shoulder_lift (ID 2, axis Y, ±1.74533 rad = ±100 deg) -->
+        <body name="left_upper_arm_link" pos="0.0304 0.0 0.0542">
+          <inertial pos="0.014 0.0 0.058" mass="0.103" diaginertia="0.000147 0.000142 0.000041"/>
+          <joint name="left_shoulder_lift" type="hinge" axis="0 1 0" range="-1.74533 1.74533"/>
+          <!-- Eslabón superior: longitud exacta sqrt(0.11257^2 + 0.028^2) = 0.1160 m -->
+          <geom name="left_upper_beam" type="capsule" fromto="0 0 0 0.028 0 0.11257" size="0.0145" material="mat_pla_yellow"/>
+          <geom name="left_upper_rib" type="box" pos="0.014 0.0 0.056" size="0.012 0.016 0.044" material="mat_pla_yellow" class="visual_only"/>
+          <geom name="left_servo3" type="box" pos="0.028 0.0 0.11257" size="0.016 0.020 0.016" material="mat_sts3215"/>
+          <geom name="left_horn3" type="cylinder" pos="0.028 0.021 0.11257" euler="1.5708 0 0" size="0.010 0.003" material="mat_horn_metal" class="visual_only"/>
+
+          <!-- Joint 3: left_elbow_flex (ID 3, axis Y, ±1.69 rad = ±96.8 deg) -->
+          <body name="left_lower_arm_link" pos="0.028 0.0 0.11257">
+            <inertial pos="0.072 0.0 -0.002" mass="0.104" diaginertia="0.000029 0.000160 0.000145"/>
+            <joint name="left_elbow_flex" type="hinge" axis="0 1 0" range="-1.69 1.69"/>
+            <!-- Antebrazo: longitud exacta sqrt(0.1349^2 + 0.0052^2) = 0.1350 m -->
+            <geom name="left_lower_beam" type="capsule" fromto="0 0 0 0.1349 0 -0.0052" size="0.0135" material="mat_pla_yellow"/>
+            <geom name="left_lower_rib" type="box" pos="0.068 0.0 -0.003" size="0.050 0.015 0.011" material="mat_pla_yellow" class="visual_only"/>
+            <geom name="left_servo4" type="box" pos="0.1349 0.0 -0.0052" size="0.016 0.019 0.015" material="mat_sts3215"/>
+
+            <!-- Joint 4: left_wrist_flex (ID 4, axis Y, ±1.65806 rad = ±95 deg) -->
+            <body name="left_wrist_link" pos="0.1349 0.0 -0.0052">
+              <inertial pos="0.032 0.0 0.0" mass="0.079" diaginertia="0.000021 0.000037 0.000025"/>
+              <joint name="left_wrist_flex" type="hinge" axis="0 1 0" range="-1.65806 1.65806"/>
+              <!-- Bloque muñeca: longitud exacta 0.0611 m -->
+              <geom name="left_wrist_body" type="box" pos="0.030 0.0 0.0" size="0.026 0.015 0.014" material="mat_pla_yellow"/>
+              <geom name="left_servo5" type="box" pos="0.044 0.0 0.0" size="0.016 0.014 0.016" material="mat_sts3215"/>
+
+              <!-- Joint 5: left_wrist_roll (ID 5, axis X, [-2.74385, +2.84121] rad) -->
+              <body name="left_gripper_link" pos="0.0611 0.0 0.0">
+                <inertial pos="0.025 0.0 0.0" mass="0.087" diaginertia="0.000035 0.000043 0.000028"/>
+                <joint name="left_wrist_roll" type="hinge" axis="1 0 0" range="-2.74385 2.84121"/>
+                <!-- Cuerpo pinza + servo ID 6 + soporte cámara muñeca UVC 32x32 -->
+                <geom name="left_gripper_hub" type="box" pos="0.022 0.0 0.0" size="0.020 0.016 0.015" material="mat_pla_yellow"/>
+                <geom name="left_gripper_tag" type="box" pos="0.010 0.0 0.016" size="0.008 0.014 0.002" material="mat_tag_left" class="visual_only"/>
+                <geom name="left_servo6" type="box" pos="0.024 -0.006 0.0" size="0.016 0.012 0.014" material="mat_sts3215" class="visual_only"/>
+                <geom name="left_wrist_cam_housing" type="box" pos="0.016 0.0 0.030" size="0.009 0.015 0.012" material="mat_sts3215" class="visual_only"/>
+                <geom name="left_wrist_cam_lens" type="cylinder" pos="0.026 0.0 0.030" euler="0 1.5708 0" size="0.0055 0.003" material="mat_cam_lens" class="visual_only"/>
+
+                <!-- Cámara real de muñeca izquierda (mira hacia +X / punta de pinza) -->
+                <camera name="wrist_left" pos="0.018 0.0 0.042" xyaxes="0 -1 0 0.38 0 0.925" fovy="70"/>
+
+                <!-- Mandíbula fija (Fixed_Jaw): punta en x = 0.0981 m, cara interna en y = +0.0225 m -->
+                <geom name="left_fixed_jaw_root" type="box" pos="0.036 0.023 0.0" size="0.013 0.007 0.0075" material="mat_pla_yellow" class="visual_only"/>
+                <geom name="left_fixed_jaw_vis" type="box" pos="0.068 0.0316 0.0" size="0.030 0.0030 0.0080" material="mat_pla_yellow" class="visual_only"/>
+                <geom name="left_fixed_jaw_pad1" class="jaw_pad" pos="0.058 0.0255 0.0" size="0.015 0.0030 0.0072"/>
+                <geom name="left_fixed_jaw_pad2" class="jaw_pad" pos="0.085 0.0255 0.0" size="0.013 0.0030 0.0068"/>
+
+                <!-- Sitio oficial de la punta de la pinza (centrado en el eje de pinzado) -->
+                <site name="left_gripper_tip" pos="0.072 0.0 0.0" size="0.003" rgba="0.15 0.52 0.88 0.0"/>
+
+                <!-- Joint 6: left_gripper (ID 6, pivote moving_jaw en (0.0244, -0.0202, 0), [-0.174533, 1.74533]) -->
+                <body name="left_moving_jaw_link" pos="0.0244 -0.0202 0.0">
+                  <inertial pos="0.030 0.000 0.0" mass="0.012" diaginertia="0.000005 0.000007 0.000002"/>
+                  <joint name="left_gripper" type="hinge" axis="0 0 -1" range="-0.174533 1.74533" damping="0.18" frictionloss="0.03" armature="0.012"/>
+                  <geom name="left_moving_jaw_pivot" type="cylinder" pos="0.0 0.0 0.0" size="0.008 0.007" material="mat_horn_metal" class="visual_only"/>
+                  <geom name="left_moving_jaw_root" type="box" pos="0.012 -0.003 0.0" size="0.014 0.004 0.0075" material="mat_pla_yellow" class="visual_only"/>
+                  <!-- Cierre paralelo exacto en q~0 sobre cubos de 3.4–4.1 cm (apertura en q=0 = 3.90 cm) -->
+                  <geom name="left_moving_jaw_vis" type="box" pos="0.044 -0.0056 0.0" euler="0 0 0.06" size="0.030 0.0030 0.0080" material="mat_pla_yellow" class="visual_only"/>
+                  <geom name="left_moving_jaw_pad1" class="jaw_pad" pos="0.035 0.0002 0.0" euler="0 0 0.06" size="0.015 0.0030 0.0072"/>
+                  <geom name="left_moving_jaw_pad2" class="jaw_pad" pos="0.060 0.0017 0.0" euler="0 0 0.06" size="0.013 0.0030 0.0068"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- ==================== BRAZO DERECHO SO-101 (base en x = +0.320, mirando hacia -X) ==================== -->
+    <body name="right_base_link" pos="0.320 0.0 0.0" euler="0 0 3.14159265359" childclass="so101_arm">
+      <inertial pos="0.0137 0.0 0.0335" mass="0.147" diaginertia="0.000115 0.000136 0.000130"/>
+      <geom name="right_base_chassis" type="box" pos="0.0 0.0 0.014" size="0.052 0.044 0.014" material="mat_pla_yellow"/>
+      <geom name="right_base_tag" type="box" pos="-0.048 0.0 0.022" size="0.006 0.038 0.006" material="mat_tag_right" class="visual_only"/>
+      <geom name="right_waveshare_pcb" type="box" pos="-0.036 0.0 0.044" size="0.006 0.024 0.018" material="mat_pcb_green" class="visual_only"/>
+      <geom name="right_servo1" type="box" pos="0.030 0.0 0.039" size="0.020 0.014 0.022" material="mat_sts3215"/>
+
+      <!-- Joint 1: right_shoulder_pan -->
+      <body name="right_shoulder_link" pos="0.0388 0.0 0.0624">
+        <inertial pos="0.012 0.0 0.026" mass="0.100" diaginertia="0.000084 0.000081 0.000024"/>
+        <joint name="right_shoulder_pan" type="hinge" axis="0 0 1" range="-1.91986 1.91986"/>
+        <geom name="right_sh_turret" type="cylinder" pos="0.0 0.0 0.012" size="0.024 0.012" material="mat_pla_yellow"/>
+        <geom name="right_sh_bracket" type="box" pos="0.016 0.0 0.038" size="0.024 0.022 0.024" material="mat_pla_yellow"/>
+        <geom name="right_servo2" type="box" pos="0.028 0.0 0.052" size="0.018 0.020 0.016" material="mat_sts3215"/>
+        <geom name="right_horn2" type="cylinder" pos="0.0304 0.021 0.0542" euler="1.5708 0 0" size="0.010 0.003" material="mat_horn_metal" class="visual_only"/>
+
+        <!-- Joint 2: right_shoulder_lift -->
+        <body name="right_upper_arm_link" pos="0.0304 0.0 0.0542">
+          <inertial pos="0.014 0.0 0.058" mass="0.103" diaginertia="0.000147 0.000142 0.000041"/>
+          <joint name="right_shoulder_lift" type="hinge" axis="0 1 0" range="-1.74533 1.74533"/>
+          <geom name="right_upper_beam" type="capsule" fromto="0 0 0 0.028 0 0.11257" size="0.0145" material="mat_pla_yellow"/>
+          <geom name="right_upper_rib" type="box" pos="0.014 0.0 0.056" size="0.012 0.016 0.044" material="mat_pla_yellow" class="visual_only"/>
+          <geom name="right_servo3" type="box" pos="0.028 0.0 0.11257" size="0.016 0.020 0.016" material="mat_sts3215"/>
+          <geom name="right_horn3" type="cylinder" pos="0.028 0.021 0.11257" euler="1.5708 0 0" size="0.010 0.003" material="mat_horn_metal" class="visual_only"/>
+
+          <!-- Joint 3: right_elbow_flex -->
+          <body name="right_lower_arm_link" pos="0.028 0.0 0.11257">
+            <inertial pos="0.072 0.0 -0.002" mass="0.104" diaginertia="0.000029 0.000160 0.000145"/>
+            <joint name="right_elbow_flex" type="hinge" axis="0 1 0" range="-1.69 1.69"/>
+            <geom name="right_lower_beam" type="capsule" fromto="0 0 0 0.1349 0 -0.0052" size="0.0135" material="mat_pla_yellow"/>
+            <geom name="right_lower_rib" type="box" pos="0.068 0.0 -0.003" size="0.050 0.015 0.011" material="mat_pla_yellow" class="visual_only"/>
+            <geom name="right_servo4" type="box" pos="0.1349 0.0 -0.0052" size="0.016 0.019 0.015" material="mat_sts3215"/>
+
+            <!-- Joint 4: right_wrist_flex -->
+            <body name="right_wrist_link" pos="0.1349 0.0 -0.0052">
+              <inertial pos="0.032 0.0 0.0" mass="0.079" diaginertia="0.000021 0.000037 0.000025"/>
+              <joint name="right_wrist_flex" type="hinge" axis="0 1 0" range="-1.65806 1.65806"/>
+              <geom name="right_wrist_body" type="box" pos="0.030 0.0 0.0" size="0.026 0.015 0.014" material="mat_pla_yellow"/>
+              <geom name="right_servo5" type="box" pos="0.044 0.0 0.0" size="0.016 0.014 0.016" material="mat_sts3215"/>
+
+              <!-- Joint 5: right_wrist_roll -->
+              <body name="right_gripper_link" pos="0.0611 0.0 0.0">
+                <inertial pos="0.025 0.0 0.0" mass="0.087" diaginertia="0.000035 0.000043 0.000028"/>
+                <joint name="right_wrist_roll" type="hinge" axis="1 0 0" range="-2.74385 2.84121"/>
+                <geom name="right_gripper_hub" type="box" pos="0.022 0.0 0.0" size="0.020 0.016 0.015" material="mat_pla_yellow"/>
+                <geom name="right_gripper_tag" type="box" pos="0.010 0.0 0.016" size="0.008 0.014 0.002" material="mat_tag_right" class="visual_only"/>
+                <geom name="right_servo6" type="box" pos="0.024 -0.006 0.0" size="0.016 0.012 0.014" material="mat_sts3215" class="visual_only"/>
+                <geom name="right_wrist_cam_housing" type="box" pos="0.016 0.0 0.030" size="0.009 0.015 0.012" material="mat_sts3215" class="visual_only"/>
+                <geom name="right_wrist_cam_lens" type="cylinder" pos="0.026 0.0 0.030" euler="0 1.5708 0" size="0.0055 0.003" material="mat_cam_lens" class="visual_only"/>
+
+                <!-- Cámara real de muñeca derecha -->
+                <camera name="wrist_right" pos="0.018 0.0 0.042" xyaxes="0 -1 0 0.38 0 0.925" fovy="70"/>
+
+                <!-- Mandíbula fija derecha -->
+                <geom name="right_fixed_jaw_root" type="box" pos="0.036 0.023 0.0" size="0.013 0.007 0.0075" material="mat_pla_yellow" class="visual_only"/>
+                <geom name="right_fixed_jaw_vis" type="box" pos="0.068 0.0316 0.0" size="0.030 0.0030 0.0080" material="mat_pla_yellow" class="visual_only"/>
+                <geom name="right_fixed_jaw_pad1" class="jaw_pad" pos="0.058 0.0255 0.0" size="0.015 0.0030 0.0072"/>
+                <geom name="right_fixed_jaw_pad2" class="jaw_pad" pos="0.085 0.0255 0.0" size="0.013 0.0030 0.0068"/>
+
+                <site name="right_gripper_tip" pos="0.072 0.0 0.0" size="0.003" rgba="0.90 0.36 0.14 0.0"/>
+
+                <!-- Joint 6: right_gripper -->
+                <body name="right_moving_jaw_link" pos="0.0244 -0.0202 0.0">
+                  <inertial pos="0.030 0.000 0.0" mass="0.012" diaginertia="0.000005 0.000007 0.000002"/>
+                  <joint name="right_gripper" type="hinge" axis="0 0 -1" range="-0.174533 1.74533" damping="0.18" frictionloss="0.03" armature="0.012"/>
+                  <geom name="right_moving_jaw_pivot" type="cylinder" pos="0.0 0.0 0.0" size="0.008 0.007" material="mat_horn_metal" class="visual_only"/>
+                  <geom name="right_moving_jaw_root" type="box" pos="0.012 -0.003 0.0" size="0.014 0.004 0.0075" material="mat_pla_yellow" class="visual_only"/>
+                  <geom name="right_moving_jaw_vis" type="box" pos="0.044 -0.0056 0.0" euler="0 0 0.06" size="0.030 0.0030 0.0080" material="mat_pla_yellow" class="visual_only"/>
+                  <geom name="right_moving_jaw_pad1" class="jaw_pad" pos="0.035 0.0002 0.0" euler="0 0 0.06" size="0.015 0.0030 0.0072"/>
+                  <geom name="right_moving_jaw_pad2" class="jaw_pad" pos="0.060 0.0017 0.0" euler="0 0 0.06" size="0.013 0.0030 0.0068"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- ==================== CUBO DE MANIPULACIÓN (6-DoF libre, física 100% real) ==================== -->
+    <body name="cube" pos="0.10 0.0 0.019">
+      <freejoint name="cube_freejoint"/>
+      <inertial pos="0 0 0" mass="0.038" diaginertia="0.0000091 0.0000091 0.0000091"/>
+      <geom name="cube_geom" type="box" size="0.019 0.019 0.019"
+            material="mat_cube" condim="4" friction="0.95 0.012 0.002"
+            solref="0.008 1.0" solimp="0.95 0.99 0.001"/>
+      <!-- Banda visual sutil para verificar orientación física real en QA/video -->
+      <geom name="cube_stripe_x" type="box" size="0.0193 0.004 0.0193" material="mat_cube_stripe" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <!-- Actuadores de posición Feetech STS3215 (12-DoF, orden exacto BiSOFollower) -->
+  <actuator>
+    <position name="act_left_shoulder_pan"   joint="left_shoulder_pan"   kp="38.0" kv="3.2" forcerange="-1.65 1.65" ctrlrange="-1.91986 1.91986"/>
+    <position name="act_left_shoulder_lift"  joint="left_shoulder_lift"  kp="42.0" kv="3.6" forcerange="-1.65 1.65" ctrlrange="-1.74533 1.74533"/>
+    <position name="act_left_elbow_flex"     joint="left_elbow_flex"     kp="38.0" kv="3.2" forcerange="-1.65 1.65" ctrlrange="-1.69 1.69"/>
+    <position name="act_left_wrist_flex"     joint="left_wrist_flex"     kp="30.0" kv="2.5" forcerange="-1.65 1.65" ctrlrange="-1.65806 1.65806"/>
+    <position name="act_left_wrist_roll"     joint="left_wrist_roll"     kp="25.0" kv="2.0" forcerange="-1.65 1.65" ctrlrange="-2.74385 2.84121"/>
+    <position name="act_left_gripper"        joint="left_gripper"        kp="34.0" kv="2.2" forcerange="-1.45 1.45" ctrlrange="-0.174533 1.74533"/>
+
+    <position name="act_right_shoulder_pan"  joint="right_shoulder_pan"  kp="38.0" kv="3.2" forcerange="-1.65 1.65" ctrlrange="-1.91986 1.91986"/>
+    <position name="act_right_shoulder_lift" joint="right_shoulder_lift" kp="42.0" kv="3.6" forcerange="-1.65 1.65" ctrlrange="-1.74533 1.74533"/>
+    <position name="act_right_elbow_flex"    joint="right_elbow_flex"    kp="38.0" kv="3.2" forcerange="-1.65 1.65" ctrlrange="-1.69 1.69"/>
+    <position name="act_right_wrist_flex"    joint="right_wrist_flex"    kp="30.0" kv="2.5" forcerange="-1.65 1.65" ctrlrange="-1.65806 1.65806"/>
+    <position name="act_right_wrist_roll"    joint="right_wrist_roll"    kp="25.0" kv="2.0" forcerange="-1.65 1.65" ctrlrange="-2.74385 2.84121"/>
+    <position name="act_right_gripper"       joint="right_gripper"       kp="34.0" kv="2.2" forcerange="-1.45 1.45" ctrlrange="-0.174533 1.74533"/>
+  </actuator>
+
+  <!-- Exclusiones de auto-colisión solo entre eslabones adyacentes en su junta mecánica -->
+  <contact>
+    <exclude body1="workbench" body2="left_base_link"/>
+    <exclude body1="workbench" body2="right_base_link"/>
+    <exclude body1="left_base_link" body2="left_shoulder_link"/>
+    <exclude body1="left_shoulder_link" body2="left_upper_arm_link"/>
+    <exclude body1="left_upper_arm_link" body2="left_lower_arm_link"/>
+    <exclude body1="left_lower_arm_link" body2="left_wrist_link"/>
+    <exclude body1="left_wrist_link" body2="left_gripper_link"/>
+    <exclude body1="left_gripper_link" body2="left_moving_jaw_link"/>
+    <exclude body1="right_base_link" body2="right_shoulder_link"/>
+    <exclude body1="right_shoulder_link" body2="right_upper_arm_link"/>
+    <exclude body1="right_upper_arm_link" body2="right_lower_arm_link"/>
+    <exclude body1="right_lower_arm_link" body2="right_wrist_link"/>
+    <exclude body1="right_wrist_link" body2="right_gripper_link"/>
+    <exclude body1="right_gripper_link" body2="right_moving_jaw_link"/>
+  </contact>
+</mujoco>

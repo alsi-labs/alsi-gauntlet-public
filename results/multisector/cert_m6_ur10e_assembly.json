@@ -147,5 +147,14 @@
       "max_spindle_torque_nm": 5.727,
       "final_vel_mps": 0.0001
     }
-  ]
+  ],
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "0e0b986b93171390608792c759ccb58adb226694ac2e01789b1b69b970991d2e",
+    "signature_b64": "gWrTv0EK+zqN4HZijMdQRaDdheaU/N+qv/VNrdOAT9X6E3ImWFDMddFreJaqDD/673fFxDXfxtt+YidbzCwDCA==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

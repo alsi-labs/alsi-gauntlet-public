@@ -1,4 +1,4 @@
-name: Cryptographic & Integrity Verification
+name: Verify Cryptographic Locks, Ed25519 Signatures & Real Physics Reproduction
 
 on:
   push:
@@ -7,12 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  verify:
-    name: SHA-256 Locks, JSON Schemas & Hygiene
+  verify-integrity:
+    name: SHA-256 Locks, Ed25519 Signatures & Hygiene
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,8 +20,42 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify cryptographic SHA-256 locks
-        run: bash verify_locks.sh
+      - name: Run full cryptographic, Ed25519, JSON, and hygiene suite
+        run: make check
 
-      - name: Run integrity & hygiene test suite
-        run: python3 -m unittest discover -s tests -v
+  repro-physics-ci:
+    name: Live MuJoCo + ONNX Reproduction (S08, S09, S16)
+    runs-on: ubuntu-latest
+    needs: verify-integrity
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OS Mesa & pinned MuJoCo/ONNX runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libosmesa6 libgl1
+          python3 -m pip install --no-cache-dir numpy==2.6.0 pillow==12.3.0 pyyaml==6.0.2 mujoco==4.2.0 onnxruntime==1.32.0
+
+      - name: Reproduce S08 (M1 6-DOF Quadrotor) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S08 --seeds 0-4 --min-pass-rate 80
+
+      - name: Reproduce S09 (M2 dVRK Surgical) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S09 --seeds 0-4 --min-pass-rate 80
+
+      - name: Reproduce S16 (M8 Medical Exoskeleton) — 5 OOD episodes
+        env:
+          OMP_NUM_THREADS: "1"
+          MUJOCO_GL: "osmesa"
+        run: python3 -m repro.run_suite --suite S16 --seeds 0-4 --min-pass-rate 80

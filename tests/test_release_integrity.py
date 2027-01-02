@@ -55,6 +55,31 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
         self.assertEqual(res.returncode, 0, msg=res.stdout + "\n" + res.stderr)
         self.assertIn("ALL CHECKS PASSED", res.stdout)
 
+    def test_ed25519_verify_cert_passes_and_rejects_tamper(self) -> None:
+        res = subprocess.run(
+            ["python3", str(REPO_ROOT / "verify_cert.py"), "--all", "--json"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stdout + "\n" + res.stderr)
+        summary = json.loads(res.stdout)
+        self.assertGreaterEqual(summary["total"], 35)
+        self.assertEqual(summary["failed"], 0)
+
+        # Negative test: 1-field mutation MUST fail verification
+        import copy, sys
+        sys.path.insert(0, str(REPO_ROOT))
+        from verify_cert import verify_certificate_dict
+
+        pub = (REPO_ROOT / "keys" / "alsi-signing-key.pub").read_bytes()
+        sample = json.loads((REPO_ROOT / "results" / "fleet_v4" / "cert_s02_g1_loco_apex.json").read_text(encoding="utf-8"))
+        tampered = copy.deepcopy(sample)
+        tampered["ood_evaluation"]["passed"] = 999
+        ok, rep = verify_certificate_dict(tampered, pub)
+        self.assertFalse(ok)
+        self.assertTrue(any("tamper" in e.lower() for e in rep["errors"]))
+
     def test_all_json_files_valid(self) -> None:
         json_files = sorted(REPO_ROOT.rglob("*.json"))
         self.assertGreaterEqual(len(json_files), 30)

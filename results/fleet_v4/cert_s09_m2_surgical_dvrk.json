@@ -1,6 +1,6 @@
 {
   "schema_version": "ALSI_FLEET_APEX_V4_CERT_v1.0",
-  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issuer": "ALSI Labs LLC — Independent Verification & Certification Division",
   "issued_utc": "2026-12-29T19:12:11Z",
   "suite_id": "S09_M2_SURGICAL_DVRK",
   "robot_id": "R07_M2_DVRK_SURGICAL",
@@ -146,5 +146,14 @@
     "latency_ok": true,
     "visual_approved": true
   },
-  "certificate_sha256": "3668b1673438687d99e708172e4bf2224634a6501d3cdc731baca2aeaa24d084"
+  "certificate_sha256": "3668b1673438687d99e708172e4bf2224634a6501d3cdc731baca2aeaa24d084",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "01106219288f0a489583e3a1d17fc90aaf00f8e4d9154e3de96122a3efe6d15b",
+    "signature_b64": "YuLGJ6uDy6M1MQTLnOcJYXOzs5qj8WTAL9nPnBUUakRg0FYJFaDzEqkmHyy7928cUVG8eHvsTLuTHh7sH971CQ==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

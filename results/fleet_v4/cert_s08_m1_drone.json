@@ -1,6 +1,6 @@
 {
   "schema_version": "ALSI_FLEET_APEX_V4_CERT_v1.0",
-  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issuer": "ALSI Labs LLC — Independent Verification & Certification Division",
   "issued_utc": "2026-12-29T16:30:37Z",
   "suite_id": "S08_M1_DRONE",
   "robot_id": "R06_M1_QUADROTOR_DRONE",
@@ -145,5 +145,14 @@
     "latency_ok": true,
     "visual_approved": true
   },
-  "certificate_sha256": "78ee854d9b8fb06e85a448d3cf90561b0d7d35be4ceb57c47e57b56f332690cf"
+  "certificate_sha256": "78ee854d9b8fb06e85a448d3cf90561b0d7d35be4ceb57c47e57b56f332690cf",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "a1a16cf58247ab470eb9164ef496d14cb20833c2d3dc1022cd1fcb84817cd3b2",
+    "signature_b64": "+Qg5BWqgcjqEx977nBPJKylNAiTNfEGg/XsVqcdRk0XuDPS1hB75GSuOHs+jp2q9vhCVtqVssEhzSePWjxHNDA==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

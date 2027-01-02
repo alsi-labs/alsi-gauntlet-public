@@ -1,0 +1,74 @@
+# SO-101 Hardware-Ready Software Bridge (Mock-Verified, TRL 4) — Physical Sim-to-Real Validation Protocol
+
+> **Strict TRL Status (`v4.6.0`):** **`TRL 4 (simulation-validated)`**. The software inference bridge, camera pipeline, and safety watchdogs have been verified with `--mock-camera --mock-servos` and against MuJoCo 4.2 (`S07_SO101_VLA_MULTITASK`: `88/100 = 88.0%`, 95% Wilson CI `[80.2%, 93.0%]`, `100/100` physics-clean). **No physical hardware-in-the-loop claim (`TRL 5+`) is made until the 50-episode bench protocol below is executed on assembled physical SO-101 arms.**
+
+---
+
+## 1. Exact Dual-Arm Bill of Materials (~$618 USD Target)
+
+| # | Component | Spec / Model | Qty | Est. Unit (USD) | Subtotal (USD) | Source Notes |
+| :---: | :--- | :--- | :---: | :---: | :---: | :--- |
+| 1 | Smart Serial Bus Servos | Feetech STS3215 (7.4 V, 30 kg·cm, 12-bit magnetic encoder) | 12 | $24.00 | $288.00 | 6 per arm (5 joints + 1 gripper); verify 7.4 V variant |
+| 2 | USB-to-TTL Servo Bus Adapters | Waveshare / Feetech FE-URT-1 (CH340/CP2102, 1 Mbps) | 2 | $14.00 | $28.00 | Dedicated bus per arm (`/dev/so101_left`, `/dev/so101_right`) |
+| 3 | Regulated Power Supplies | 7.4 V–8.4 V, 6 A DC PSU (5.5×2.1 mm barrel) | 2 | $22.00 | $44.00 | Isolated supply per arm to avoid brownout under peak load |
+| 4 | Hardware E-Stop Inline Switch | Latching mushroom E-stop + dual-channel DC relay cutoff | 1 | $28.00 | $28.00 | Cuts servo power rails physically without killing host PC |
+| 5 | Overhead & Wrist UVC Webcams | 1080p @ 30 fps manual-focus/exposure UVC USB cameras | 3 | $32.00 | $96.00 | 1 overhead fixed mount + 2 lightweight wrist-mounted cameras |
+| 6 | Powered USB 3.0 Hub + Cables | 7-port powered USB 3.0 hub + short shielded USB-C/A leads | 1 | $34.00 | $34.00 | Prevents UVC bandwidth starvation across 3 simultaneous streams |
+| 7 | 3D-Printed Structural Parts | PETG / PLA+ filament (2 spools) for `SO-ARM101` STL pack | 2 | $24.00 | $48.00 | 40% gyroid infill, 4 perimeters, 0.20 mm layer height |
+| 8 | Fasteners, Bearings & Clamps | M2/M2.5/M3 stainless kit, brass heat-set inserts, C-clamps | 1 | $32.00 | $32.00 | Rigid table clamping prevents base drift during bimanual transfer |
+| 9 | Calibration & Task Props | Matte dark workbench mat, printed ChArUco board, 4 cm cubes + distractor | 1 | $20.00 | $20.00 | Matches `S07` object geometry (40 mm blocks, high-contrast colors) |
+| **Total** | **Complete Dual-Arm Bench Kit** | **Ready for 50-Episode Physical Sim-to-Real Trial** | — | — | **~$618.00** | *Prices reflect standard retail estimates; excludes existing Linux host PC* |
+
+---
+
+## 2. Mechanical Assembly & 5-Minute Calibration Checklist
+
+1. **Servo ID Assignment (Before Mechanical Assembly):**
+   - Connect one servo at a time to the Waveshare bus adapter and assign IDs `1..6` (`shoulder_pan=1`, `shoulder_lift=2`, `elbow_flex=3`, `wrist_flex=4`, `wrist_roll=5`, `gripper=6`) at `1,000,000 bps` for each arm.
+   - Bind deterministic Linux device symlinks via udev (`/dev/so101_left`, `/dev/so101_right`) using USB serial numbers so arm indices never swap on reboot.
+2. **Mechanical Homing & Safe Torque Caps:**
+   - Center each servo at tick `2048` (`0.0 rad`) before tightening horns.
+   - Verify mechanical end-stops manually with torque disabled (`Torque Enable = 0`), record exact `[min_tick, max_tick]` into `so101_calibration.json`, and cap initial torque limit to `50%` (`500/1000`) for dry-run verification.
+3. **3-Camera Optical Setup & Intrinsics Calibration:**
+   - Mount overhead camera centered above the workspace (`~0.55–0.65 m` height, zero autofocus, fixed exposure & white balance) and wrist cameras on both forearm brackets.
+   - Capture 15–20 ChArUco board frames per camera and verify reprojection error `< 0.5 px`. Confirm `top`, `wrist_left`, and `wrist_right` mappings visually before enabling servo torque.
+4. **Dry-Run Pre-Flight Check (`TRL 4` Software Bridge):**
+   ```bash
+   python3 hardware/so101/deploy_s07_physical.py \
+     --onnx /path/to/d3_so101_vla_multitask.onnx \
+     --mock-hardware --episodes 3 --out-dir ./dryrun_logs
+   ```
+
+---
+
+## 3. Standardized 50-Episode Physical Evaluation Protocol (`S07` Sim-to-Real)
+
+To compare directly against the simulated `S07_SO101_VLA_MULTITASK` baseline (`88/100 = 88.0%`, Wilson 95% CI `[80.2%, 93.0%]`):
+
+- **Sample size:** `n = 50` consecutive physical episodes (never cherry-pick or discard failed episodes).
+- **Task split:** Cycle strictly across all 3 tasks matching `S07`:
+  - `T0` (17 episodes): Right-arm pick & place target cube to goal zone while leaving distractor untouched.
+  - `T1` (17 episodes): Left-arm pick & place target cube to goal zone while leaving distractor untouched.
+  - `T2` (16 episodes): Bimanual coordinated transfer / dual-zone placement with distractor untouched.
+- **Pose & Lighting Protocol:** Pre-generate 50 deterministic object grid positions `(x, y, yaw)` and distractor offsets BEFORE starting Episode 1 (`physical_eval_plan_50ep.json`, locked with SHA-256). Include 25 nominal studio-lighting episodes and 25 natural/side-lighting episodes.
+- **Strict Binary Pass Criterion (per episode):**
+  1. Target object cleanly grasped, transported, and settled inside target zone (`<= 30 mm` from marker center, `>= 1.0 s` stationary after gripper release).
+  2. Distractor displacement `<= 20 mm` (zero distractor grasp or tip-over).
+  3. Zero hardware E-stop triggers, zero servo overload faults, zero table/self collisions.
+  4. Control loop maintained `>= 20 Hz` with ONNX CPU latency `< 5 ms`.
+- **Mandatory Failure Taxonomy (log exactly one primary cause on every failed episode):**
+  - `F1_GRASP_MISS` — gripper closes without securing target object (visual/kinematic offset).
+  - `F2_IN_TRANSIT_SLIP` — object grasped but slips out during motion (friction/backlash/torque).
+  - `F3_DISTRACTOR_CONTACT` — arm or gripper contacts/moves distractor `> 20 mm`.
+  - `F4_LATENCY_OR_OSCILLATION` — control delay, servo backlash, or resonant oscillation aborts task.
+  - `F5_CAMERA_LIGHTING_SHIFT` — glare, shadow, or occlusion causes policy divergence.
+  - `F6_HARDWARE_FAULT_OR_ESTOP` — servo timeout, brownout, limit violation, or operator E-stop.
+
+---
+
+## 4. Uncut Single-Take Video Recording Guide
+
+1. **Zero Hidden Cuts:** Record every continuous batch of 10 episodes (or the full 50-episode session) in **one unedited `1920x1080 @ 30 fps` MP4** using an external tripod camera framing the entire dual-arm workspace, operator E-stop hand, and a physical stopwatch/clock (or live UTC terminal timestamp visible in frame).
+2. **Pre-Roll Slate (`5 s`):** Show the terminal running `sha256sum d3_so101_vla_multitask.onnx` and `sha256sum physical_eval_plan_50ep.json` before Episode 1 begins.
+3. **Verbal/Overlay Episode Counter:** Announce or log `EPISODE k/50 — TASK T{i} — PASS/FAIL (F#)` after each trial without stopping recording.
+4. **Honest Publication Rule:** Publish the full unedited video link alongside the completed `SIM_VS_REAL_REPORT_TEMPLATE.md` and Ed25519-signed JSON log — including all failed trials. Only after passing physical bench evaluation does the policy advance from **`TRL 4`** to **`TRL 5 (hardware bench validated)`**.

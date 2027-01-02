@@ -52,5 +52,14 @@
       "r4_placed_stable": 96.0
     },
     "video_1080p_sha256": "b6e9bf8d80b44fa0807b70bdd3b1227bf2f6be31cb9924cf73aa589212f341b8"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "0cf41533fd20502a25fb22bdf6658b66bfb3e3b73d5d65630ff1942bc4d5f366",
+    "signature_b64": "XcHC5L+1KS0U95l8ppCUX1u+N8oHl4Sx9GPfVRz6/a+L9qryQ3rhaSpT/PviILXA1QDVT33S1RjI5bDnYuKqBA==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }

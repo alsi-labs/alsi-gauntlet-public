@@ -1,10 +1,10 @@
-# Reproducibility & Independent Audit Guide
+# Reproducibility & Verification Guide (`v4.6.0`)
 
-Any engineer, researcher, or technical diligence team can verify the cryptographic integrity and statistical validity of **ALSI APEX v4.5** locally in under 15 seconds using standard POSIX tools (`bash`, `sha256sum`, `python3` — zero third-party packages required).
+Every result reported by ALSI Labs LLC is self-evaluated and packaged for independent offline and local reproduction at `$0` cloud cost.
 
 ---
 
-## 1. Quickstart Verification (1 Command)
+## 1. Verify Locks, Ed25519 Signatures & Release Hygiene (CPU, < 10 s)
 
 ```bash
 git clone https://github.com/alsi-labs/alsi-gauntlet-public.git
@@ -12,56 +12,64 @@ cd alsi-gauntlet-public
 make check
 ```
 
-Or run the verification script and test suite directly:
+This executes:
+1. `bash verify_locks.sh` — verifies `judge/GAUNTLET_LOCK.sha256` (8/8 files) and all JSON/evidence digests.
+2. `python3 verify_cert.py --pubkey keys/alsi-signing-key.pub results/` — verifies SHA-256 payload hashes and **Ed25519** signatures (`key_id: alsi-ed25519-17ca6f57b5eb0123`) across all `39/39` certificates (using `cryptography` or fallback `openssl pkeyutl`).
+3. `python3 -m unittest discover -s tests -v` — verifies tamper-rejection, zero personal emails/paths, and zero internal agent handles.
 
+You can cross-check the Ed25519 public key directly against our domain:
 ```bash
-bash verify_locks.sh
-python3 -m unittest discover -s tests -v
+curl -sSL https://alsilabs.com/.well-known/alsi-signing-key.pub | diff -u - keys/alsi-signing-key.pub
 ```
 
-### What `make check` Verifies Automatically
-1. **`judge/GAUNTLET_LOCK.sha256` (`8/8`):** Byte-for-byte SHA-256 verification of all sealed Gauntlet v2 judge scripts and protocol specs.
-2. **Cross-Wave Integrity (`60/60` Locks):** Cross-checks embedded lock hashes and visual evidence strip SHA-256 digests across Gauntlet v2, Vanguard v3 (`5` locks), Multisector Hub (`22` locks), Fleet Apex v4 (`8` locks + `16/16` certificates), and APEX v4.5 Fortress (`6` lock entries + all certified reports).
-3. **JSON & Schema Integrity:** Parses every `.json` artifact in `results/` and validates required summary fields.
-4. **Hygiene & Zero-Leak Guard:** Verifies zero leaked API keys, private emails, or non-sealed local home paths across published reports and documentation.
-
 ---
 
-## 2. Live Serverless Verification (`ALSI Certify Cloud`)
+## 2. Reproduce Live MuJoCo + ONNX Suites Locally (Docker or Python 3.12)
 
-You can trigger live real-physics MuJoCo C + ONNX Runtime CPU rollouts and verify single-bit tamper detection directly against our public sandbox:
+Ten complete open-license suites (`S07`–`S16`) run locally out of the box with pinned dependencies (`mujoco==4.2.0`, `onnxruntime==1.32.0`, `numpy==2.6.0`, `pillow==12.3.0`, `pyyaml==6.0.2`):
 
 ```bash
-# 1. Health & catalog check (118 commercial embodiments, 15 live runnable)
-curl -sS https://certify.alsilabs.com/health | python3 -m json.tool
-
-# 2. Execute live 3-episode OOD verification for Unitree Go2
-curl -sS -X POST https://certify.alsilabs.com/api/v1/demo/certify \
-  -H "Content-Type: application/json" \
-  -d '{"robot_id":"unitree-go2","episodes":3}' > /tmp/go2_cert.json
-
-# 3. Cryptographically verify the unmodified certificate (expects verified: true)
-curl -sS -X POST https://certify.alsilabs.com/api/v1/verify \
-  -H "Content-Type: application/json" \
-  -d @/tmp/go2_cert.json | python3 -m json.tool
+# Pinned CPU Docker container (GPU optional via --build-arg DEVICE=gpu)
+docker build -t alsi/gauntlet .
+docker run --rm alsi/gauntlet --suite S07 --seeds 0-49 --compare-published
+docker run --rm alsi/gauntlet --suite S08 --seeds 0-49 --compare-published
+docker run --rm alsi/gauntlet --suite S16 --seeds 0-49 --compare-published
 ```
 
-Tampering with any single digit in `/tmp/go2_cert.json` and re-submitting to `/api/v1/verify` returns `"verified": false, "tamper_caught": true`.
+To evaluate a custom policy with non-default observation/action mapping, supply `--adapter-spec`:
+```bash
+python3 repro/run_suite.py \
+  --suite S08 \
+  --seeds 0-49 \
+  --onnx /path/to/your_policy.onnx \
+  --adapter-spec repro/adapter_spec.example.yaml \
+  --compare-published
+```
 
 ---
 
-## 3. In-Browser Web Crypto Verification
+## 3. Reproduce the 3rd Physics Family CPU Prototype (`PyBullet`)
 
-Visit [https://alsilabs.com/investors](https://alsilabs.com/investors) and click **Verify Audit Integrity Now** to compute the live SHA-256 digest of `alsilabs_sample_certificate_bundle.json` directly inside your browser using the native W3C Web Crypto API (`crypto.subtle.digest('SHA-256', ...)`).
-
----
-
-## 4. Note on Sealed Legacy Artifacts
-
-Files under `judge/` are byte-for-byte frozen under `judge/GAUNTLET_LOCK.sha256` from the original December 2026 Gauntlet v2 seal. They are intentionally never edited after sealing (even to adjust historical metadata paths) so that third-party SHA-256 checks against archived certificates always reproduce the exact original digests.
+```bash
+python3 repro/pybullet_adapter_prototype.py --episodes 10
+```
+Executes the frozen `m1_drone_v4_apex.onnx` policy inside **PyBullet** (Bullet 3.x Featherstone LCP, completely independent from MuJoCo and Genesis) and writes `results/fortress_v45/pybullet_third_family_prototype.json` (`10/10 PASS`, `p50 ≈ 0.011 ms`).
 
 ---
 
-## 5. Statistical Methodology
+## 4. Per-Episode Parquet Dataset (`7,810` Rows)
 
-All pass rates report exact **Wilson score 95% confidence intervals**, and head-to-head model or policy comparisons (such as Torture-DR gains and US vs. China VLA Arena comparisons) use **Newcombe-Wilson 95% confidence intervals** for difference of proportions at $\alpha = 0.05$. Full tables, ablations, and 64-character checksums are provided in [docs/ALSI_Labs_Technical_Report_v45_2026.pdf](docs/ALSI_Labs_Technical_Report_v45_2026.pdf).
+Raw episode-level outcomes (`suite`, `seed`, `engine`, `passed`, `metrics`, `failure_reason`) are published in Apache Parquet format on Hugging Face:
+- **Dataset:** `https://huggingface.co/datasets/alsi-labs/alsi-apex-v45-benchmark`
+  - `data/alsi_episodes_all_v46.parquet` (`7,810` rows)
+  - `data/perturbation_500_episodes.parquet` (`6,000` rows)
+  - `data/multiengine_matrix_episodes.parquet` (`400` rows)
+  - `data/vla_benchmark_episodes.parquet` (`1,400` rows)
+
+---
+
+## 5. Statistical & Cryptographic Scope
+
+- All binomial rates report exact **Wilson 95% confidence intervals**; multi-comparison families apply **Holm-Bonferroni** and **Benjamini-Hochberg FDR** (`docs/STATISTICAL_METHODOLOGY.md`).
+- Fine-tuned checkpoints use **1 training seed** (`s2026`); CIs quantify evaluation-seed variance only.
+- SHA-256 digests, Ed25519 signatures, and RFC 3161 timestamps prove **integrity and authorship of the evaluation record only**, not guaranteed physical hardware safety.

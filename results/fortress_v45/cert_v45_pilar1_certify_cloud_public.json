@@ -1,6 +1,6 @@
 {
   "schema_version": "ALSI_APEX_V45_FORTRESS_CERT_v1.0",
-  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issuer": "ALSI Labs LLC — Independent Verification & Certification Division",
   "issued_utc": "2026-12-30T15:51:09Z",
   "cert_id": "CERT_V45_PILAR1_CERTIFY_CLOUD_PUBLIC",
   "pillar": "PILAR_1_ALSI_CERTIFY_CLOUD_PUBLIC",
@@ -219,5 +219,14 @@
     },
     "total_locks_verified": 60
   },
-  "certificate_sha256": "e602a50495a2a28091cc4bb68ee1235c28fab4df074a30535a3f42858bbbe054"
+  "certificate_sha256": "e602a50495a2a28091cc4bb68ee1235c28fab4df074a30535a3f42858bbbe054",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "7eee31af925564b9a8077cbf27ff1f7ca3c8e6cb8f450a7aea2bb347bfcb46bc",
+    "signature_b64": "b6zQuNVuI+k2McQFyYOGNbLdo5/ARPsJSwoM0t+0Ai/uV4nYkmBrNAXbdyFHG5UYDVS8KrLRS78+J2/CFKUPBA==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

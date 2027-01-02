@@ -34,5 +34,14 @@
   "showcase_common_pass_seed": 71021,
   "common_pass_count_3_live": 39,
   "quad_2x2_video_1080p_sha256": "3298f05fb831ad7873ccab0ecfc3468d5eb9ecc22a83712dda520bf01845f3f1",
-  "master_showcase_video_1080p_sha256": "13de00c88536017f6f38ac0da4327cba856b61684ac61188aee3556c7ba2dd59"
+  "master_showcase_video_1080p_sha256": "13de00c88536017f6f38ac0da4327cba856b61684ac61188aee3556c7ba2dd59",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "78b0186d28ef793c2a00e7c851b1cf559b5dd4e73a1e9a46eb6ac487b2722604",
+    "signature_b64": "ZiW76uhfnMFYqUWgTGNuAlQDhcvNiyFvJdiVvPe32nLeRFd+9Zit4SizERfeG1OroNjzQw2T9K5YgE8J8LHsCQ==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

@@ -114,5 +114,14 @@
       "max_needle_jump_mm": 3.275,
       "jaw_contact_steps": 243
     }
-  ]
+  ],
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "92a6e4b55f299021e59da6f5c3ed466a10506aa5e215de575ca2e471cfd20ad4",
+    "signature_b64": "QMjhGYv/3gVP5rVu5d4dBAhcK8mZOwo4OCg0Fp8UyFjXUQJgn4Z5YazzaYT+bIzvePPv1Rol7wsB9xLzWJv5DA==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

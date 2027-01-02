@@ -1,6 +1,6 @@
 {
   "schema_version": "ALSI_FLEET_APEX_V4_CERT_v1.0",
-  "issuer": "ALSI Labs LLC \u2014 Independent Verification & Certification Division",
+  "issuer": "ALSI Labs LLC — Independent Verification & Certification Division",
   "issued_utc": "2026-12-30T07:18:05Z",
   "suite_id": "S04_P1B_E1E_VLA_ARENA",
   "robot_id": "R03_ALOHA_BIMANUAL",
@@ -129,5 +129,14 @@
     "latency_ok": true,
     "visual_approved": true
   },
-  "certificate_sha256": "f28472b6131512404fc2989d0952e3917d8e3d5429699ab8abae159d3dbfa5ae"
+  "certificate_sha256": "f28472b6131512404fc2989d0952e3917d8e3d5429699ab8abae159d3dbfa5ae",
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "bea708dc97cc838a97fec9e18e4de7005a12fb72047e2ca5cd4a19256aa502f6",
+    "signature_b64": "lmjo/O6buCbh+Ef4qQT76ZBwXCwcqBjcMeLE7te2q5JFhSwGj8yithfayu5tYabGw5/Mb7c0WW+U3auF86YyAQ==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

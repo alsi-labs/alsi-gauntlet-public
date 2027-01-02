@@ -134,5 +134,14 @@
       "mu": 0.96,
       "duration_s": 19.74
     }
-  ]
+  ],
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "dd6aa9ba8a803b96ff8089b3a6a35f784fa1dbd8b5a4a7affbedaa032bc3de8d",
+    "signature_b64": "vlYB1LHy4pxLTBdna3If4bmAVSdhuSyyOgyyg9OuVa1GW1v8+Doe7ZZ4J6AYDydZTZ+MRqkYQPTIsuzWi/wEDw==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }

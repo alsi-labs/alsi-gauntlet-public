@@ -1,0 +1,133 @@
+{
+  "schema_version": "alsi_pybullet_prototype_v1.0",
+  "engine": "pybullet",
+  "pybullet_api_version": 202010061,
+  "physics_family": "Family 3 \u2014 Bullet Physics 3.x (independent of MuJoCo/MJWarp/SolverSteel and Genesis)",
+  "trl_status": "TRL 4 (simulation-validated CPU prototype adapter)",
+  "onnx_sha256": "55683a855627eadc7f982ed19593ccc8da9b9f83c16e3428ef9f251b613e257f",
+  "episodes_total": 10,
+  "passed": 10,
+  "phys_ok": 10,
+  "episodes": [
+    {
+      "seed": 110001,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.2159,
+      "final_error_m": 0.0822,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.0247,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0112
+    },
+    {
+      "seed": 110002,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.3431,
+      "final_error_m": 0.04,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.0271,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0112
+    },
+    {
+      "seed": 110003,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.2207,
+      "final_error_m": 0.1142,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.0178,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0112
+    },
+    {
+      "seed": 110004,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.3838,
+      "final_error_m": 0.1154,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.019,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0109
+    },
+    {
+      "seed": 110005,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.0905,
+      "final_error_m": 0.1065,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.0275,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0109
+    },
+    {
+      "seed": 110006,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.0885,
+      "final_error_m": 0.0514,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.023,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0111
+    },
+    {
+      "seed": 110007,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.1676,
+      "final_error_m": 0.103,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.0201,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0112
+    },
+    {
+      "seed": 110008,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.3864,
+      "final_error_m": 0.0929,
+      "min_z_m": 1.1858,
+      "max_step_jump_m": 0.0232,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0111
+    },
+    {
+      "seed": 110009,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.1841,
+      "final_error_m": 0.0793,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.019,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0112
+    },
+    {
+      "seed": 110010,
+      "engine": "pybullet",
+      "physics_family": "Bullet3_Featherstone_LCP",
+      "mass_kg": 1.3766,
+      "final_error_m": 0.0767,
+      "min_z_m": 1.2,
+      "max_step_jump_m": 0.0176,
+      "phys_ok": true,
+      "passed": true,
+      "onnx_p50_ms": 0.0112
+    }
+  ]
+}

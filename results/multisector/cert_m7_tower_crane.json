@@ -135,5 +135,14 @@
       "max_wind_n": 5.79,
       "obstacle_contacts": 0
     }
-  ]
+  ],
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "alsi-ed25519-17ca6f57b5eb0123",
+    "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
+    "canonical_payload_sha256": "c5bb14e0d856fa530533b2ef3160f5c7d1bda56a33aab29b8fbad1db691e3584",
+    "signature_b64": "4oDonqnj1t2lOLuxJTyQ+ppWfHw8sH0xxo0oo7TCHNGWPKYpd16+BGrQw7WGgnzON+8SaG1CbAnZxvVu0mUFCg==",
+    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
+  }
 }
