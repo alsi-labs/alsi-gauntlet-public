@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -17,9 +18,30 @@ FORBIDDEN_SECRET_PATTERNS = [
     re.compile(r"\bhf_[A-Za-z0-9]{20,}\b"),
     re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
     re.compile(r"BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"),
-    re.compile(r"[REDACTED_PERSONAL_EMAIL]", re.IGNORECASE),
-    re.compile(r"[REDACTED_PERSONAL_EMAIL]", re.IGNORECASE),
 ]
+
+# SHA-256 digests of blocked personal email addresses (never stored in plaintext)
+BLOCKED_EMAIL_SHA256S = {
+    "88c1d9f1325b95b037b4ee830365e686068b2b267cd40292f3376f89fb98293c",
+    "a9c6345f3c5d29c144486108a8d6fa69dc5c38ad965f5e75d7e6c2fb067267fa",
+}
+
+BLOCKED_PERSONAL_EMAIL_DOMAINS = {
+    "gmail.com",
+    "proton.me",
+    "protonmail.com",
+    "yahoo.com",
+    "hotmail.com",
+    "outlook.com",
+}
+
+EMAIL_EXTRACT_RE = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\\?\.[A-Za-z]{2,})\b")
+HOST_HOME_PATH_RE = re.compile(r"(?:workspace/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+)")
+INTERNAL_AGENT_HANDLE_RE = re.compile(
+    r"(?<![A-Za-z0-9._%+-])@(?:automated_audit_verifier|independent_review_gate|failure_analysis_team[a-z0-9_-]*|locomotion_engineering_team|worker-[a-z0-9_-]+)"
+    r"|\b(?:automated_audit_verifier|independent_review_gate|failure_analysis_team|engineering_team)\b",
+    re.IGNORECASE,
+)
 
 
 class TestPublicReleaseIntegrity(unittest.TestCase):
@@ -43,31 +65,68 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
                 data = json.loads(jf.read_text(encoding="utf-8"))
                 self.assertIsInstance(data, (dict, list))
 
-    def test_zero_secrets_or_private_pii(self) -> None:
+    def test_zero_secrets_or_personal_emails(self) -> None:
         text_exts = {".md", ".json", ".txt", ".sh", ".py", ".yml", ".yaml", ".cff"}
         for fp in sorted(REPO_ROOT.rglob("*")):
-            if not fp.is_file() or ".git/" in str(fp) or fp == Path(__file__).resolve():
+            if not fp.is_file() or ".git/" in str(fp) or "__pycache__" in fp.parts:
                 continue
             if fp.suffix not in text_exts:
                 continue
+            rel = fp.relative_to(REPO_ROOT)
             content = fp.read_text(encoding="utf-8", errors="ignore")
-            for pat in FORBIDDEN_SECRET_PATTERNS:
-                self.assertIsNone(
-                    pat.search(content),
-                    msg=f"Forbidden pattern {pat.pattern} found in {fp.relative_to(REPO_ROOT)}",
+            if fp != Path(__file__).resolve():
+                for pat in FORBIDDEN_SECRET_PATTERNS:
+                    self.assertIsNone(
+                        pat.search(content),
+                        msg=f"Forbidden secret pattern {pat.pattern} found in {rel}",
+                    )
+            for m in EMAIL_EXTRACT_RE.finditer(content):
+                local_part = m.group(1).strip().lower()
+                domain_part = m.group(2).replace(r"\.", ".").strip().lower()
+                canonical = f"{local_part}@{domain_part}"
+                digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+                self.assertNotIn(
+                    digest,
+                    BLOCKED_EMAIL_SHA256S,
+                    msg=f"Blocked personal email hash matched in {rel}",
+                )
+                self.assertNotIn(
+                    domain_part,
+                    BLOCKED_PERSONAL_EMAIL_DOMAINS,
+                    msg=f"Personal email domain '{domain_part}' leaked in {rel}",
                 )
 
-    def test_zero_local_home_paths_outside_sealed_legacy_judge(self) -> None:
+    def test_zero_local_home_paths_anywhere(self) -> None:
+        text_exts = {".md", ".json", ".txt", ".sh", ".py", ".yml", ".yaml", ".cff"}
         for fp in sorted(REPO_ROOT.rglob("*")):
-            if not fp.is_file() or ".git/" in str(fp) or fp == Path(__file__).resolve():
+            if not fp.is_file() or ".git/" in str(fp) or "__pycache__" in fp.parts:
+                continue
+            if fp == Path(__file__).resolve():
+                continue
+            if fp.suffix not in text_exts:
                 continue
             rel = fp.relative_to(REPO_ROOT)
-            # judge/ files are immutable byte-for-byte under GAUNTLET_LOCK.sha256
-            if rel.parts and rel.parts[0] == "judge":
+            content = fp.read_text(encoding="utf-8", errors="ignore")
+            self.assertIsNone(
+                HOST_HOME_PATH_RE.search(content),
+                msg=f"Host home path leak detected in {rel}",
+            )
+
+    def test_zero_internal_agent_handles(self) -> None:
+        text_exts = {".md", ".json", ".txt", ".sh", ".py", ".yml", ".yaml", ".cff"}
+        for fp in sorted(REPO_ROOT.rglob("*")):
+            if not fp.is_file() or ".git/" in str(fp) or "__pycache__" in fp.parts:
                 continue
-            if fp.suffix in {".md", ".json", ".txt", ".sh", ".yml", ".yaml", ".cff"}:
-                content = fp.read_text(encoding="utf-8", errors="ignore")
-                self.assertNotIn("/workspace", content, msg=f"Local path leak in {rel}")
+            if fp == Path(__file__).resolve():
+                continue
+            if fp.suffix not in text_exts:
+                continue
+            rel = fp.relative_to(REPO_ROOT)
+            content = fp.read_text(encoding="utf-8", errors="ignore")
+            self.assertIsNone(
+                INTERNAL_AGENT_HANDLE_RE.search(content),
+                msg=f"Internal workflow handle leak detected in {rel}",
+            )
 
     def test_markdown_internal_links_resolve(self) -> None:
         for md in sorted(REPO_ROOT.glob("*.md")):
@@ -89,6 +148,7 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
             "REPRODUCIBILITY.md",
             "SECURITY.md",
             "CONTRIBUTING.md",
+            "CHANGELOG.md",
             "CITATION.cff",
             "Makefile",
             "LICENSE",

@@ -154,7 +154,7 @@ def main() -> int:
         help="Veredicto del ojo humano tras inspeccionar la tira con read_file.",
     )
     parser.add_argument("--visual-notes", default="", help="Observacion exacta de los 6 fotogramas.")
-    parser.add_argument("--independent_review_gate-ref", default="", help="Referencia de co-firma independent_review_gate.")
+    parser.add_argument("--independent-review-ref", default="", help="Referencia de co-firma independent_review_gate.")
     parser.add_argument("--out-cert", default="", help="Ruta de salida en reports/cert_*.json.")
     parser.add_argument("--lock-file", default=str(JUDGE_DIR / "GAUNTLET_LOCK.sha256"))
     args = parser.parse_args()
@@ -193,7 +193,7 @@ def main() -> int:
             "strip_sha256": sha256_file(strip_path),
             "verdict": args.visual_verdict,
             "human_eye_notes": args.visual_notes,
-            "reality_advocate_ref": args.reality_advocate_ref or None,
+            "independent_review_ref": args.independent_review_ref or None,
         },
         "eval_report_path": str(eval_path),
         "eval_report_sha256": sha256_file(eval_path),

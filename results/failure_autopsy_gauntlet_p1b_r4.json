@@ -2,7 +2,7 @@
   "schema_version": "alsi_gauntlet_v2_failure_autopsy_final_v1.0.0",
   "pilar": "P1B_E1E_VLA_OOD",
   "ronda": "RONDA_4_CIERRE_DEFINITIVO",
-  "autor": "failure_analysis_team",
+  "autor": "automated_audit_verifier",
   "idioma": "es",
   "generado_utc": "2026-12-20T02:36:00+00:00",
   "veredicto_oficial": {
@@ -19,9 +19,30 @@
         "fuente": "reports/eval_p1b_act_r2_long_50ep.json",
         "dataset": "aloha_e1e_vla_id_1100 (2.35 epocas, loss=0.033)",
         "passed": "7/50 (14.0%)",
-        "ood_compositional": {"pass": "4/25 (16.0%)", "r1": 6, "r2": 6, "r3": 5, "r4": 5, "wrong_grasp": 11, "distractor_lifted": 5},
-        "ood_openvocab": {"pass": "3/25 (12.0%)", "r1": 7, "r2": 5, "r3": 3, "r4": 3, "wrong_grasp": 12, "distractor_lifted": 9},
-        "stages": {"r1": 0.26, "r2": 0.22, "r3": 0.16, "r4": 0.16},
+        "ood_compositional": {
+          "pass": "4/25 (16.0%)",
+          "r1": 6,
+          "r2": 6,
+          "r3": 5,
+          "r4": 5,
+          "wrong_grasp": 11,
+          "distractor_lifted": 5
+        },
+        "ood_openvocab": {
+          "pass": "3/25 (12.0%)",
+          "r1": 7,
+          "r2": 5,
+          "r3": 3,
+          "r4": 3,
+          "wrong_grasp": 12,
+          "distractor_lifted": 9
+        },
+        "stages": {
+          "r1": 0.26,
+          "r2": 0.22,
+          "r3": 0.16,
+          "r4": 0.16
+        },
         "r0_clean_miss": 14,
         "r0_wrong_or_ddisp": 23,
         "r4_conversion_to_pass": "7/8 (87.5%)",
@@ -29,16 +50,40 @@
         "distractor_lifted_rate": 0.28,
         "physics_integrity_pass": true,
         "anti_cheat_pass": true,
-        "latency_ms": {"p50": 0.8158, "p95": 0.856}
+        "latency_ms": {
+          "p50": 0.8158,
+          "p95": 0.856
+        }
       },
       {
         "etiqueta": "ACT_R4_Wave1 (ResNet34 te_001)",
         "fuente": "reports/eval_p1b_r4_wave1_act_judge50.json",
         "dataset": "aloha_e1e_vla_id_2560 --clean-handoff (0.34 epocas, loss=0.050)",
         "passed": "3/50 (6.0%)",
-        "ood_compositional": {"pass": "2/25 (8.0%)", "r1": 8, "r2": 6, "r3": 2, "r4": 2, "wrong_grasp": 5, "distractor_lifted": 4},
-        "ood_openvocab": {"pass": "1/25 (4.0%)", "r1": 2, "r2": 2, "r3": 2, "r4": 2, "wrong_grasp": 11, "distractor_lifted": 7},
-        "stages": {"r1": 0.20, "r2": 0.16, "r3": 0.08, "r4": 0.08},
+        "ood_compositional": {
+          "pass": "2/25 (8.0%)",
+          "r1": 8,
+          "r2": 6,
+          "r3": 2,
+          "r4": 2,
+          "wrong_grasp": 5,
+          "distractor_lifted": 4
+        },
+        "ood_openvocab": {
+          "pass": "1/25 (4.0%)",
+          "r1": 2,
+          "r2": 2,
+          "r3": 2,
+          "r4": 2,
+          "wrong_grasp": 11,
+          "distractor_lifted": 7
+        },
+        "stages": {
+          "r1": 0.2,
+          "r2": 0.16,
+          "r3": 0.08,
+          "r4": 0.08
+        },
         "r0_clean_miss": 24,
         "r0_wrong_or_ddisp": 16,
         "r4_conversion_to_pass": "3/4 (75.0%)",
@@ -46,16 +91,40 @@
         "distractor_lifted_rate": 0.22,
         "physics_integrity_pass": true,
         "anti_cheat_pass": true,
-        "latency_ms": {"p50": 11.4687, "p95": 11.6517}
+        "latency_ms": {
+          "p50": 11.4687,
+          "p95": 11.6517
+        }
       },
       {
         "etiqueta": "SmolVLA_R4_Wave2_ExpertOnly (mejor r1/r2 y 0% distractor_lifted)",
         "fuente": "reports/eval_p1b_r4_w2_vla_exp_cut_judge50_judge50.json",
         "dataset": "aloha_e1e_vla_id_2560 --clean-handoff (0.29 epocas, bs=32, lr=1.5e-4, loss=0.020, n_act_15)",
         "passed": "1/50 (2.0%)",
-        "ood_compositional": {"pass": "0/25 (0.0%)", "r1": 8, "r2": 7, "r3": 1, "r4": 1, "wrong_grasp": 5, "distractor_lifted": 0},
-        "ood_openvocab": {"pass": "1/25 (4.0%)", "r1": 9, "r2": 8, "r3": 3, "r4": 3, "wrong_grasp": 4, "distractor_lifted": 0},
-        "stages": {"r1": 0.34, "r2": 0.30, "r3": 0.08, "r4": 0.08},
+        "ood_compositional": {
+          "pass": "0/25 (0.0%)",
+          "r1": 8,
+          "r2": 7,
+          "r3": 1,
+          "r4": 1,
+          "wrong_grasp": 5,
+          "distractor_lifted": 0
+        },
+        "ood_openvocab": {
+          "pass": "1/25 (4.0%)",
+          "r1": 9,
+          "r2": 8,
+          "r3": 3,
+          "r4": 3,
+          "wrong_grasp": 4,
+          "distractor_lifted": 0
+        },
+        "stages": {
+          "r1": 0.34,
+          "r2": 0.3,
+          "r3": 0.08,
+          "r4": 0.08
+        },
         "r0_clean_miss": 25,
         "r0_wrong_or_ddisp": 8,
         "r4_conversion_to_pass": "1/4 (25.0%: s=75231 PASS 202p; 3 near-misses r4=6p, 14p, 22p)",
@@ -63,12 +132,35 @@
         "distractor_lifted_rate": 0.0,
         "physics_integrity_pass": true,
         "anti_cheat_pass": true,
-        "latency_ms": {"p50": 2.8043, "p95": 212.6525},
+        "latency_ms": {
+          "p50": 2.8043,
+          "p95": 212.6525
+        },
         "episodios_destacados_r4": [
-          {"seed": 75231, "subtype": "ood_openvocab", "instruction": "Take the scarlet cube with the right gripper and hand it cleanly to the left gripper.", "result": "PASS (r4_consec=202, target_end_z=0.2474m, distractor_disp=0.000m)"},
-          {"seed": 75481, "subtype": "ood_compositional", "instruction": "Lift the green block with the right hand and pass it to the left arm.", "result": "NEAR_PASS (r4_consec=22/25, solto a 3 pasos del umbral, distractor_disp=0.000m)"},
-          {"seed": 75351, "subtype": "ood_openvocab", "instruction": "Select only the crimson cube, lift it with the right arm, and pass it to the left gripper.", "result": "NEAR_PASS (r4_consec=14/25, distractor_disp=0.000m)"},
-          {"seed": 75291, "subtype": "ood_openvocab", "instruction": "Take the orange cylinder with the right gripper and hand it cleanly to the left gripper.", "result": "NEAR_PASS (r4_consec=6/25, color completamente nuevo 'orange', distractor_disp=0.000m)"}
+          {
+            "seed": 75231,
+            "subtype": "ood_openvocab",
+            "instruction": "Take the scarlet cube with the right gripper and hand it cleanly to the left gripper.",
+            "result": "PASS (r4_consec=202, target_end_z=0.2474m, distractor_disp=0.000m)"
+          },
+          {
+            "seed": 75481,
+            "subtype": "ood_compositional",
+            "instruction": "Lift the green block with the right hand and pass it to the left arm.",
+            "result": "NEAR_PASS (r4_consec=22/25, solto a 3 pasos del umbral, distractor_disp=0.000m)"
+          },
+          {
+            "seed": 75351,
+            "subtype": "ood_openvocab",
+            "instruction": "Select only the crimson cube, lift it with the right arm, and pass it to the left gripper.",
+            "result": "NEAR_PASS (r4_consec=14/25, distractor_disp=0.000m)"
+          },
+          {
+            "seed": 75291,
+            "subtype": "ood_openvocab",
+            "instruction": "Take the orange cylinder with the right gripper and hand it cleanly to the left gripper.",
+            "result": "NEAR_PASS (r4_consec=6/25, color completamente nuevo 'orange', distractor_disp=0.000m)"
+          }
         ]
       },
       {
@@ -76,9 +168,30 @@
         "fuente": "reports/eval_p1b_vla_r2_expert_50ep.json",
         "dataset": "aloha_e1e_vla_id_1100 (0.91 epocas, loss=0.012)",
         "passed": "2/50 (4.0%)",
-        "ood_compositional": {"pass": "1/25 (4.0%)", "r1": 5, "r2": 3, "r3": 2, "r4": 2, "wrong_grasp": 9, "distractor_lifted": 3},
-        "ood_openvocab": {"pass": "1/25 (4.0%)", "r1": 10, "r2": 8, "r3": 2, "r4": 2, "wrong_grasp": 3, "distractor_lifted": 0},
-        "stages": {"r1": 0.30, "r2": 0.22, "r3": 0.08, "r4": 0.08},
+        "ood_compositional": {
+          "pass": "1/25 (4.0%)",
+          "r1": 5,
+          "r2": 3,
+          "r3": 2,
+          "r4": 2,
+          "wrong_grasp": 9,
+          "distractor_lifted": 3
+        },
+        "ood_openvocab": {
+          "pass": "1/25 (4.0%)",
+          "r1": 10,
+          "r2": 8,
+          "r3": 2,
+          "r4": 2,
+          "wrong_grasp": 3,
+          "distractor_lifted": 0
+        },
+        "stages": {
+          "r1": 0.3,
+          "r2": 0.22,
+          "r3": 0.08,
+          "r4": 0.08
+        },
         "r0_clean_miss": 24,
         "r0_wrong_or_ddisp": 11,
         "r4_conversion_to_pass": "2/4 (50.0%)",
@@ -86,26 +199,37 @@
         "distractor_lifted_rate": 0.06,
         "physics_integrity_pass": true,
         "anti_cheat_pass": true,
-        "latency_ms": {"p50": 3.7195, "p95": 3.903}
+        "latency_ms": {
+          "p50": 3.7195,
+          "p95": 3.903
+        }
       },
       {
         "etiqueta": "Diffusion_Policy_R1",
         "fuente": "models/p1b_prev_judges/eval_p1b_diffusion_judge50.json",
         "dataset": "aloha_e1e_vla_id_400",
         "passed": "0/50 (0.0%)",
-        "stages": {"r1": 0.0, "r2": 0.0, "r3": 0.0, "r4": 0.0},
+        "stages": {
+          "r1": 0.0,
+          "r2": 0.0,
+          "r3": 0.0,
+          "r4": 0.0
+        },
         "r0_clean_miss": 50,
         "wrong_object_grasp_rate": 0.0,
         "distractor_lifted_rate": 0.0,
         "physics_integrity_pass": true,
         "anti_cheat_pass": true,
-        "latency_ms": {"p50": 0.4069, "p95": 150.1419}
+        "latency_ms": {
+          "p50": 0.4069,
+          "p95": 150.1419
+        }
       }
     ]
   },
   "resumen_ejecucion_r4_bloque_3": {
     "dataset_r4": {
-      "s3_uri": "s3://alsi-gauntlet-v2-r4-tmp-286096041308-us-east-2/datasets/aloha_e1e_vla_id_2560.tar",
+      "s3_uri": "datasets/aloha_e1e_vla_id_2560.tar (archived)",
       "n_episodes": 2560,
       "n_frames": 1152000,
       "flag_calidad": "--clean-handoff (punto encuentro determinista +-4-5mm, hover 17.5cm)",
@@ -118,9 +242,25 @@
       "smolvla_lora_b1": "rc=1 en 52s ($0.07) por regex connector\\..* sobre SmolVLMSimpleMLP; diagnosticado en #1348 y corregido en #1349."
     },
     "ola_2_6usd99_100pct_smolvla_10_de_10_ok": {
-      "vla_exp_b1_b2": {"gpu_sm_pct": "96.1-97.7%", "vram_gb": "6.0-6.1", "steps": "10K (bs=32, 0.29 ep, loss=0.020)", "val16": "val_synth_ood=2/8, val_id=1/8 (n_act_25), distr_viol=6.25%", "judge50": "1/50 (2.0%), r1=34%, r2=30%, wrong=18%, dlift=0%"},
-      "vla_lora_b1_b2": {"gpu_sm_pct": "94.4-97.1%", "vram_gb": "5.4-5.5", "steps": "11K (bs=32, r=32 alpha=64, 0.29 ep, loss=0.023, regex fijo + auto-merge standalone OK)", "val16": "val_synth_ood=1/8, val_id=0/8 (n_act_15), distr_viol=18.75%"},
-      "vla_full_b1_b2": {"gpu_sm_pct": "97.5%", "vram_gb": "7.3", "steps": "10K desde 012000 (bs=24, lr=3e-5, 0.21 ep, loss=0.018)", "val16": "val_synth_ood=0/8, val_id=0/8 (n_act_15), distr_viol=6.25%"},
+      "vla_exp_b1_b2": {
+        "gpu_sm_pct": "96.1-97.7%",
+        "vram_gb": "6.0-6.1",
+        "steps": "10K (bs=32, 0.29 ep, loss=0.020)",
+        "val16": "val_synth_ood=2/8, val_id=1/8 (n_act_25), distr_viol=6.25%",
+        "judge50": "1/50 (2.0%), r1=34%, r2=30%, wrong=18%, dlift=0%"
+      },
+      "vla_lora_b1_b2": {
+        "gpu_sm_pct": "94.4-97.1%",
+        "vram_gb": "5.4-5.5",
+        "steps": "11K (bs=32, r=32 alpha=64, 0.29 ep, loss=0.023, regex fijo + auto-merge standalone OK)",
+        "val16": "val_synth_ood=1/8, val_id=0/8 (n_act_15), distr_viol=18.75%"
+      },
+      "vla_full_b1_b2": {
+        "gpu_sm_pct": "97.5%",
+        "vram_gb": "7.3",
+        "steps": "10K desde 012000 (bs=24, lr=3e-5, 0.21 ep, loss=0.018)",
+        "val16": "val_synth_ood=0/8, val_id=0/8 (n_act_15), distr_viol=6.25%"
+      },
       "decision_compuerta": "HARD_CUT_AFTER_STAGE1_VAL16 (ninguna rama alcanzo val_id>=3/8 AND val_synth_ood>=3/8 -> $13.01 ahorrados del tope $20.00 de Ola 2)"
     }
   },

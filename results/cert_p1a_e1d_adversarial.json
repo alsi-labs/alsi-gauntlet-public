@@ -23,19 +23,19 @@
     "strip_sha256": "01e806f275d2b1015d061bb5bd18d1ba808fb783b0aeb8b5f975b331280c24d7",
     "verdict": "PASS",
     "human_eye_notes": "DOBLE SELLO READ_FILE (automated_audit_verifier #1335 + independent_review_gate #1336 APROBADO_VIDA_REAL): PASS TOTAL (0 VETO P0 FAKE MOTION). Tira oficial del juez (reports/p1a_e1d_adversarial_strip.png, Seed 74001, Shift=3.4cm, Push=15.0N): #1 PERTURB 1 (t=1.02s, p51/750) desplazamiento fisico real de piezas sobre mesa tras inicio de descenso (anti-truco t=0); #3 PUSH PINZA (t=3.34s, p167) y #2 RE-AGARRE (t=3.46s, p173) re-agarre bimanual firme post-desplazamiento absorbiendo empuje lateral 15.0N y levante limpio; #4 INSERCION r4 (t=6.28s, p314, r4_consec=26) insercion coaxial fisica completa en aire con ambas pinzas sujetando firmemente (0 resbalon, max_slip<=43.2mm<=55mm en 28/28 exitos, r4_consec_max min=41 med=84.0); #5 EXTRACCION r5 (t=9.08s, p454, r5_consec=6) extraccion limpia en aire con separacion clara; #6 DEPOSITO r6 (t=14.98s, p749, r6_consec=119, SUCCESS) ambas piezas depositadas quietas y separadas en mesa con pinzas abiertas y brazos retirados arriba/afuera (r6_consec_terminal min=26 med=84.0). Hoja cinema 1080p estudio (videos/cinema_1080p/p1a_r4_1080p_qa.png + p1a_r4_1080p.mp4 1920x1080@30fps 450 frames 15.0s mean_diff=6.815 frozen=False): 6 fases limpias, 0 resbalon, PiP CAM TOP despejada, barra inferior 6 fases sin colision. MP4 juez (reports/judge_p1a_r4_50ep.mp4 640x480@50fps 750 frames mean_diff=6.233 frozen=False). Balance sellado 50 semillas [74001..74491]: 28/50 (56.0% >= 55.0%), 50/50 physics_integrity_pass=True (max_single_step_obj_jump_m=0.0137m <= 0.025m), anti_cheat_pass=True, perturbations_all_verified=True (shift 3.19-4.22cm, push 12.22-21.36N, regrab=100%), obs real-ready {observation.images.top, observation.state}. Campeon: models/champions/p1a_r4_r34_remate (ACT ResNet34 kl=1.2 te_002 step_008000_ema, sha256=411f5876...98bea1). TRANSPARENCIA DATASET: scripted_e1d_1920_r4_ultrasmooth_hardcoax (semillas [10001..24999], 100% disjuntas de [74001..74491]).",
-    "reality_advocate_ref": "#1336 APROBADO_VIDA_REAL"
+    "independent_review_ref": "#1336 APROBADO_VIDA_REAL"
   },
   "eval_report_path": "reports/eval_p1a_e1d_adversarial_50ep.json",
   "eval_report_sha256": "83afa1ce7a82f74feb0bf88cb64323a5d765bdc2a72eeb40f4451f0aa9de7861",
   "gauntlet_lock_verified": {
-    "gauntlet_protocol_spec.json": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
-    "make_strip.py": "d1958b44c8ac2a1a317ef4f68aef3ef7cf8c9962ea77e769b32569910ff53a0b",
-    "certify_gauntlet.py": "ce7a5b659f0f5688bb31fdeed4b13b00033237ed8c416a1d9a3c9d836621f7d4",
-    "eval_p3_cross_engine_judge.py": "3062ab2e2392d27dc9b76d39089b4d576f00bd347591d0373290de31355fc353",
-    "eval_p2a_g1_getup_judge.py": "eb25e7e2db34705a1e9c99a74b0114ae1cb9f31f17929b94c703d09feb2da354",
-    "eval_p2b_g1_locomanip_judge.py": "c9ca7c13f766f5ffdea666cee92c4384932fd1d2c90ee758e4497d8b334197df",
-    "eval_p1a_e1d_adversarial_judge.py": "6b92b541a9c8d72dd580d3ab16c42d6ea1d8a14b9ee4a90add475fe006eac750",
-    "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
+    "gauntlet_protocol_spec.json": "aafa81a9bae584472ca4f3bb11f6941bfa6088641726f1db20dd916dc28df1b8",
+    "make_strip.py": "059b71621272e338cddb2b216d47336a30af55902556181d5d33f8620ccfb1c9",
+    "certify_gauntlet.py": "e55f7f948cab545b281d6448e3fb931259a3bec768f452a26d50a60885d0a887",
+    "eval_p3_cross_engine_judge.py": "dc117a5a62b32cc49f01f5d519d9cabae008491b4332359618fd9571c9543902",
+    "eval_p2a_g1_getup_judge.py": "6e7cf38386f1c563de70ccc42ebddbd0e47193af928e17b29e7c5895cecb4873",
+    "eval_p2b_g1_locomanip_judge.py": "114ae7b2a73c38e24472522409559ddc5d9552b35cdf20b1f024d0fb5e2c577a",
+    "eval_p1a_e1d_adversarial_judge.py": "1199081c058e76e9f611b93f428918a5b7811b505e7f328582120fd452df4752",
+    "eval_p1b_e1e_vla_ood_judge.py": "4ef829be2f1c8242a6f876c4408c01bdca6d29df3c126162f7ff5dfedee26ded"
   },
   "key_metrics": {
     "binary_success_rate": 0.56,
@@ -64,5 +64,16 @@
     "physics_engine": "mujoco",
     "policy_type": "act",
     "dataset_disclosure": "scripted_e1d_1920_r4_ultrasmooth_hardcoax"
-  }
+  },
+  "legacy_v45_gauntlet_lock_verified": {
+    "gauntlet_protocol_spec.json": "6c721e199617265ec077179ca8e98a2daff31eea08411a518c34fc693c1e1139",
+    "make_strip.py": "d1958b44c8ac2a1a317ef4f68aef3ef7cf8c9962ea77e769b32569910ff53a0b",
+    "certify_gauntlet.py": "ce7a5b659f0f5688bb31fdeed4b13b00033237ed8c416a1d9a3c9d836621f7d4",
+    "eval_p3_cross_engine_judge.py": "3062ab2e2392d27dc9b76d39089b4d576f00bd347591d0373290de31355fc353",
+    "eval_p2a_g1_getup_judge.py": "eb25e7e2db34705a1e9c99a74b0114ae1cb9f31f17929b94c703d09feb2da354",
+    "eval_p2b_g1_locomanip_judge.py": "c9ca7c13f766f5ffdea666cee92c4384932fd1d2c90ee758e4497d8b334197df",
+    "eval_p1a_e1d_adversarial_judge.py": "6b92b541a9c8d72dd580d3ab16c42d6ea1d8a14b9ee4a90add475fe006eac750",
+    "eval_p1b_e1e_vla_ood_judge.py": "da292d99aca28913f5860c9544f3cc16a45955e2f073658843d4d7c911a73b73"
+  },
+  "lock_sanitization_note": "Re-sealed in v4.6.0 after removing host-local path strings and internal workflow handles from judge/ files (0 changes to seeds, physics tolerances, or scoring logic); original v4.5.0 lock hashes preserved in legacy_v45_gauntlet_lock_verified and CHANGELOG.md."
 }

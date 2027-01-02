@@ -3,13 +3,13 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "=== 1. Verifying judge/GAUNTLET_LOCK.sha256 (8/8 sealed files) ==="
+echo "=== 1. Verifying judge/GAUNTLET_LOCK.sha256 (8/8 v4.6.0 sanitized sealed files) ==="
 (cd "$ROOT/judge" && LC_ALL=C sha256sum -c GAUNTLET_LOCK.sha256)
 
 echo ""
-echo "=== 2. Cross-checking Legacy, Vanguard v3, Multisector Hub, Fleet Apex v4 & APEX v4.5 ==="
+echo "=== 2. Cross-checking Legacy, Vanguard v3, Multisector Hub, Fleet Apex v4, APEX v4.5 & Hygiene ==="
 python3 - "$ROOT" <<'PY'
-import hashlib, json, sys
+import hashlib, json, re, sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
@@ -21,12 +21,20 @@ for line in (root / "judge" / "GAUNTLET_LOCK.sha256").read_text(encoding="utf-8"
     digest, fname = line.split(None, 1)
     lock_map[fname.strip()] = digest.strip()
 
+# Hygiene check across all judge/ files
+host_path_re = re.compile(r"(?:workspace/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+)")
+for fname in lock_map:
+    jtxt = (root / "judge" / fname).read_text(encoding="utf-8")
+    assert not host_path_re.search(jtxt), f"Host path leak in judge/{fname}"
+
 certs = sorted((root / "results").glob("cert_*.json"))
 assert certs, "No Gauntlet v2 certificates found"
 checked_certs = 0
 checked_strips = 0
 for cp in certs:
-    data = json.loads(cp.read_text(encoding="utf-8"))
+    txt = cp.read_text(encoding="utf-8")
+    assert not host_path_re.search(txt), f"Host path leak in {cp.name}"
+    data = json.loads(txt)
     emb = data.get("gauntlet_lock_verified")
     if isinstance(emb, dict):
         for k, v in emb.items():
@@ -80,7 +88,7 @@ f4_certs = sorted(f4_dir.glob("cert_s*.json"))
 assert len(f4_certs) == 16, f"Expected 16 Fleet v4 certs, got {len(f4_certs)}"
 for cp in f4_certs:
     txt = cp.read_text(encoding="utf-8")
-    assert "workspace/" not in txt and "/Users/" not in txt, f"Local path leak in {cp.name}"
+    assert not host_path_re.search(txt), f"Local path leak in {cp.name}"
 
 # Verify Fleet v4 evidence strip hashes
 ev4_checked = 0
@@ -103,14 +111,14 @@ if f45_lock.is_file():
     f45_entries = len([ln for ln in f45_lock.read_text(encoding="utf-8").splitlines() if ln.strip()])
 for cp in sorted(f45_dir.glob("*.json")):
     txt = cp.read_text(encoding="utf-8")
-    assert "workspace/" not in txt and "/Users/" not in txt, f"Local path leak in fortress_v45/{cp.name}"
+    assert not host_path_re.search(txt), f"Local path leak in fortress_v45/{cp.name}"
 
 # License audit privacy check
 lic_txt = (ms_dir / "LICENSE_AUDIT_MULTISECTOR_PUBLIC.json").read_text(encoding="utf-8")
-assert "workspace/" not in lic_txt and "/Users/" not in lic_txt
+assert not host_path_re.search(lic_txt)
 
 print(
-    f"ALL CHECKS PASSED: 8/8 Gauntlet locks ({checked_certs} certs, {checked_strips} strips), "
+    f"ALL CHECKS PASSED: 8/8 Gauntlet v4.6.0 locks ({checked_certs} certs, {checked_strips} strips), "
     f"3/3 Vanguard v3 (5 locks), 8/8 Multisector ({ms_lock_total} locks), "
     f"16/16 Fleet Apex v4 (8 locks, {ev4_checked} strips SHA-256 MATCH), "
     f"Fortress v4.5 ({f45_entries} lock entries), 0 local path leaks."

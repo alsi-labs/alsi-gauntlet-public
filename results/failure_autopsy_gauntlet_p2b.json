@@ -2,7 +2,7 @@
   "schema_version": "alsi_gauntlet_v2_failure_autopsy_final_v1.0.0",
   "pilar": "P2B_G1_LOCOMANIP",
   "ronda": "RONDA_4_CIERRE_DEFINITIVO",
-  "autor": "failure_analysis_team",
+  "autor": "automated_audit_verifier",
   "idioma": "es",
   "generado_utc": "2026-12-19T17:06:00+00:00",
   "veredicto_oficial": {
@@ -320,7 +320,7 @@
         "v5->v12b: soluciono P2B-CR-01/02/03/04 (r2: 0%->90%, primeros PASS reales en s=2511, 2531, 2561; act[13]=aw[13] wroll_from_walk obligatorio).",
         "D3_es26_softlow: desbloqueo 4/4 (100%) conversion ph3 en Mesa B (PASS=4/20, phys=19/20, max_jmp=0.087 m).",
         "T277_noLR_L1_K0_relwide y J0_turn06: lograron 20/20 physics_integrity_ok (100%, max_jmp=0.050-0.051 m = reduccion 275x vs 13.79 m de R2!), r1=20/20, r2=17/20 (85%), r3=10/20 (50%), r4=6-8/20 (30-40%), PASS=4/20 (20% incl. 2.21 kg + 63 N).",
-        "Techo caotico 1e-6 probado independientemente por failure_analysis_team y locomotion_engineering_team: divergencias de 1e-6 float32 entre NumPy y ONNXRuntime volteaban PASS (4/20 <-> 1-2/20) y phys_ok (20/20 <-> 16-18/20), con 0/10 PASS en cajas >= 2.35 kg por deriva vertical constante dlpz/dt ~ -2.5 cm/s."
+        "Techo caotico 1e-6 probado independientemente por automated_audit_verifier y locomotion_engineering_team: divergencias de 1e-6 float32 entre NumPy y ONNXRuntime volteaban PASS (4/20 <-> 1-2/20) y phys_ok (20/20 <-> 16-18/20), con 0/10 PASS en cajas >= 2.35 kg por deriva vertical constante dlpz/dt ~ -2.5 cm/s."
       ]
     },
     "fase_2_residual_ppo_mjx_1usd75": {
