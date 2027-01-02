@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SO101_DIR = REPO_ROOT / "hardware" / "so101"
@@ -274,6 +277,194 @@ class TestSO101PhysicalDriver(unittest.TestCase):
             d = json.loads(p1.read_text(encoding="utf-8"))
             self.assertEqual(d["task_counts"], {"T0": 17, "T1": 17, "T2": 16})
             self.assertEqual(d["lighting_counts"], {"studio_nominal": 25, "side_natural": 25})
+
+    @staticmethod
+    def _fake_onnxruntime_module() -> Any:
+        class _FakeNode:
+            def __init__(self, name: str, shape: List[int]) -> None:
+                self.name = name
+                self.shape = shape
+
+        class _FakeSessionOptions:
+            intra_op_num_threads: int = 1
+            inter_op_num_threads: int = 1
+
+        class _FakeInferenceSession:
+            def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+                pass
+
+            def get_inputs(self) -> List[_FakeNode]:
+                return [_FakeNode("obs", [1, drv.EXPECTED_OBS_DIM])]
+
+            def get_outputs(self) -> List[_FakeNode]:
+                return [_FakeNode("action", [1, drv.EXPECTED_ACT_DIM])]
+
+            def run(self, _out_names: Any, _feed: Dict[str, Any]) -> List[np.ndarray]:
+                return [np.zeros((1, drv.EXPECTED_ACT_DIM), dtype=np.float32)]
+
+        mod = types.ModuleType("onnxruntime")
+        mod.SessionOptions = _FakeSessionOptions  # type: ignore[attr-defined]
+        mod.InferenceSession = _FakeInferenceSession  # type: ignore[attr-defined]
+        return mod
+
+    def test_default_230_steps_non_null_outcomes_and_jsonl_append(self) -> None:
+        args_default = drv.build_arg_parser().parse_args([])
+        self.assertEqual(args_default.steps_per_ep, 230)
+        self.assertEqual(args_default.fps, 30.0)
+
+        fake_ort = self._fake_onnxruntime_module()
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            dummy_onnx = td_path / "dummy_s07.onnx"
+            dummy_onnx.write_bytes(b"mock-onnx-bytes")
+            plan_path = td_path / "plan3.json"
+            plan_mod.main(["--seed", "20270108", "--episodes", "3", "--out", str(plan_path)])
+            plan_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+            jsonl_path = td_path / "stream.jsonl"
+
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}):
+                rc1 = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "2",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(td_path / "run1"),
+                    "--out-jsonl", str(jsonl_path),
+                ])
+                self.assertEqual(rc1, 0)
+                lines1 = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                self.assertEqual(len(lines1), 2)
+                for rec in lines1:
+                    self.assertEqual(rec["steps_executed"], 230)
+                    self.assertIn(rec["recorded_outcome"], ("success", "fail", "abort"))
+                    self.assertIsNotNone(rec["recorded_outcome"])
+                    self.assertIn("started_at_utc", rec)
+                    self.assertIn("ended_at_utc", rec)
+                    self.assertIn("plan_entry", rec)
+                    self.assertIn(rec["plan_entry"]["task_id"], ("T0", "T1", "T2"))
+                    self.assertIn(rec["plan_entry"]["lighting_condition"], ("studio_nominal", "side_natural"))
+
+                summary1 = json.loads((td_path / "run1" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+                self.assertEqual(summary1["steps_per_ep"], 230)
+                self.assertEqual(summary1["control_hz"], 30.0)
+                self.assertEqual(summary1["eval_plan_sha256"], plan_sha)
+
+                # Second run appends to the same JSONL without overwriting previous lines
+                rc2 = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "3",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(td_path / "run2"),
+                    "--out-jsonl", str(jsonl_path),
+                ])
+                self.assertEqual(rc2, 0)
+                lines2 = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                self.assertEqual(len(lines2), 5)
+                # Deterministic mock outcomes for identical plan + seed
+                self.assertEqual(lines2[2]["recorded_outcome"], lines1[0]["recorded_outcome"])
+                self.assertEqual(lines2[3]["recorded_outcome"], lines1[1]["recorded_outcome"])
+
+    def test_preregistration_hash_mismatch_and_out_of_plan_rejected(self) -> None:
+        fake_ort = self._fake_onnxruntime_module()
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            dummy_onnx = td_path / "dummy_s07.onnx"
+            dummy_onnx.write_bytes(b"mock-onnx-bytes")
+            plan_path = td_path / "plan3.json"
+            plan_mod.main(["--seed", "20270108", "--episodes", "3", "--out", str(plan_path)])
+            good_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+            bad_sha = "0" * 64
+
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}):
+                with self.assertRaises(SystemExit) as ctx_bad:
+                    drv.main([
+                        "--mock-hardware",
+                        "--onnx", str(dummy_onnx),
+                        "--eval-plan", str(plan_path),
+                        "--eval-plan-sha256", bad_sha,
+                        "--episodes", "3",
+                        "--outcome-mode", "auto",
+                    ])
+                self.assertNotEqual(ctx_bad.exception.code, 0)
+
+                with self.assertRaises(SystemExit) as ctx_over:
+                    drv.main([
+                        "--mock-hardware",
+                        "--onnx", str(dummy_onnx),
+                        "--eval-plan", str(plan_path),
+                        "--eval-plan-sha256", good_sha,
+                        "--episodes", "4",
+                        "--outcome-mode", "auto",
+                    ])
+                self.assertNotEqual(ctx_over.exception.code, 0)
+
+    def test_operator_mode_outcomes_file_and_wilson_formula_with_aborted(self) -> None:
+        fake_ort = self._fake_onnxruntime_module()
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            dummy_onnx = td_path / "dummy_s07.onnx"
+            dummy_onnx.write_bytes(b"mock-onnx-bytes")
+            outcomes_path = td_path / "outcomes.json"
+            outcomes_path.write_text(
+                json.dumps({
+                    "1": {"recorded_outcome": "success", "note": "clean_handover"},
+                    "2": {"recorded_outcome": "fail", "note": "F1_GRASP_MISS"},
+                    "3": {"recorded_outcome": "abort", "note": "F6_HARDWARE_FAULT_OR_ESTOP"},
+                    "4": {"recorded_outcome": "success", "note": "ok"},
+                }),
+                encoding="utf-8",
+            )
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}):
+                rc = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--episodes", "4",
+                    "--steps-per-ep", "5",
+                    "--outcome-mode", "operator",
+                    "--outcomes-file", str(outcomes_path),
+                    "--out-dir", str(td_path / "op_out"),
+                ])
+                self.assertEqual(rc, 0)
+            rep = json.loads((td_path / "op_out" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            s = rep["summary"]
+            self.assertEqual(s["successes"], 2)
+            self.assertEqual(s["failed"], 1)
+            self.assertEqual(s["aborted"], 1)
+            self.assertEqual(s["total"], 4)  # Aborted included in denominator
+            self.assertAlmostEqual(s["success_rate"], 0.5, places=6)
+
+            # Exact Wilson 95% CI verification (z = 1.959963984540054)
+            lo, hi = drv.wilson_ci_95(2, 4)
+            z = 1.959963984540054
+            denom = 1.0 + (z * z) / 4.0
+            center = (0.5 + (z * z) / 8.0) / denom
+            half = (z * ((0.25 + (z * z) / 16.0) / 4.0) ** 0.5) / denom
+            self.assertAlmostEqual(lo, max(0.0, center - half), places=9)
+            self.assertAlmostEqual(hi, min(1.0, center + half), places=9)
+            self.assertEqual(s["wilson_ci95"], [round(lo, 6), round(hi, 6)])
+
+            # Interactive operator prompt injection check
+            answers = iter(["success", "clean", "abort", "operator_stop"])
+            args = drv.build_arg_parser().parse_args([
+                "--mock-hardware",
+                "--onnx", str(dummy_onnx),
+                "--episodes", "2",
+                "--steps-per-ep", "3",
+                "--outcome-mode", "operator",
+                "--out-dir", str(td_path / "prompt_out"),
+            ])
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}):
+                rc_p = drv.run_bridge(args, input_fn=lambda _prompt: next(answers))
+                self.assertEqual(rc_p, 0)
+            rep_p = json.loads((td_path / "prompt_out" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep_p["summary"]["successes"], 1)
+            self.assertEqual(rep_p["summary"]["aborted"], 1)
+            self.assertEqual(rep_p["summary"]["total"], 2)
 
 
 if __name__ == "__main__":

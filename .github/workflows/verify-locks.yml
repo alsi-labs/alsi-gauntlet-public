@@ -66,6 +66,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends libosmesa6 libgl1
           python3 -m pip install --no-cache-dir numpy==2.6.0 pillow==12.3.0 pyyaml==6.0.2 mujoco==4.2.0 onnxruntime==1.32.0
 
+      - name: Run SO-101 physical driver mock-hardware & pre-registration tests
+        run: python3 -m unittest tests/test_so101_physical_driver.py -v
+
       - name: Reproduce S01 (Unitree G1 P2B Heavy-Box Loco-Manipulation) — 5 OOD episodes
         env:
           OMP_NUM_THREADS: "1"

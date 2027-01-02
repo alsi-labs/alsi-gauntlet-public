@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -44,7 +45,7 @@ from collections import deque
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -52,7 +53,10 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import numpy as np
 
-# Exact S07 ONNX contract (single source of truth)
+# Exact S07 ONNX & simulation episode contract (single source of truth)
+DEFAULT_S07_STEPS_PER_EP: int = 230  # Verified in repro/run_suite.py & d3_so101_multitask_env.py
+DEFAULT_CONTROL_HZ: float = 30.0     # Verified CONTROL_FPS = 30.0 in d3_so101_multitask_env.py
+VALID_RECORDED_OUTCOMES: Tuple[str, ...] = ("success", "fail", "abort")
 IMG_H: int = 32
 IMG_W: int = 40
 N_CAMS: int = 3
@@ -679,6 +683,57 @@ class PhysicalSO101HardwareInterface:
             except Exception:
                 pass
 
+    def move_to_home_safely(
+        self,
+        max_steps: int = 60,
+        period_s: float = 1.0 / DEFAULT_CONTROL_HZ,
+        tol_rad: float = 0.03,
+    ) -> bool:
+        """Move both arms smoothly toward `SO101_HOME_RAD_12` at watchdog-limited speed."""
+        q_rad, comm_ok = self._read_raw_positions()
+        if not comm_ok:
+            self.disable_torque_safely()
+            return False
+        self.q = q_rad.astype(np.float32)
+        self.watchdog.reset(np.degrees(self.q))
+        if self.dry_run or not self.torque_enabled:
+            self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+            return True
+
+        home_rad = SO101_HOME_RAD_12.astype(np.float32)
+        last_dt_ms = 0.0
+        for _ in range(int(max_steps)):
+            t0 = time.perf_counter()
+            q_now, ok_pos = self._read_raw_positions()
+            l_ld, l_tp, l_cu, l_vt, ok_l = self.left_bus.read_health_6()
+            r_ld, r_tp, r_cu, r_vt, ok_r = self.right_bus.read_health_6()
+            all_v = [v for v in (l_vt + r_vt) if v > 0.0]
+            health = ServoHealthSnapshot(
+                load_pct=l_ld + r_ld,
+                temp_c=l_tp + r_tp,
+                current_ma=l_cu + r_cu,
+                voltage_v=float(np.mean(all_v)) if all_v else 0.0,
+                min_bus_voltage_v=float(np.min(all_v)) if all_v else 0.0,
+                comm_ok=bool(ok_pos and ok_l and ok_r),
+                camera_fresh_ok=True,
+                loop_dt_ms=last_dt_ms,
+            )
+            self.q = q_now.astype(np.float32)
+            if float(np.max(np.abs(self.q.astype(np.float64) - SO101_HOME_RAD_12))) <= tol_rad:
+                break
+            _, _, trip = self.step_with_watchdog(home_rad, health)
+            if trip:
+                return False
+            elapsed = time.perf_counter() - t0
+            last_dt_ms = elapsed * 1000.0
+            if elapsed < period_s:
+                time.sleep(period_s - elapsed)
+
+        q_final, _ = self._read_raw_positions()
+        self.q = q_final.astype(np.float32)
+        self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+        return True
+
     def close(self) -> None:
         self.disable_torque_safely()
         self.left_bus.close()
@@ -748,6 +803,36 @@ class MockSO101HardwareInterface:
     def disable_torque_safely(self) -> None:
         self.torque_enabled = False
 
+    def move_to_home_safely(
+        self,
+        max_steps: int = 60,
+        period_s: float = 1.0 / DEFAULT_CONTROL_HZ,
+        tol_rad: float = 0.03,
+    ) -> bool:
+        """Instant in-memory speed-limited return to `SO101_HOME_RAD_12` for mock hardware."""
+        del period_s
+        self.watchdog.reset(np.degrees(self.q))
+        if not self.dry_run and self.torque_enabled:
+            home_rad = SO101_HOME_RAD_12.astype(np.float32)
+            health = ServoHealthSnapshot(
+                load_pct=[12.0] * EXPECTED_ACT_DIM,
+                temp_c=[34.0] * EXPECTED_ACT_DIM,
+                current_ma=[180.0] * EXPECTED_ACT_DIM,
+                voltage_v=self.voltage_v,
+                min_bus_voltage_v=self.voltage_v - 0.05,
+                comm_ok=True,
+                camera_fresh_ok=True,
+                loop_dt_ms=5.0,
+            )
+            for _ in range(int(max_steps)):
+                if float(np.max(np.abs(self.q.astype(np.float64) - SO101_HOME_RAD_12))) <= tol_rad:
+                    break
+                _, _, trip = self.step_with_watchdog(home_rad, health)
+                if trip:
+                    return False
+        self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+        return True
+
     def close(self) -> None:
         self.disable_torque_safely()
 
@@ -790,7 +875,191 @@ def build_watchdog_limits(args: argparse.Namespace) -> WatchdogLimits:
     )
 
 
-def run_bridge(args: argparse.Namespace) -> int:
+def wilson_ci_95(successes: int, total: int, z: float = 1.959963984540054) -> Tuple[float, float]:
+    """Compute exact 95% Wilson score confidence interval for `successes / total`."""
+    if total <= 0:
+        return (0.0, 0.0)
+    if not (0 <= successes <= total):
+        raise ValueError(f"successes ({successes}) must be in 0..total ({total})")
+    p = float(successes) / float(total)
+    z2 = z * z
+    denom = 1.0 + z2 / float(total)
+    center = (p + z2 / (2.0 * float(total))) / denom
+    half = (z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * float(total))) / float(total))) / denom
+    return (max(0.0, center - half), min(1.0, center + half))
+
+
+def compute_outcome_summary(episodes: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Summarize episode outcomes including aborted trials in the denominator."""
+    total = len(episodes)
+    successes = sum(1 for e in episodes if e.get("recorded_outcome") == "success")
+    failed = sum(1 for e in episodes if e.get("recorded_outcome") == "fail")
+    aborted = sum(1 for e in episodes if e.get("recorded_outcome") == "abort")
+    if successes + failed + aborted != total:
+        raise ValueError("All episodes must have recorded_outcome in ('success', 'fail', 'abort').")
+    ci_lo, ci_hi = wilson_ci_95(successes, total)
+    rate = (float(successes) / float(total)) if total > 0 else 0.0
+    return {
+        "successes": int(successes),
+        "failed": int(failed),
+        "aborted": int(aborted),
+        "total": int(total),
+        "success_rate": round(rate, 6),
+        "success_rate_pct": round(100.0 * rate, 2),
+        "wilson_ci95": [round(ci_lo, 6), round(ci_hi, 6)],
+        "wilson_ci95_pct": [round(100.0 * ci_lo, 2), round(100.0 * ci_hi, 2)],
+    }
+
+
+def _deterministic_mock_outcome(ep_seed: int, task_id: int, estop_tripped: bool) -> Tuple[str, str]:
+    if estop_tripped:
+        return "abort", "mock_auto_watchdog_or_estop_abort"
+    digest = hashlib.sha256(f"{int(ep_seed)}:{int(task_id)}".encode("utf-8")).digest()
+    outcome = "success" if (digest[0] % 10) < 8 else "fail"
+    return outcome, f"mock_auto_deterministic(seed={int(ep_seed)})"
+
+
+def _normalize_outcome(raw: str) -> str:
+    val = str(raw or "").strip().lower()
+    aliases = {"s": "success", "pass": "success", "fail": "fail", "f": "fail", "a": "abort"}
+    val = aliases.get(val, val)
+    if val not in VALID_RECORDED_OUTCOMES:
+        raise ValueError(f"Invalid recorded_outcome '{raw}'; expected one of {VALID_RECORDED_OUTCOMES}")
+    return val
+
+
+def _load_outcomes_file(path_str: str) -> Dict[int, Tuple[str, str]]:
+    p = Path(path_str).expanduser().resolve()
+    if not p.is_file():
+        raise FileNotFoundError(f"Outcomes file not found: {p}")
+    raw_text = p.read_text(encoding="utf-8").strip()
+    if not raw_text:
+        raise ValueError(f"Outcomes file is empty: {p}")
+
+    out_map: Dict[int, Tuple[str, str]] = {}
+    if p.suffix.lower() == ".jsonl":
+        for line_no, ln in enumerate(raw_text.splitlines(), start=1):
+            ln = ln.strip()
+            if not ln:
+                continue
+            item = json.loads(ln)
+            ep = int(item.get("episode", line_no))
+            oc = _normalize_outcome(item.get("recorded_outcome") or item.get("outcome") or "")
+            note = str(item.get("note") or item.get("failure_code") or "")
+            out_map[ep] = (oc, note)
+        return out_map
+
+    data = json.loads(raw_text)
+    if isinstance(data, dict):
+        if isinstance(data.get("episodes"), list):
+            data = data["episodes"]
+        else:
+            for k, v in data.items():
+                ep = int(k)
+                if isinstance(v, dict):
+                    oc = _normalize_outcome(v.get("recorded_outcome") or v.get("outcome") or "")
+                    note = str(v.get("note") or v.get("failure_code") or "")
+                else:
+                    oc = _normalize_outcome(str(v))
+                    note = ""
+                out_map[ep] = (oc, note)
+            return out_map
+    if isinstance(data, list):
+        for idx, item in enumerate(data, start=1):
+            if isinstance(item, dict):
+                ep = int(item.get("episode", idx))
+                oc = _normalize_outcome(item.get("recorded_outcome") or item.get("outcome") or "")
+                note = str(item.get("note") or item.get("failure_code") or "")
+            else:
+                ep = idx
+                oc = _normalize_outcome(str(item))
+                note = ""
+            out_map[ep] = (oc, note)
+        return out_map
+    raise ValueError(f"Unsupported outcomes file structure in {p}")
+
+
+def _prompt_operator_outcome(
+    ep_num: int,
+    task_id: str,
+    lighting: Optional[str],
+    default_abort: bool,
+    input_fn: Callable[[str], str],
+) -> Tuple[str, str]:
+    hint = " [default=abort]" if default_abort else ""
+    while True:
+        try:
+            ans = input_fn(f"[Episode {ep_num} | {task_id} | {lighting or 'unplanned'}] Outcome (success/fail/abort){hint}: ")
+        except EOFError as exc:
+            raise RuntimeError("Non-interactive stdin in --outcome-mode operator; pass --outcomes-file.") from exc
+        if not ans.strip() and default_abort:
+            outcome = "abort"
+            break
+        try:
+            outcome = _normalize_outcome(ans)
+            break
+        except ValueError as err:
+            print(f"Invalid input: {err}", file=sys.stderr)
+    try:
+        note = input_fn(f"[Episode {ep_num}] Optional note (e.g. F1_GRASP_MISS): ").strip()
+    except EOFError:
+        note = ""
+    return outcome, note
+
+
+def _load_and_verify_eval_plan(
+    plan_path_str: str,
+    expected_sha256: str,
+    requested_episodes: Optional[int],
+) -> Tuple[List[Dict[str, Any]], str]:
+    if not plan_path_str:
+        if expected_sha256:
+            raise SystemExit("--eval-plan-sha256 requires --eval-plan.")
+        return [], ""
+    pp = Path(plan_path_str).expanduser().resolve()
+    if not pp.is_file():
+        raise SystemExit(f"Pre-registered eval plan not found: {pp}")
+    actual_sha = hashlib.sha256(pp.read_bytes()).hexdigest().lower()
+    exp_sha = str(expected_sha256 or "").strip().lower()
+    if not exp_sha:
+        raise SystemExit("--eval-plan-sha256 is required when --eval-plan is specified.")
+    if not hmac.compare_digest(actual_sha, exp_sha):
+        raise SystemExit(
+            f"Pre-registration SHA-256 mismatch for {pp.name}: expected={exp_sha}, actual={actual_sha}"
+        )
+
+    plan_data = json.loads(pp.read_text(encoding="utf-8"))
+    all_eps = list(plan_data.get("episodes", []))
+    if not all_eps:
+        raise SystemExit(f"Eval plan {pp.name} contains no episodes.")
+    n_run = len(all_eps) if requested_episodes is None else int(requested_episodes)
+    if n_run <= 0:
+        raise SystemExit(f"--episodes must be >= 1, got {n_run}")
+    if n_run > len(all_eps):
+        raise SystemExit(
+            f"Refusing to run {n_run} episodes: eval plan {pp.name} only contains {len(all_eps)} pre-registered episodes."
+        )
+    selected = all_eps[:n_run]
+    for idx, ep in enumerate(selected, start=1):
+        if int(ep.get("episode", -1)) != idx:
+            raise SystemExit(f"Eval plan episode sequence mismatch at index {idx}: got episode={ep.get('episode')}")
+        if "task_id_num" not in ep or "task_id" not in ep or "lighting_condition" not in ep:
+            raise SystemExit(f"Eval plan entry {idx} missing required task/lighting metadata.")
+    return selected, actual_sha
+
+
+def _append_jsonl_record(jsonl_path: Path, record: Dict[str, Any]) -> None:
+    jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+    with jsonl_path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def run_bridge(
+    args: argparse.Namespace,
+    input_fn: Callable[[str], str] = input,
+) -> int:
     # Utility mode: scan or reassign STS3215 servo IDs
     if args.scan_servos or args.assign_id:
         bus = FeetechSTS3215ArmBus(port=args.utility_port, arm_name="utility", baudrate=args.baudrate)
@@ -806,6 +1075,30 @@ def run_bridge(args: argparse.Namespace) -> int:
         finally:
             bus.close()
         return 0
+
+    eval_plan_path = str(getattr(args, "eval_plan", "") or getattr(args, "plan_json", "") or "")
+    eval_plan_sha_arg = str(getattr(args, "eval_plan_sha256", "") or "")
+    plan_episodes_list, plan_sha_verified = _load_and_verify_eval_plan(
+        eval_plan_path,
+        eval_plan_sha_arg,
+        args.episodes,
+    )
+    plan_episodes: Optional[List[Dict[str, Any]]] = plan_episodes_list if eval_plan_path else None
+    plan_sha: Optional[str] = plan_sha_verified or None
+    total_eps = len(plan_episodes) if plan_episodes is not None else int(args.episodes if args.episodes is not None else 5)
+    if total_eps <= 0:
+        raise SystemExit(f"--episodes must be >= 1, got {total_eps}")
+
+    outcome_mode = args.outcome_mode or ("auto" if args.mock_hardware else "operator")
+    outcomes_file_map: Optional[Dict[int, Tuple[str, str]]] = None
+    if getattr(args, "outcomes_file", ""):
+        outcomes_file_map = _load_outcomes_file(args.outcomes_file)
+        for ep_idx in range(total_eps):
+            ep_num = int(plan_episodes[ep_idx]["episode"]) if plan_episodes is not None else (ep_idx + 1)
+            if ep_num not in outcomes_file_map:
+                raise SystemExit(f"--outcomes-file is missing outcome for scheduled episode {ep_num}.")
+    elif outcome_mode == "auto" and not args.mock_hardware and not args.dry_run:
+        raise SystemExit("--outcome-mode auto on live physical hardware requires --outcomes-file or --mock-hardware.")
 
     import onnxruntime as ort
 
@@ -871,32 +1164,44 @@ def run_bridge(args: argparse.Namespace) -> int:
     signal.signal(signal.SIGINT, _handle_sig)
     signal.signal(signal.SIGTERM, _handle_sig)
 
-    plan_episodes: Optional[List[Dict[str, Any]]] = None
-    plan_sha: Optional[str] = None
-    if args.plan_json:
-        pp = Path(args.plan_json).expanduser().resolve()
-        plan_sha = hashlib.sha256(pp.read_bytes()).hexdigest()
-        plan_data = json.loads(pp.read_text(encoding="utf-8"))
-        plan_episodes = list(plan_data.get("episodes", []))[: args.episodes]
+    if getattr(args, "out_jsonl", ""):
+        jsonl_path = Path(args.out_jsonl).expanduser().resolve()
+    elif args.out_dir:
+        jsonl_path = (Path(args.out_dir).expanduser().resolve()) / "so101_physical_episodes.jsonl"
+    else:
+        jsonl_path = Path("so101_physical_episodes.jsonl").resolve()
 
     episodes_out: List[Dict[str, Any]] = []
     all_lat_ms: List[float] = []
     period_s = 1.0 / max(1.0, float(args.fps))
+    total_reset_s = 0.0
+    pending_reset_s = 0.0
+    operator_aborted_session = False
 
     hw.connect()
     try:
-        total_eps = len(plan_episodes) if plan_episodes is not None else int(args.episodes)
         for ep_idx in range(total_eps):
-            if estop_triggered:
+            if estop_triggered or operator_aborted_session:
                 break
             ep_plan = plan_episodes[ep_idx] if plan_episodes is not None else None
+            ep_num = int(ep_plan["episode"]) if ep_plan is not None else (ep_idx + 1)
             task_id = int(ep_plan["task_id_num"]) if ep_plan is not None else (ep_idx % 3)
+            ep_seed = int(ep_plan["seed"]) if (ep_plan is not None and ep_plan.get("seed") is not None) else int(args.seed_start + ep_idx * 10)
+            lighting_cond = ep_plan.get("lighting_condition") if ep_plan is not None else None
+
             watchdog.reset(np.degrees(hw.q))
             ep_lat: List[float] = []
             ep_alerts = 0
+            ep_wd_trips = 0
+            ep_estop = False
+            ep_estop_reason: Optional[str] = None
             last_dt_ms = 0.0
+            ep_started_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
             for _ in range(int(args.steps_per_ep)):
                 if estop_triggered or watchdog.tripped:
+                    ep_estop = True
+                    ep_estop_reason = estop_reason or watchdog.trip_reason or "ABORTED"
                     break
                 t_loop0 = time.perf_counter()
                 obs, health = hw.read_cameras_state_and_health(task_id=task_id, loop_dt_ms=last_dt_ms)
@@ -909,6 +1214,9 @@ def run_bridge(args: argparse.Namespace) -> int:
                 _, alerts, trip = hw.step_with_watchdog(raw_act, health)
                 ep_alerts += len(alerts)
                 if trip:
+                    ep_wd_trips += 1
+                    ep_estop = True
+                    ep_estop_reason = watchdog.trip_reason
                     estop_triggered = True
                     estop_reason = watchdog.trip_reason
                     break
@@ -917,24 +1225,104 @@ def run_bridge(args: argparse.Namespace) -> int:
                 if not args.mock_hardware and elapsed < period_s:
                     time.sleep(period_s - elapsed)
 
-            episodes_out.append({
-                "episode": ep_idx + 1,
+            ep_ended_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+            if outcomes_file_map is not None:
+                rec_outcome, rec_note = outcomes_file_map[ep_num]
+            elif outcome_mode == "operator":
+                rec_outcome, rec_note = _prompt_operator_outcome(
+                    ep_num=ep_num,
+                    task_id=f"T{task_id}",
+                    lighting=lighting_cond,
+                    default_abort=ep_estop,
+                    input_fn=input_fn,
+                )
+            else:
+                if args.mock_hardware:
+                    rec_outcome, rec_note = _deterministic_mock_outcome(ep_seed=ep_seed, task_id=task_id, estop_tripped=ep_estop)
+                else:
+                    rec_outcome = "abort" if ep_estop else "success"
+                    rec_note = "dry_run_auto" if args.dry_run else "auto"
+
+            plan_entry = (
+                {
+                    "episode": ep_num,
+                    "seed": ep_seed,
+                    "task_id": ep_plan["task_id"],
+                    "task_name": ep_plan.get("task_name", TASK_SPECS[task_id]["name"]),
+                    "lighting_condition": lighting_cond,
+                    "red_cube_pose": ep_plan.get("red_cube_pose"),
+                    "blue_cube_pose": ep_plan.get("blue_cube_pose"),
+                }
+                if ep_plan is not None
+                else {
+                    "episode": ep_num,
+                    "seed": ep_seed,
+                    "task_id": f"T{task_id}",
+                    "task_name": TASK_SPECS[task_id]["name"],
+                    "lighting_condition": None,
+                }
+            )
+
+            ep_record: Dict[str, Any] = {
+                "episode": ep_num,
+                "plan_entry": plan_entry,
                 "task_id": f"T{task_id}",
                 "task_name": TASK_SPECS[task_id]["name"],
+                "lighting_condition": lighting_cond,
+                "started_at_utc": ep_started_utc,
+                "ended_at_utc": ep_ended_utc,
                 "steps_executed": len(ep_lat),
                 "onnx_p50_ms": round(float(np.percentile(ep_lat, 50)), 4) if ep_lat else None,
                 "onnx_p95_ms": round(float(np.percentile(ep_lat, 95)), 4) if ep_lat else None,
                 "watchdog_alerts": ep_alerts,
-                "estop_triggered": bool(estop_triggered or watchdog.tripped),
-                "estop_reason": estop_reason or watchdog.trip_reason or None,
+                "watchdog_trips": ep_wd_trips,
+                "watchdog_tripped": bool(ep_wd_trips > 0),
+                "estop_triggered": bool(ep_estop),
+                "estop_reason": ep_estop_reason,
+                "recorded_outcome": rec_outcome,
+                "note": rec_note,
+                "reset_duration_s": pending_reset_s,
                 "mode": mode_tag,
                 "plan_seed": ep_plan.get("seed") if ep_plan else None,
-            })
+            }
+            episodes_out.append(ep_record)
+            _append_jsonl_record(jsonl_path, ep_record)
+
+            if ep_idx < (total_eps - 1) and not (estop_triggered or watchdog.tripped):
+                t_reset0 = time.perf_counter()
+                home_ok = hw.move_to_home_safely(period_s=period_s)
+                if not home_ok:
+                    estop_triggered = True
+                    estop_reason = watchdog.trip_reason or "HOME_RESET_FAILED"
+                    pending_reset_s = round(time.perf_counter() - t_reset0, 4)
+                    total_reset_s += pending_reset_s
+                    break
+                if not args.mock_hardware:
+                    next_ep = plan_episodes[ep_idx + 1] if plan_episodes is not None else None
+                    next_info = (
+                        f"ep {next_ep['episode']} ({next_ep['task_id']}, {next_ep['lighting_condition']}, "
+                        f"red={next_ep.get('red_cube_pose')}, blue={next_ep.get('blue_cube_pose')})"
+                        if next_ep is not None
+                        else f"ep {ep_idx + 2}"
+                    )
+                    try:
+                        reset_ans = input_fn(
+                            f"[Reset -> {next_info}] Arms at HOME. Confirm objects returned to initial pose "
+                            "(Press Enter to continue, or type 'abort' to stop): "
+                        ).strip().lower()
+                    except EOFError as exc:
+                        raise RuntimeError("Non-interactive stdin during inter-episode reset confirmation.") from exc
+                    if reset_ans in ("abort", "a"):
+                        operator_aborted_session = True
+                pending_reset_s = round(time.perf_counter() - t_reset0, 4)
+                total_reset_s += pending_reset_s
     finally:
         hw.close()
 
+    outcome_summary = compute_outcome_summary(episodes_out)
     report: Dict[str, Any] = {
-        "schema_version": "alsi_so101_physical_driver_v4.6.2",
+        "schema_version": "alsi_so101_physical_driver_v4.6.3",
         "trl_status": (
             "TRL 4 (Mock-Verified Software Bridge — NOT physical bench validation)"
             if args.mock_hardware
@@ -943,12 +1331,19 @@ def run_bridge(args: argparse.Namespace) -> int:
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "obs_dim": EXPECTED_OBS_DIM,
         "act_dim": EXPECTED_ACT_DIM,
+        "steps_per_ep": int(args.steps_per_ep),
+        "control_hz": float(args.fps),
         "voltage_profile": args.voltage_profile,
         "dry_run": bool(args.dry_run),
+        "outcome_mode": outcome_mode,
         "onnx_file": onnx_path.name,
         "onnx_sha256": onnx_sha,
+        "eval_plan_sha256": plan_sha,
         "plan_sha256": plan_sha,
+        "jsonl_path": str(jsonl_path),
         "episodes_run": len(episodes_out),
+        "total_reset_duration_s": round(total_reset_s, 4),
+        "summary": outcome_summary,
         "onnx_cpu_p50_ms": round(float(np.percentile(all_lat_ms, 50)), 4) if all_lat_ms else None,
         "onnx_cpu_p95_ms": round(float(np.percentile(all_lat_ms, 95)), 4) if all_lat_ms else None,
         "torque_disabled_on_exit": not hw.torque_enabled,
@@ -980,10 +1375,29 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cam-wrist-left", default="2", help="Left wrist UVC camera index or path.")
     parser.add_argument("--cam-wrist-right", default="4", help="Right wrist UVC camera index or path.")
     parser.add_argument("--calibration-json", default="", help="Optional so101_calibration.json (zero ticks + WB gains).")
-    parser.add_argument("--plan-json", default="", help="Optional pre-locked physical_eval_plan_50ep.json.")
-    parser.add_argument("--episodes", type=int, default=5, help="Episodes to execute (default 5 for smoke test; 50 for TRL-5 gate).")
-    parser.add_argument("--steps-per-ep", type=int, default=30)
-    parser.add_argument("--fps", type=float, default=30.0)
+    parser.add_argument("--eval-plan", default="", help="Pre-registered eval plan JSON (e.g. physical_eval_plan_50ep.json).")
+    parser.add_argument("--eval-plan-sha256", default="", help="Expected SHA-256 hex digest of --eval-plan (fail-closed lock).")
+    parser.add_argument("--plan-json", default="", help="Deprecated alias for --eval-plan.")
+    parser.add_argument(
+        "--episodes",
+        type=int,
+        default=None,
+        help="Episodes to execute (defaults to all episodes in --eval-plan, or 5 without --eval-plan).",
+    )
+    parser.add_argument(
+        "--steps-per-ep",
+        type=int,
+        default=DEFAULT_S07_STEPS_PER_EP,
+        help="Control steps per episode (default 230 matching S07 MuJoCo simulation at 30 Hz).",
+    )
+    parser.add_argument("--fps", type=float, default=DEFAULT_CONTROL_HZ, help="Control loop rate in Hz (default 30.0 Hz matching S07).")
+    parser.add_argument(
+        "--outcome-mode",
+        choices=("operator", "auto"),
+        default=None,
+        help="Episode outcome mode: 'operator' (interactive prompt) or 'auto' (deterministic in --mock-hardware).",
+    )
+    parser.add_argument("--outcomes-file", default="", help="Non-interactive fallback JSON/JSONL file mapping episode -> outcome/note.")
     parser.add_argument("--seed-start", type=int, default=2027)
     parser.add_argument("--max-step-deg", type=float, default=5.0)
     parser.add_argument("--max-vel-deg-s", type=float, default=150.0)
@@ -993,6 +1407,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-temp-c", type=float, default=72.0)
     parser.add_argument("--max-loop-ms", type=float, default=120.0)
     parser.add_argument("--out-dir", default="")
+    parser.add_argument("--out-jsonl", default="", help="Optional path for per-episode streaming JSONL log.")
     # Bus ID setup utilities
     parser.add_argument("--scan-servos", action="store_true", help="Ping IDs 1..12 on --utility-port and exit.")
     parser.add_argument("--assign-id", default="", help="Reassign single connected servo ID as OLD:NEW (e.g. 1:4) and exit.")

@@ -80,11 +80,17 @@ Because `S07` simulation (`d3_so101_multitask_env.py`) trained and evaluated wit
      --onnx ./d3_so101_vla_multitask.onnx --calibration-json ./so101_calibration.json \
      --dry-run --episodes 3 --out-dir ./logs_dryrun
 
-   # Step B: 5-episode physical smoke test (12V Follower profile, 55% torque cap)
+   # Step B: 5-episode physical smoke test (12V Follower profile, 55% torque cap, 230 steps @ 30 Hz)
    python3 hardware/so101/deploy_s07_physical.py \
      --onnx ./d3_so101_vla_multitask.onnx --calibration-json ./so101_calibration.json \
-     --voltage-profile 12v_follower --episodes 5 --out-dir ./logs_smoke5
+     --voltage-profile 12v_follower --episodes 5 --outcome-mode operator --out-dir ./logs_smoke5
    ```
+
+### Inter-Episode Reset & Operator Confirmation Procedure
+Between consecutive episodes (`ep 1 -> 2 -> ... -> 50`), `deploy_s07_physical.py` executes the following mandatory reset protocol:
+1. **Speed-Limited Return to Home (`SO101_HOME_RAD_12`):** `move_to_home_safely()` steps both Follower arms smoothly toward `SO101_HOME_RAD_12` through `STS3215Watchdog` (`max_step_deg <= 5°`, `goal_speed <= 900`, `12v_follower` torque cap) and resets the 3-frame proprioceptive history buffer.
+2. **Operator Cube Reset Confirmation:** Once both arms reach `HOME`, the driver pauses and waits for the operator to place the red and blue 40 mm cubes back at the exact `(x_mm, y_mm, yaw_deg)` coordinates listed in `physical_eval_plan_50ep.json` for the next episode, then press `Enter` (or type `abort` to stop safely). In `--mock-hardware`, homing runs in memory without waiting for stdin.
+3. **Reset Timing & Streaming Persistence:** Total reset duration (`reset_duration_s`) is logged per episode, and each episode record is flushed and `fsync`ed immediately to `so101_physical_episodes.jsonl` as soon as its `recorded_outcome` (`success` / `fail` / `abort`) and optional note are entered.
 
 ---
 
@@ -122,7 +128,20 @@ If zero-shot visual transfer underperforms on Day 1 due to real-world lighting, 
    curl -fsS -H "Content-Type: application/timestamp-query" --data-binary @/tmp/plan.tsq \
      https://freetsa.org/tsr -o physical_eval_plan_50ep.json.tsr
    ```
-2. **Strict Task & Lighting Split:** `17 T0` (handover red R->L) + `17 T1` (handover blue L->R) + `16 T2` (place red on green center); `25` studio-lighting + `25` side-lighting. Never discard failed trials.
+2. **Locked Pre-Registered 50-Episode Operator Execution (`--steps-per-ep 230`, `30 Hz`, `--outcome-mode operator`):**
+   ```bash
+   PLAN_SHA=$(sha256sum physical_eval_plan_50ep.json | awk '{print $1}')
+   python3 hardware/so101/deploy_s07_physical.py \
+     --onnx ./d3_so101_vla_multitask.onnx \
+     --calibration-json ./so101_calibration.json \
+     --eval-plan ./physical_eval_plan_50ep.json \
+     --eval-plan-sha256 "$PLAN_SHA" \
+     --episodes 50 \
+     --outcome-mode operator \
+     --out-dir ./logs_trl5_50ep
+   ```
+   The driver refuses to connect if `--eval-plan-sha256` mismatches or if `--episodes` exceeds the plan, logs every episode immediately to `so101_physical_episodes.jsonl`, and computes final success rate + Wilson 95% CI with aborted episodes included in the denominator.
+3. **Strict Task & Lighting Split:** `17 T0` (handover red R->L) + `17 T1` (handover blue L->R) + `16 T2` (place red on green center); `25` studio-lighting + `25` side-lighting. Never discard failed trials.
 3. **Binary Pass Criterion & Mandatory Failure Taxonomy (`F1..F6`):**
    - Pass: clean grasp & transfer/placement (`<= 30 mm` from goal, `>= 1.0 s` stationary), distractor moved `<= 20 mm`, `0` E-stops/overloads, loop `>= 20 Hz` & ONNX `< 5 ms`.
    - Failure codes: `F1_GRASP_MISS`, `F2_IN_TRANSIT_SLIP`, `F3_DISTRACTOR_CONTACT`, `F4_LATENCY_OR_OSCILLATION`, `F5_CAMERA_LIGHTING_SHIFT`, `F6_HARDWARE_FAULT_OR_ESTOP`.
