@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -230,7 +232,7 @@ class TestSO101PhysicalDriver(unittest.TestCase):
         onnx_path = next((p for p in candidates if p.is_file()), None)
         if onnx_path is None:
             self.skipTest("Set ALSI_ONNX_DIR or cache d3_so101_vla_multitask.onnx to run live ONNX smoke")
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
             rc_smoke = drv.main([
                 "--onnx", str(onnx_path),
                 "--mock-hardware",
@@ -340,8 +342,11 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                 ])
                 self.assertEqual(rc1, 0)
                 lines1 = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-                self.assertEqual(len(lines1), 2)
-                for rec in lines1:
+                ep_recs1 = [r for r in lines1 if r.get("record_type") == "episode"]
+                start_recs1 = [r for r in lines1 if r.get("record_type") == "episode_start"]
+                self.assertEqual(len(ep_recs1), 2)
+                self.assertEqual(len(start_recs1), 2)
+                for rec in ep_recs1:
                     self.assertEqual(rec["steps_executed"], 230)
                     self.assertIn(rec["recorded_outcome"], ("success", "fail", "abort"))
                     self.assertIsNotNone(rec["recorded_outcome"])
@@ -349,6 +354,8 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                     self.assertEqual(rec["eval_plan_sha256"], plan_sha)
                     self.assertEqual(rec["onnx_sha256"], dummy_onnx_sha)
                     self.assertTrue(rec["synthetic"])
+                    self.assertIn("prev_record_sha256", rec)
+                    self.assertIn("record_sha256", rec)
                     self.assertIn("started_at_utc", rec)
                     self.assertIn("ended_at_utc", rec)
                     self.assertIn("plan_entry", rec)
@@ -389,24 +396,11 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                 ])
                 self.assertEqual(rc2, 0)
                 lines2 = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-                self.assertEqual(len(lines2), 3)
-                self.assertEqual([r["episode"] for r in lines2], [1, 2, 3])
-                self.assertEqual(lines2[0]["session_id"], lines1[0]["session_id"])
-                self.assertNotEqual(lines2[2]["session_id"], lines1[0]["session_id"])
-
-                # C1 offline --relabel preserves original_outcome + adds audit entry without touching hardware
-                rc_rel = drv.main([
-                    "--relabel", str(jsonl_path),
-                    "--relabel-episode", "2",
-                    "--relabel-outcome", "fail",
-                    "--relabel-reason", "post_video_review_F2_SLIP",
-                ])
-                self.assertEqual(rc_rel, 0)
-                lines3 = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-                self.assertEqual(lines3[1]["original_outcome"], lines1[1]["recorded_outcome"])
-                self.assertEqual(lines3[1]["recorded_outcome"], "fail")
-                self.assertEqual(lines3[1]["relabel_reason"], "post_video_review_F2_SLIP")
-                self.assertEqual(len(lines3[1]["relabel_history"]), 1)
+                ep_recs2 = [r for r in lines2 if r.get("record_type") == "episode"]
+                self.assertEqual(len(ep_recs2), 3)
+                self.assertEqual([r["episode"] for r in ep_recs2], [1, 2, 3])
+                self.assertEqual(ep_recs2[0]["session_id"], ep_recs1[0]["session_id"])
+                self.assertNotEqual(ep_recs2[2]["session_id"], ep_recs1[0]["session_id"])
 
     def test_c1_outcomes_file_forbidden_on_real_hw_and_m4_eval_plan_mandatory(self) -> None:
         fake_ort = self._fake_onnxruntime_module()
@@ -473,12 +467,198 @@ class TestSO101PhysicalDriver(unittest.TestCase):
             lo, hi = drv.wilson_ci_95(1, 5)
             self.assertEqual(s["wilson_ci95"], [round(lo, 6), round(hi, 6)])
 
-            jsonl_recs = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            raw_recs = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            jsonl_recs = [r for r in raw_recs if r.get("record_type") == "episode"]
             self.assertEqual(len(jsonl_recs), 5)
             for rem in jsonl_recs[2:]:
                 self.assertEqual(rem["recorded_outcome"], "abort")
                 self.assertEqual(rem["steps_executed"], 0)
                 self.assertTrue(rem["note"].startswith("not_executed:"))
+
+            # C3: Attempting to relabel a not_executed episode must fail with rc != 0
+            with self.assertRaises(SystemExit) as ctx_not_exec:
+                drv.main([
+                    "--relabel", str(jsonl_path),
+                    "--mock-hardware",
+                    "--relabel-episode", "4",
+                    "--relabel-outcome", "success",
+                    "--relabel-reason", "trying_to_relabel_unexecuted_episode",
+                ])
+            self.assertNotEqual(ctx_not_exec.exception.code, 0)
+
+    def test_c3_relabel_hardening_and_summary_metrics(self) -> None:
+        fake_ort = self._fake_onnxruntime_module()
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            dummy_onnx = td_path / "dummy_s07.onnx"
+            dummy_onnx.write_bytes(b"mock-onnx-bytes")
+            outcomes_path = td_path / "outcomes.json"
+            outcomes_path.write_text(json.dumps({"1": "fail", "2": "success"}), encoding="utf-8")
+            out_dir = td_path / "rel_out"
+            jsonl_path = out_dir / "so101_physical_episodes.jsonl"
+
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}):
+                rc = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--episodes", "2",
+                    "--steps-per-ep", "3",
+                    "--outcome-mode", "operator",
+                    "--outcomes-file", str(outcomes_path),
+                    "--out-dir", str(out_dir),
+                ])
+                self.assertEqual(rc, 0)
+
+            # Reject missing --relabel-outcome
+            with self.assertRaises(SystemExit):
+                drv.main([
+                    "--relabel", str(jsonl_path),
+                    "--mock-hardware",
+                    "--relabel-episode", "1",
+                    "--relabel-reason", "post_video_review_confirmed_success_grasp",
+                ])
+
+            # Reject short reason (<20 chars)
+            with self.assertRaises(SystemExit):
+                drv.main([
+                    "--relabel", str(jsonl_path),
+                    "--mock-hardware",
+                    "--relabel-episode", "1",
+                    "--relabel-outcome", "success",
+                    "--relabel-reason", "too_short",
+                ])
+
+            # Reject relabeling synthetic record when target is physical (no --mock-hardware)
+            with self.assertRaises(SystemExit):
+                drv.main([
+                    "--relabel", str(jsonl_path),
+                    "--relabel-episode", "1",
+                    "--relabel-outcome", "success",
+                    "--relabel-reason", "post_video_review_confirmed_success_grasp",
+                ])
+
+            # Valid relabel (with --mock-hardware on synthetic log & >=20-char reason)
+            rc_ok = drv.main([
+                "--relabel", str(jsonl_path),
+                "--mock-hardware",
+                "--relabel-episode", "1",
+                "--relabel-outcome", "success",
+                "--relabel-reason", "post_video_review_confirmed_success_grasp",
+            ])
+            self.assertEqual(rc_ok, 0)
+            updated_log = json.loads((out_dir / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated_log["summary"]["relabeled_count"], 1)
+            self.assertEqual(updated_log["summary"]["relabeled_to_success"], 1)
+            self.assertAlmostEqual(updated_log["summary"]["success_rate_pct"], 100.0, places=2)
+            self.assertAlmostEqual(updated_log["success_rate_original_pct"], 50.0, places=2)
+            self.assertAlmostEqual(updated_log["summary"]["success_rate_original_pct"], 50.0, places=2)
+
+    def test_m7_crash_mid_episode_and_resume_with_m8_hash_chain(self) -> None:
+        class _CrashOnEp2Session:
+            def __init__(self, *_a: Any, **_kw: Any) -> None:
+                self.calls = 0
+
+            def get_inputs(self) -> List[Any]:
+                n = types.SimpleNamespace(name="obs", shape=[1, drv.EXPECTED_OBS_DIM])
+                return [n]
+
+            def get_outputs(self) -> List[Any]:
+                n = types.SimpleNamespace(name="action", shape=[1, drv.EXPECTED_ACT_DIM])
+                return [n]
+
+            def run(self, _out: Any, _feed: Dict[str, Any]) -> List[np.ndarray]:
+                self.calls += 1
+                if self.calls == 5:  # mid episode 2 (steps_per_ep=3 -> calls 1..3 ep1, 4..6 ep2)
+                    raise RuntimeError("simulated_inference_crash")
+                return [np.zeros((1, drv.EXPECTED_ACT_DIM), dtype=np.float32)]
+
+        fake_ort = self._fake_onnxruntime_module()
+        fake_ort.InferenceSession = _CrashOnEp2Session  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            dummy_onnx = td_path / "dummy_s07.onnx"
+            dummy_onnx.write_bytes(b"mock-onnx-bytes")
+            plan_path = td_path / "plan5.json"
+            plan_mod.main(["--seed", "20270108", "--episodes", "5", "--out", str(plan_path)])
+            plan_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+            out_dir = td_path / "crash_out"
+            jsonl_path = out_dir / "so101_physical_episodes.jsonl"
+
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}):
+                rc = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "5",
+                    "--steps-per-ep", "3",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(out_dir),
+                    "--out-jsonl", str(jsonl_path),
+                ])
+                self.assertNotEqual(rc, 0)
+
+            rep = json.loads((out_dir / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep["summary"]["planned_total"], 5)
+            self.assertEqual(rep["summary"]["total"], 5)
+            self.assertEqual(rep["summary"]["aborted"], 4)  # ep2 crashed + eps 3..5 not_executed
+            raw_recs = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            ep_recs = [r for r in raw_recs if r.get("record_type") == "episode"]
+            self.assertEqual(len(ep_recs), 5)
+            self.assertEqual(ep_recs[1]["recorded_outcome"], "abort")
+            self.assertEqual(ep_recs[1]["note"], "crashed_mid_episode")
+            for r in ep_recs[2:]:
+                self.assertEqual(r["recorded_outcome"], "abort")
+                self.assertTrue(r["note"].startswith("not_executed:"))
+
+            # Simulate kill -9 mid-ep2 (truncate after ep2 'episode_start' sentinel)
+            kill_jsonl = td_path / "kill9.jsonl"
+            kept_lines = [ln for ln in jsonl_path.read_text(encoding="utf-8").splitlines()[:3]]  # ep1 start, ep1 done, ep2 start
+            kill_jsonl.write_text("\n".join(kept_lines) + "\n", encoding="utf-8")
+
+            fake_ort_ok = self._fake_onnxruntime_module()
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort_ok}):
+                rc_res = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "5",
+                    "--steps-per-ep", "3",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(td_path / "resume_out"),
+                    "--out-jsonl", str(kill_jsonl),
+                    "--resume",
+                ])
+                self.assertEqual(rc_res, 0)
+            res_rep = json.loads((td_path / "resume_out" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            self.assertEqual(res_rep["summary"]["total"], 5)
+            # Ep 2 must NOT be re-executed; must remain abort with crashed_mid_episode
+            self.assertEqual(res_rep["episodes"][1]["recorded_outcome"], "abort")
+            self.assertEqual(res_rep["episodes"][1]["note"], "crashed_mid_episode")
+            self.assertEqual(res_rep["episodes"][1]["steps_executed"], 0)
+            # Eps 3, 4, 5 executed after resume
+            self.assertEqual([e["steps_executed"] for e in res_rep["episodes"][2:]], [3, 3, 3])
+
+            # M8: Editing 1 byte in any JSONL record must fail --resume
+            tamper_jsonl = td_path / "tamper.jsonl"
+            tamper_lines = kill_jsonl.read_text(encoding="utf-8").splitlines()
+            tamper_lines[1] = tamper_lines[1].replace("success", "succesz") if "success" in tamper_lines[1] else tamper_lines[1].replace("fail", "faiz")
+            tamper_jsonl.write_text("\n".join(tamper_lines) + "\n", encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort_ok}):
+                with self.assertRaises(SystemExit) as ctx_tamper:
+                    drv.main([
+                        "--mock-hardware",
+                        "--onnx", str(dummy_onnx),
+                        "--eval-plan", str(plan_path),
+                        "--eval-plan-sha256", plan_sha,
+                        "--episodes", "5",
+                        "--steps-per-ep", "3",
+                        "--outcome-mode", "auto",
+                        "--out-jsonl", str(tamper_jsonl),
+                        "--resume",
+                    ])
+                self.assertNotEqual(ctx_tamper.exception.code, 0)
 
     def test_m6_move_to_home_safely_returns_false_when_not_converged(self) -> None:
         wd = drv.STS3215Watchdog(drv.WatchdogLimits())
