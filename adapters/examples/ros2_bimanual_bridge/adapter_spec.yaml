@@ -1,0 +1,79 @@
+# Example 2: ROS 2 Industrial / Bimanual Manipulator Bridge Adapter (`rclpy`)
+adapter_id: "ros2-bimanual-manipulator-bridge"
+robot_name: "ROS 2 Dual-Arm 12-DoF Manipulator (rclpy Topic Bridge)"
+vertical: "industrial_bimanual_manipulator"
+license_spdx: "Apache-2.0"
+
+kinematics:
+  description_format: "urdf"
+  model_path: "package://customer_robot_description/urdf/dual_arm.urdf"
+  dof: 12
+  joint_names:
+    - left_joint_1
+    - left_joint_2
+    - left_joint_3
+    - left_joint_4
+    - left_joint_5
+    - left_joint_6
+    - right_joint_1
+    - right_joint_2
+    - right_joint_3
+    - right_joint_4
+    - right_joint_5
+    - right_joint_6
+  joint_limits_rad:
+    low: [-2.6, -2.6, -2.6, -2.6, -2.6, -0.2, -2.6, -2.6, -2.6, -2.6, -2.6, -0.2]
+    high: [2.6, 2.6, 2.6, 2.6, 2.6, 1.8, 2.6, 2.6, 2.6, 2.6, 2.6, 1.8]
+
+obs_space:
+  dim: 24
+  dtype: "float32"
+  terms:
+    - { name: "joint_positions_rad", dim: 12, units: "rad" }
+    - { name: "joint_velocities_rad_s", dim: 12, units: "rad/s" }
+  scale: 1.0
+  offset: 0.0
+
+act_space:
+  dim: 12
+  dtype: "float32"
+  control_mode: "joint_position"
+  scale: 1.0
+  clip: [-2.6, 2.6]
+
+control_hz: 30.0
+
+policy_runtime:
+  format: "http_vla"
+  endpoint_url: "http://127.0.0.1:8088/predict"
+  timeout_ms: 150
+  max_cpu_p95_ms: 50.0
+
+scenarios:
+  - scenario_id: "ros2_nominal_trajectory_tracking"
+    episodes: 5
+    seed_start: 50001
+    instruction: "Move dual arms smoothly to target pose within joint limits."
+    perturbations:
+      friction_scale: [0.80, 1.20]
+      torque_scale: [0.85, 1.00]
+      control_delay_ms: [10, 50]
+      payload_scale: [1.0, 1.3]
+
+pass_criteria:
+  min_pass_rate_pct: 70.0
+  require_100pct_physics_ok: true
+  max_joint_violation_count: 0
+
+safety_invariants:
+  zero_kinematic_welds: true
+  gravity_z_m_s2: -9.81
+  zero_privileged_state: true
+  zero_teleports: true
+
+metadata:
+  ros2_topics:
+    joint_states: "/joint_states"
+    command_trajectory: "/joint_trajectory_controller/joint_trajectory"
+    reset_service: "/alsi_sim/reset_episode"
+    episode_status: "/alsi_sim/episode_status"

@@ -2,6 +2,21 @@
 
 All notable changes to the ALSI Labs public benchmark specification, sealed evaluation artifacts, and integrity tooling are documented in this file.
 
+## [4.6.3] — 2027-01-02 (Physical SO-101 12V/7.4V Hardware Driver, RobotAdapterSpec & Plug-and-Play `alsi-certify` Action)
+
+### Physical SO-101 Hardware Readiness (`hardware/so101/`) — TRL 4 Software Bridge
+- **Real bimanual hardware driver (`deploy_s07_physical.py`):** Replaced the mock-only exit gate with `PhysicalSO101HardwareInterface`, `FeetechSTS3215ArmBus` (`scservo_sdk` protocol 0, IDs `1..6`, `--scan-servos`, `--assign-id`), `TriCameraUVCManager` (synchronized 3-camera OpenCV UVC capture at `32×40` CHW `/255.0`), and `STS3215Watchdog` (`12v_follower` default `10.2–13.4 V`, `55%` torque cap `≈ 1.60 N·m` matching `S07` simulation, `1800 mA`, `72 °C`, stall/timeout/E-Stop detection with immediate torque cut in `finally`, `--dry-run`, `--episodes 5`).
+- **Unified observation space (`obs_dim = 11564`):** Resolved docstring/code mismatch (`3×3×32×40 + 36 + 8 = 11564`) with automated unit tests (`tests/test_so101_physical_driver.py`).
+- **Voltage-safe protocol & calibration tooling:** Updated `SO101_PHYSICAL_PROTOCOL.md` for `12V 8A` assembled Followers vs. `7.4V` (`5V 6A`) assembled Leaders (including `lerobot-record` Day-1 visual contingency); added `calibrate_charuco_so101.py` (`< 0.5 px` reprojection gate + sim FOV/exposure alignment) and deterministic 50-episode pre-registration generator `generate_eval_plan_50ep.py`.
+
+### Customer Integration Layer (`adapters/` & `.github/actions/alsi-certify/`)
+- **`RobotAdapterSpec` (`adapters/robot_adapter_spec.schema.yaml`, `adapters/base_adapter.py`):** Standardized YAML + Python contract supporting `ONNX`, `TorchScript`, and `HTTP/VLA` policy clients while blocking privileged observations and non-permissive licenses.
+- **Two tested end-to-end reference adapters (`tests/test_robot_adapter_spec.py`):**
+  1. `adapters/examples/mujoco_menagerie_ur10e/` (`UR10eMuJoCoAdapter`, verified live in MuJoCo 4.2 physics with `m6_ur10e_assembly_v4.onnx`).
+  2. `adapters/examples/ros2_bimanual_bridge/` (`ROS2ManipulatorAdapter`, verified live against a local HTTP VLA inference server over `/joint_states` and `/joint_trajectory_controller/joint_trajectory`).
+- **Plug-and-play PR CI Action:** Expanded `.github/actions/alsi-certify/action.yml` across all 15 suites with `--compare-published` and Markdown `$GITHUB_STEP_SUMMARY` reporting, documented in `docs/GITHUB_ACTION_QUICKSTART.md`.
+- **Release Seal:** Sealed `keys/RELEASE_MANIFEST_v4.6.3.sha256` with Ed25519 (`.sig`) and FreeTSA RFC 3161 (`.tsr`). Zero evaluation seeds, physics tolerances, or existing certificate scores were modified.
+
 ## [4.6.2] — 2027-01-02 (RFC 8785 JCS Cross-Language Signing, 9-Suite Push + Nightly 15-Suite CI, PyBullet Live Sandbox & Parquet Schema Lock)
 
 ### Cryptographic Canonicalization — RFC 8785 (JCS)

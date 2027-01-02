@@ -1,0 +1,73 @@
+# ALSI Labs RobotAdapterSpec Schema (v1.0 / ALSI APEX v4.6.2)
+# Standard contract to onboard any customer robot (Manipulator, Bimanual, Quadruped, Humanoid)
+# into reproducible multi-engine verification & PR CI/CD in hours.
+
+schema_version: "1.0"
+required_top_level_fields:
+  - adapter_id
+  - robot_name
+  - vertical               # industrial_bimanual_manipulator | quadruped_humanoid | extended_research
+  - license_spdx           # Commercial-permissive SPDX (MIT, Apache-2.0, BSD-3-Clause, BSD-2-Clause, Proprietary-Pilot)
+  - kinematics
+  - obs_space
+  - act_space
+  - control_hz
+  - policy_runtime
+  - scenarios
+  - pass_criteria
+  - safety_invariants
+
+kinematics_schema:
+  description_format: "mjcf | urdf"
+  model_path: "relative/or/package/path/to/robot.xml_or_.urdf"
+  dof: "integer >= 1"
+  joint_names: ["list of ordered joint names matching obs/act"]
+  joint_limits_rad:
+    low: ["list[float] len == dof"]
+    high: ["list[float] len == dof"]
+
+obs_space_schema:
+  dim: "integer >= 1 (flattened vector dim, or image+proprio spec)"
+  dtype: "float32"
+  terms:
+    - name: "string (forbidden privileged keywords: ground_truth, privileged, terrain_hfield, oracle_pose)"
+      dim: "integer"
+      units: "rad | rad/s | m/s | rgb_0_1 | N"
+  scale: "float or list[float] (default 1.0)"
+  offset: "float or list[float] (default 0.0)"
+
+act_space_schema:
+  dim: "integer >= 1"
+  dtype: "float32"
+  control_mode: "joint_position | joint_velocity | joint_torque | ee_delta"
+  scale: "float or list[float] (default 1.0)"
+  clip: ["min_float", "max_float"]
+
+policy_runtime_schema:
+  format: "onnx | torchscript | http_vla | grpc_vla"
+  artifact_path: "path/to/policy.onnx or .pt (for local runtimes)"
+  endpoint_url: "http://127.0.0.1:8000/predict or grpc://host:port (for VLA servers)"
+  timeout_ms: 250
+  max_cpu_p95_ms: 1.0
+
+scenarios_schema:
+  - scenario_id: "string (e.g., nominal_ood, T1_torque_drop_20pct, T2_latency_20_60ms, T3_low_friction_025)"
+    episodes: "integer >= 5 (50+ recommended for Wilson 95% CI)"
+    seed_start: "integer"
+    perturbations:
+      friction_scale: [0.25, 1.25]
+      torque_scale: [0.80, 1.00]
+      control_delay_ms: [0, 60]
+      payload_scale: [1.0, 1.4]
+
+pass_criteria_schema:
+  min_pass_rate_pct: 70.0
+  require_100pct_physics_ok: true
+  max_joint_violation_count: 0
+  max_contact_force_n: "optional float (ISO/TS 15066 limit)"
+
+safety_invariants_schema:
+  zero_kinematic_welds: true   # MuJoCo neq == 0
+  gravity_z_m_s2: -9.81
+  zero_privileged_state: true
+  zero_teleports: true

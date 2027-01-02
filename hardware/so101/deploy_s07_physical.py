@@ -1,15 +1,33 @@
 #!/usr/bin/env python3
-"""SO-101 Hardware-Ready Software Bridge (Mock-Verified, TRL 4) — S07 Policy Deployment Runner.
+"""SO-101 Physical Deployment Driver & Safety Watchdog (S07 Policy — TRL 4 -> TRL 5 Gate).
 
-Wraps the sealed S07 policy (`d3_so101_vla_multitask.onnx`, obs_dim=10048 -> act_dim=12)
-with strict safety invariants:
-  - Single-thread ONNX Runtime CPU (`OMP_NUM_THREADS=1`)
-  - Joint slew-rate limiter (max delta rad/step) & hard joint bounds
-  - Watchdog timeout & clean E-stop / torque-disable shutdown hook
-  - Standardized 50-episode physical evaluation telemetry logger (JSON)
+Drives dual assembled SO-101 Follower arms (`ST3215 C018 12V 1/345` on `/dev/so101_left`
+and `/dev/so101_right`) plus 3 synchronized UVC cameras (`top` 1080p overhead +
+`wrist_left` + `wrist_right`) executing the sealed `S07` policy
+(`d3_so101_vla_multitask.onnx`, exact `obs_dim=11564 -> act_dim=12`).
 
-STATUS: TRL 4 (Mock-Verified Software Bridge). Pass `--mock-hardware` to test the full
-inference, safety-envelope, and telemetry pipeline without physical servos attached.
+Exact Observation Contract (`obs_dim = 11564`, float32):
+  - `3 × (3 × 32 × 40) = 11520` RGB CHW normalized to `[0.0, 1.0]` (`top`, `wrist_left`, `wrist_right`)
+  - `36` proprioceptive state history (`3` consecutive frames × `12` joint radians `[left_6, right_6]`)
+  - `8` deterministic semantic task instruction vector (`encode_instruction()`)
+  - Total: `11520 + 36 + 8 = 11564`.
+
+Exact Action Contract (`act_dim = 12`, float32, radians):
+  - Indices `0..5`: Left Follower (`/dev/so101_left`, Servo IDs `1..6`)
+    `[shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]`
+  - Indices `6..11`: Right Follower (`/dev/so101_right`, Servo IDs `1..6`)
+    `[shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]`
+
+Safety Features (`STS3215Watchdog`, adapted from ALSI verified camera-ready kit):
+  - Default `12V` Follower voltage window (`10.2 V .. 13.4 V`; configurable `7.4V` profile `4.7 V .. 8.6 V`)
+  - Default `55%` torque limit on `12V` Followers (`~1.60 N·m`, matching `S07` `1.62 N·m` sim torque)
+  - Thermal cutoff (`>= 72 C`), over-current cutoff (`>= 1800 mA`), sustained load stall cutoff (`>= 85%`)
+  - Hard URDF joint bounds, smooth slew-rate ramp, control-loop timeout watchdog, camera freshness check
+  - Physical DC E-Stop detection (bus voltage/comm drop) + `SIGINT`/`SIGTERM` immediate torque cutoff
+  - `--dry-run` (torque disabled on all 12 servos), `--episodes 5` smoke mode, `--scan-servos`, `--assign-id`
+  - `--mock-hardware` for zero-hardware CI and local unit verification.
+
+STATUS: TRL 4 (simulation-validated) until the locked 50-episode physical bench campaign is completed.
 """
 
 from __future__ import annotations
@@ -17,13 +35,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import signal
 import sys
 import time
+from collections import deque
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -31,63 +52,765 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import numpy as np
 
-DEFAULT_MAX_SLEW_RAD = 0.12
-DEFAULT_JOINT_MIN = -2.6
-DEFAULT_JOINT_MAX = 2.6
-EXPECTED_OBS_DIM = 11564  # 3x(3x32x40)=11520 RGB + 36 state_hist3 + 8 lang_vec
-EXPECTED_ACT_DIM = 12     # 6-DoF left arm + 6-DoF right arm (STS3215)
+# Exact S07 ONNX contract (single source of truth)
+IMG_H: int = 32
+IMG_W: int = 40
+N_CAMS: int = 3
+IMG_FLAT_DIM: int = N_CAMS * 3 * IMG_H * IMG_W  # 11520
+STATE_HIST_FRAMES: int = 3
+EXPECTED_ACT_DIM: int = 12  # 6-DoF left Follower + 6-DoF right Follower
+STATE_HIST_DIM: int = STATE_HIST_FRAMES * EXPECTED_ACT_DIM  # 36
+LANG_DIM: int = 8
+EXPECTED_OBS_DIM: int = IMG_FLAT_DIM + STATE_HIST_DIM + LANG_DIM  # 11564
+
+POLICY_CAMERA_ORDER: Tuple[str, ...] = ("top", "wrist_left", "wrist_right")
+SO101_SINGLE_JOINTS: Tuple[str, ...] = (
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll",
+    "gripper",
+)
+SO101_BIMANUAL_JOINTS: Tuple[str, ...] = tuple(
+    [f"left_{j}" for j in SO101_SINGLE_JOINTS] + [f"right_{j}" for j in SO101_SINGLE_JOINTS]
+)
+
+# Exact `so101_new_calib.urdf` limits (radians & degrees)
+SO101_LIMIT_LOW_RAD_12 = np.tile(
+    np.array([-1.91986, -1.74533, -1.69000, -1.65806, -2.74385, -0.174533], dtype=np.float64), 2
+)
+SO101_LIMIT_HIGH_RAD_12 = np.tile(
+    np.array([1.91986, 1.74533, 1.69000, 1.65806, 2.84121, 1.74533], dtype=np.float64), 2
+)
+SO101_LIMIT_LOW_DEG_12 = np.degrees(SO101_LIMIT_LOW_RAD_12)
+SO101_LIMIT_HIGH_DEG_12 = np.degrees(SO101_LIMIT_HIGH_RAD_12)
+SO101_HOME_RAD_12 = np.tile(np.array([0.0, -0.45, 0.72, 0.35, 0.0, 0.90], dtype=np.float64), 2)
+
+# Feetech STS3215 (SMS/STS Protocol 0) control table addresses
+STS_PROTOCOL_VERSION = 0
+STS_BAUDRATE_DEFAULT = 1_000_000
+STS_TICKS_PER_REV = 4096.0
+STS_CENTER_TICK = 2048
+STS_ADDR_ID = 5
+STS_ADDR_TORQUE_ENABLE = 40
+STS_ADDR_GOAL_POSITION = 42
+STS_ADDR_GOAL_SPEED = 46
+STS_ADDR_TORQUE_LIMIT = 48
+STS_ADDR_LOCK = 55
+STS_ADDR_PRESENT_POSITION = 56
+STS_ADDR_PRESENT_LOAD = 60
+STS_ADDR_PRESENT_VOLTAGE = 62
+STS_ADDR_PRESENT_TEMPERATURE = 63
+STS_ADDR_PRESENT_CURRENT = 69
+STS_CURRENT_UNIT_MA = 6.5
+
+# Voltage profiles for real hardware safety
+VOLTAGE_PROFILES: Dict[str, Dict[str, float]] = {
+    "12v_follower": {
+        "nominal_v": 12.0,
+        "min_v": 10.2,
+        "max_v": 13.4,
+        # 55% of ~2.9 N*m (ST3215 C018 12V 1/345) = ~1.60 N*m matching S07 1.62 N*m sim nominal
+        "default_torque_limit_pct": 55.0,
+        "default_goal_speed_ticks_s": 1400.0,
+    },
+    "7.4v_legacy": {
+        "nominal_v": 7.4,
+        "min_v": 4.7,
+        "max_v": 8.6,
+        "default_torque_limit_pct": 85.0,
+        "default_goal_speed_ticks_s": 1800.0,
+    },
+}
+
+TASK_SPECS: Dict[int, Dict[str, str]] = {
+    0: {
+        "id": "T0",
+        "name": "handover_red_right_to_left",
+        "instruction": "Pick up the red cube with the right arm and hand it over to the left arm.",
+    },
+    1: {
+        "id": "T1",
+        "name": "handover_blue_left_to_right",
+        "instruction": "Pick up the blue cube with the left arm and hand it over to the right arm.",
+    },
+    2: {
+        "id": "T2",
+        "name": "place_red_on_center_zone",
+        "instruction": "Pick up the red cube with the right arm and place it on the green center zone.",
+    },
+}
 
 
-class SafetyEnvelopeGuard:
-    """Enforces finite outputs, joint range clamping, and per-step slew-rate limiting."""
+def encode_instruction(text: str) -> np.ndarray:
+    """Deterministic 8-dim semantic task encoder identical to `d3_so101_multitask_env.py`."""
+    s = str(text or "").lower()
+    v = np.zeros(LANG_DIM, dtype=np.float32)
+    v[0] = 1.0 if ("red" in s or "rojo" in s) else 0.0
+    v[1] = 1.0 if ("blue" in s or "azul" in s) else 0.0
+    v[2] = 1.0 if ("hand" in s or "transfer" in s or "pass" in s or "pasa" in s) else 0.0
+    v[3] = 1.0 if ("place" in s or "center" in s or "central" in s or "green" in s or "pad" in s or "coloca" in s) else 0.0
+    v[4] = 1.0 if ("to the left" in s or "to left" in s or "a la izquierd" in s) else 0.0
+    v[5] = 1.0 if ("to the right" in s or "to right" in s or "a la derech" in s) else 0.0
+    v[6] = 1.0 if ("with the right" in s or "from right" in s or "on the right" in s or "brazo derecho" in s) else 0.0
+    v[7] = 1.0 if ("with the left" in s or "from left" in s or "on the left" in s or "brazo izquierdo" in s) else 0.0
+    return v
 
-    def __init__(self, max_slew: float = DEFAULT_MAX_SLEW_RAD, lo: float = DEFAULT_JOINT_MIN, hi: float = DEFAULT_JOINT_MAX) -> None:
-        self.max_slew = float(max_slew)
-        self.lo = float(lo)
-        self.hi = float(hi)
-        self.prev_cmd = np.zeros(EXPECTED_ACT_DIM, dtype=np.float32)
 
-    def reset(self, init_q: np.ndarray) -> None:
-        self.prev_cmd = np.clip(np.asarray(init_q, dtype=np.float32).reshape(EXPECTED_ACT_DIM), self.lo, self.hi)
+def _resize_rgb_exact(img_rgb: np.ndarray, width: int = IMG_W, height: int = IMG_H) -> np.ndarray:
+    arr = np.asarray(img_rgb, dtype=np.uint8)
+    if arr.ndim != 3 or arr.shape[2] != 3:
+        raise ValueError(f"Expected HxWx3 RGB frame, got shape={arr.shape}")
+    if arr.shape[0] == height and arr.shape[1] == width:
+        return arr
+    try:
+        import cv2
 
-    def filter(self, raw_cmd: np.ndarray) -> np.ndarray:
-        cmd = np.asarray(raw_cmd, dtype=np.float32).reshape(EXPECTED_ACT_DIM)
-        if not np.all(np.isfinite(cmd)):
-            raise RuntimeError("Non-finite ONNX action detected — triggering E-stop.")
-        clamped = np.clip(cmd, self.lo, self.hi)
-        delta = np.clip(clamped - self.prev_cmd, -self.max_slew, self.max_slew)
-        safe = self.prev_cmd + delta
-        self.prev_cmd = safe
-        return safe
+        return cv2.resize(arr, (width, height), interpolation=cv2.INTER_LINEAR)
+    except ImportError:
+        from PIL import Image
+
+        return np.asarray(Image.fromarray(arr).resize((width, height), Image.Resampling.BILINEAR), dtype=np.uint8)
+
+
+def pack_d3_obs(images_rgb: Dict[str, np.ndarray], state_hist3: np.ndarray, lang_vec8: np.ndarray) -> np.ndarray:
+    """Pack `(top, wrist_left, wrist_right)` RGB + `state_hist3(36)` + `lang_vec(8)` into `float32[11564]`."""
+    chans: List[np.ndarray] = []
+    for cname in POLICY_CAMERA_ORDER:
+        if cname not in images_rgb:
+            raise KeyError(f"Missing required camera '{cname}' in images_rgb")
+        resized = _resize_rgb_exact(images_rgb[cname], IMG_W, IMG_H)
+        chans.append(resized.transpose(2, 0, 1).astype(np.float32) * (1.0 / 255.0))
+    img_vec = np.concatenate(chans, axis=0).reshape(IMG_FLAT_DIM)
+    st = np.asarray(state_hist3, dtype=np.float32).reshape(STATE_HIST_DIM)
+    lg = np.asarray(lang_vec8, dtype=np.float32).reshape(LANG_DIM)
+    out = np.concatenate([img_vec, st, lg], axis=0).astype(np.float32)
+    assert out.shape == (EXPECTED_OBS_DIM,), f"Expected obs_dim={EXPECTED_OBS_DIM}, got {out.shape}"
+    return out
+
+
+def ticks_to_rad(ticks: float, zero_tick: int = STS_CENTER_TICK, sign: float = 1.0) -> float:
+    return float(sign) * (float(ticks) - float(zero_tick)) * (2.0 * math.pi / STS_TICKS_PER_REV)
+
+
+def rad_to_ticks(rad: float, zero_tick: int = STS_CENTER_TICK, sign: float = 1.0) -> int:
+    raw = round(float(zero_tick) + float(sign) * float(rad) * (STS_TICKS_PER_REV / (2.0 * math.pi)))
+    return int(max(0, min(4095, raw)))
+
+
+@dataclass
+class ServoHealthSnapshot:
+    load_pct: List[float]
+    temp_c: List[float]
+    current_ma: List[float]
+    voltage_v: float
+    min_bus_voltage_v: float
+    comm_ok: bool = True
+    camera_fresh_ok: bool = True
+    loop_dt_ms: float = 0.0
+
+
+@dataclass
+class WatchdogLimits:
+    max_relative_target_deg: float = 5.0
+    max_vel_deg_s: float = 150.0
+    fps: float = 30.0
+    workspace_margin_deg: float = 2.0
+    torque_limit_pct: float = 55.0
+    stall_load_pct: float = 85.0
+    stall_max_consec: int = 8
+    max_current_ma: float = 1800.0
+    max_temp_c: float = 72.0
+    warn_temp_c: float = 65.0
+    min_voltage_v: float = 10.2
+    max_voltage_v: float = 13.4
+    max_loop_ms: float = 120.0
+    max_camera_age_ms: float = 250.0
+
+
+class STS3215Watchdog:
+    """Multi-layer safety watchdog for 12 Feetech STS3215 servos (`12V` Follower default)."""
+
+    def __init__(self, limits: WatchdogLimits) -> None:
+        self.limits = limits
+        self.low_deg = SO101_LIMIT_LOW_DEG_12 + float(limits.workspace_margin_deg)
+        self.high_deg = SO101_LIMIT_HIGH_DEG_12 - float(limits.workspace_margin_deg)
+        self.max_step_deg = min(
+            float(limits.max_relative_target_deg),
+            float(limits.max_vel_deg_s) / max(1.0, float(limits.fps)),
+        )
+        self._last_cmd_deg: Optional[np.ndarray] = None
+        self._stall_counters = np.zeros(EXPECTED_ACT_DIM, dtype=np.int32)
+        self.tripped: bool = False
+        self.trip_reason: str = ""
+        self.clip_events: int = 0
+        self.ws_limit_events: int = 0
+        self.warn_events: int = 0
+
+    def reset(self, current_deg: np.ndarray) -> None:
+        self._last_cmd_deg = np.asarray(current_deg, dtype=np.float64).reshape(EXPECTED_ACT_DIM).copy()
+        self._stall_counters[:] = 0
+        self.tripped = False
+        self.trip_reason = ""
+
+    def _trip(self, reason: str) -> None:
+        self.tripped = True
+        self.trip_reason = reason
+
+    def check_and_filter(
+        self,
+        *,
+        current_deg: np.ndarray,
+        proposed_deg: np.ndarray,
+        health: ServoHealthSnapshot,
+    ) -> Tuple[np.ndarray, List[str], bool]:
+        cur = np.asarray(current_deg, dtype=np.float64).reshape(EXPECTED_ACT_DIM)
+        prop = np.asarray(proposed_deg, dtype=np.float64).reshape(EXPECTED_ACT_DIM)
+        alerts: List[str] = []
+
+        if not np.all(np.isfinite(cur)) or not np.all(np.isfinite(prop)):
+            self._trip("NON_FINITE_ACTION_OR_STATE")
+            return cur.copy(), ["ESTOP:NON_FINITE_ACTION_OR_STATE"], True
+
+        if not health.comm_ok:
+            self._trip("STS3215_BUS_COMM_LOSS_OR_PHYSICAL_ESTOP")
+            return cur.copy(), ["ESTOP:STS3215_BUS_COMM_LOSS_OR_PHYSICAL_ESTOP"], True
+
+        if not health.camera_fresh_ok:
+            self._trip("CAMERA_STREAM_STALE")
+            return cur.copy(), ["ESTOP:CAMERA_STREAM_STALE"], True
+
+        if health.loop_dt_ms > self.limits.max_loop_ms:
+            self._trip(f"CONTROL_LOOP_TIMEOUT({health.loop_dt_ms:.1f}ms>{self.limits.max_loop_ms:.1f}ms)")
+            return cur.copy(), [f"ESTOP:{self.trip_reason}"], True
+
+        # 1. Voltage bus check (also catches physical DC E-Stop cutting 12V rail)
+        v_min = float(min(health.voltage_v, health.min_bus_voltage_v))
+        v_max = float(health.voltage_v)
+        if v_min < self.limits.min_voltage_v or v_max > self.limits.max_voltage_v:
+            self._trip(f"VOLTAGE_OUT_OF_RANGE(min={v_min:.2f}V,avg={v_max:.2f}V)")
+            return cur.copy(), [f"ESTOP:{self.trip_reason}"], True
+
+        # 2. Thermal check
+        temps = np.asarray(health.temp_c, dtype=np.float64).reshape(EXPECTED_ACT_DIM)
+        max_t = float(np.max(temps))
+        if max_t >= self.limits.max_temp_c:
+            idx = int(np.argmax(temps))
+            self._trip(f"OVER_TEMP:{SO101_BIMANUAL_JOINTS[idx]}={max_t:.1f}C")
+            return cur.copy(), [f"ESTOP:{self.trip_reason}"], True
+        if max_t >= self.limits.warn_temp_c:
+            self.warn_events += 1
+            alerts.append(f"WARN_TEMP:{max_t:.1f}C")
+
+        # 3. Over-current check (mA)
+        currents = np.abs(np.asarray(health.current_ma, dtype=np.float64).reshape(EXPECTED_ACT_DIM))
+        max_cur = float(np.max(currents))
+        if max_cur >= self.limits.max_current_ma:
+            idx = int(np.argmax(currents))
+            self._trip(f"OVER_CURRENT:{SO101_BIMANUAL_JOINTS[idx]}={max_cur:.0f}mA")
+            return cur.copy(), [f"ESTOP:{self.trip_reason}"], True
+
+        # 4. Sustained torque stall check
+        loads = np.abs(np.asarray(health.load_pct, dtype=np.float64).reshape(EXPECTED_ACT_DIM))
+        for i in range(EXPECTED_ACT_DIM):
+            if loads[i] >= self.limits.stall_load_pct:
+                self._stall_counters[i] += 1
+                if self._stall_counters[i] >= self.limits.stall_max_consec:
+                    self._trip(f"TORQUE_STALL:{SO101_BIMANUAL_JOINTS[i]}={loads[i]:.1f}%")
+                    return cur.copy(), [f"ESTOP:{self.trip_reason}"], True
+            else:
+                self._stall_counters[i] = max(0, int(self._stall_counters[i]) - 1)
+
+        if self._last_cmd_deg is None:
+            self._last_cmd_deg = cur.copy()
+
+        # 5. Hard URDF workspace limits
+        clipped_ws = np.clip(prop, self.low_deg, self.high_deg)
+        if np.any(np.abs(clipped_ws - prop) > 1e-3):
+            self.ws_limit_events += 1
+            alerts.append("WS_LIMIT_CLAMP")
+
+        # 6. Causal slew-rate ramp relative to both actual position and previous command
+        delta_cur = clipped_ws - cur
+        if np.any(np.abs(delta_cur) > self.max_step_deg):
+            self.clip_events += 1
+            alerts.append(f"STEP_CLIP(>{self.max_step_deg:.1f}deg)")
+
+        safe = cur + np.clip(delta_cur, -self.max_step_deg, self.max_step_deg)
+        safe = self._last_cmd_deg + np.clip(safe - self._last_cmd_deg, -self.max_step_deg, self.max_step_deg)
+        safe = np.clip(safe, self.low_deg, self.high_deg)
+        self._last_cmd_deg = safe.copy()
+        return safe, alerts, False
+
+
+class FeetechSTS3215ArmBus:
+    """Direct Feetech STS3215 (`scservo_sdk`) 6-servo bus driver for one SO-101 Follower arm."""
+
+    def __init__(
+        self,
+        port: str,
+        arm_name: str,
+        baudrate: int = STS_BAUDRATE_DEFAULT,
+        servo_ids: Sequence[int] = (1, 2, 3, 4, 5, 6),
+        zero_ticks: Optional[Sequence[int]] = None,
+        signs: Optional[Sequence[float]] = None,
+        port_handler: Any = None,
+        packet_handler: Any = None,
+    ) -> None:
+        self.port = str(port)
+        self.arm_name = str(arm_name)
+        self.baudrate = int(baudrate)
+        self.servo_ids = [int(i) for i in servo_ids]
+        self.zero_ticks = [int(z) for z in (zero_ticks or [STS_CENTER_TICK] * len(self.servo_ids))]
+        self.signs = [float(s) for s in (signs or [1.0] * len(self.servo_ids))]
+        self._port = port_handler
+        self._pkt = packet_handler
+        self.connected = False
+        self.torque_enabled = False
+
+    def connect(self) -> None:
+        if self._port is None or self._pkt is None:
+            try:
+                import scservo_sdk as scs  # type: ignore
+            except ImportError as exc:
+                raise RuntimeError(
+                    "Missing `scservo_sdk` (`pip install feetech-servo-sdk`). "
+                    "Use `--mock-hardware` to run without physical servos."
+                ) from exc
+            self._port = scs.PortHandler(self.port)
+            self._pkt = scs.PacketHandler(STS_PROTOCOL_VERSION)
+        if not self._port.openPort():
+            raise RuntimeError(f"[{self.arm_name}] Failed to open serial port: {self.port}")
+        if not self._port.setBaudRate(self.baudrate):
+            self._port.closePort()
+            raise RuntimeError(f"[{self.arm_name}] Failed to set baudrate {self.baudrate} on {self.port}")
+        self.connected = True
+
+    def close(self) -> None:
+        if self.connected:
+            try:
+                self.set_torque_enable(False)
+            except Exception:
+                pass
+            try:
+                self._port.closePort()
+            except Exception:
+                pass
+            self.connected = False
+
+    def scan_ids(self, id_range: Sequence[int] = range(1, 13)) -> List[int]:
+        found: List[int] = []
+        for sid in id_range:
+            model_num, comm_res, err = self._pkt.ping(self._port, int(sid))
+            if comm_res == 0 and err == 0 and model_num is not None:
+                found.append(int(sid))
+        return found
+
+    def assign_servo_id(self, current_id: int, new_id: int) -> None:
+        if not (1 <= int(new_id) <= 253):
+            raise ValueError(f"Servo ID must be in 1..253, got {new_id}")
+        self._pkt.write1ByteTxRx(self._port, int(current_id), STS_ADDR_TORQUE_ENABLE, 0)
+        self._pkt.write1ByteTxRx(self._port, int(current_id), STS_ADDR_LOCK, 0)
+        comm, err = self._pkt.write1ByteTxRx(self._port, int(current_id), STS_ADDR_ID, int(new_id))
+        if comm != 0 or err != 0:
+            raise RuntimeError(f"[{self.arm_name}] Failed to reassign ID {current_id}->{new_id} (comm={comm}, err={err})")
+        self._pkt.write1ByteTxRx(self._port, int(new_id), STS_ADDR_LOCK, 1)
+
+    def set_torque_enable(self, enable: bool) -> None:
+        val = 1 if enable else 0
+        for sid in self.servo_ids:
+            self._pkt.write1ByteTxRx(self._port, sid, STS_ADDR_TORQUE_ENABLE, val)
+        self.torque_enabled = bool(enable)
+
+    def set_torque_limit_pct(self, pct: float) -> None:
+        raw = int(max(50, min(1000, round(float(pct) * 10.0))))
+        for sid in self.servo_ids:
+            self._pkt.write2ByteTxRx(self._port, sid, STS_ADDR_TORQUE_LIMIT, raw)
+
+    def read_positions_rad(self) -> Tuple[np.ndarray, bool]:
+        q = np.zeros(len(self.servo_ids), dtype=np.float64)
+        comm_ok = True
+        for idx, sid in enumerate(self.servo_ids):
+            val, comm, err = self._pkt.read2ByteTxRx(self._port, sid, STS_ADDR_PRESENT_POSITION)
+            if comm != 0 or err != 0:
+                comm_ok = False
+            else:
+                q[idx] = ticks_to_rad(val, self.zero_ticks[idx], self.signs[idx])
+        return q, comm_ok
+
+    def read_health_6(self) -> Tuple[List[float], List[float], List[float], List[float], bool]:
+        loads: List[float] = []
+        temps: List[float] = []
+        currents: List[float] = []
+        volts: List[float] = []
+        comm_ok = True
+        for sid in self.servo_ids:
+            ld, c1, e1 = self._pkt.read2ByteTxRx(self._port, sid, STS_ADDR_PRESENT_LOAD)
+            vt, c2, e2 = self._pkt.read1ByteTxRx(self._port, sid, STS_ADDR_PRESENT_VOLTAGE)
+            tp, c3, e3 = self._pkt.read1ByteTxRx(self._port, sid, STS_ADDR_PRESENT_TEMPERATURE)
+            cu, c4, e4 = self._pkt.read2ByteTxRx(self._port, sid, STS_ADDR_PRESENT_CURRENT)
+            if any(c != 0 or e != 0 for c, e in ((c1, e1), (c2, e2), (c3, e3), (c4, e4))):
+                comm_ok = False
+                loads.append(0.0)
+                volts.append(0.0)
+                temps.append(0.0)
+                currents.append(0.0)
+                continue
+            # STS load register: bit 10 is direction sign, bits 0..9 are 0..1000
+            load_mag = float(int(ld) & 0x03FF) / 10.0
+            loads.append(min(100.0, load_mag))
+            volts.append(float(vt) / 10.0)
+            temps.append(float(tp))
+            currents.append(float(int(cu) & 0x7FFF) * STS_CURRENT_UNIT_MA)
+        return loads, temps, currents, volts, comm_ok
+
+    def write_goal_positions_rad(self, q_rad: np.ndarray, goal_speed: int = 1400) -> bool:
+        if not self.torque_enabled:
+            return True
+        ok = True
+        for idx, sid in enumerate(self.servo_ids):
+            ticks = rad_to_ticks(float(q_rad[idx]), self.zero_ticks[idx], self.signs[idx])
+            c_spd, e_spd = self._pkt.write2ByteTxRx(self._port, sid, STS_ADDR_GOAL_SPEED, int(max(50, min(3000, goal_speed))))
+            c_pos, e_pos = self._pkt.write2ByteTxRx(self._port, sid, STS_ADDR_GOAL_POSITION, ticks)
+            if c_spd != 0 or e_spd != 0 or c_pos != 0 or e_pos != 0:
+                ok = False
+        return ok
+
+
+class TriCameraUVCManager:
+    """Synchronized 3-camera OpenCV UVC capture (`top`, `wrist_left`, `wrist_right`) with timestamps."""
+
+    def __init__(
+        self,
+        sources: Dict[str, str],
+        width: int = 640,
+        height: int = 480,
+        fps: float = 30.0,
+        wb_gains: Optional[Dict[str, Sequence[float]]] = None,
+        max_age_ms: float = 250.0,
+        capture_factory: Any = None,
+    ) -> None:
+        self.sources = dict(sources)
+        self.width = int(width)
+        self.height = int(height)
+        self.fps = float(fps)
+        self.wb_gains = dict(wb_gains or {})
+        self.max_age_ms = float(max_age_ms)
+        self._capture_factory = capture_factory
+        self._caps: Dict[str, Any] = {}
+
+    def open(self) -> None:
+        cv2 = None
+        if self._capture_factory is None:
+            import cv2 as _cv2
+
+            cv2 = _cv2
+
+        for cname in POLICY_CAMERA_ORDER:
+            src_raw = self.sources[cname]
+            src: Any = int(src_raw) if str(src_raw).isdigit() else str(src_raw)
+            if self._capture_factory is not None:
+                cap = self._capture_factory(cname, src)
+            else:
+                assert cv2 is not None
+                cap = cv2.VideoCapture(src, cv2.CAP_V4L2 if os.name == "posix" else cv2.CAP_ANY)
+                if not cap.isOpened():
+                    cap = cv2.VideoCapture(src)
+            if not cap.isOpened():
+                self.close()
+                raise RuntimeError(f"Failed to open UVC camera '{cname}' ({src_raw})")
+            if cv2 is not None:
+                cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
+                cap.set(cv2.CAP_PROP_FPS, self.fps)
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                cap.set(cv2.CAP_PROP_AUTOFOCUS, 0)
+                cap.set(cv2.CAP_PROP_AUTO_WB, 0)
+            self._caps[cname] = cap
+
+    def read_synchronized(self) -> Tuple[Dict[str, np.ndarray], Dict[str, float], bool]:
+        try:
+            import cv2
+        except ImportError:
+            cv2 = None  # type: ignore
+
+        frames: Dict[str, np.ndarray] = {}
+        timestamps_s: Dict[str, float] = {}
+        t_start = time.monotonic()
+        fresh_ok = True
+        for cname in POLICY_CAMERA_ORDER:
+            cap = self._caps[cname]
+            ok, bgr = cap.read()
+            ts = time.monotonic()
+            if not ok or bgr is None:
+                fresh_ok = False
+                frames[cname] = np.zeros((IMG_H, IMG_W, 3), dtype=np.uint8)
+                timestamps_s[cname] = ts
+                continue
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB) if cv2 is not None else np.ascontiguousarray(bgr[:, :, ::-1])
+            if cname in self.wb_gains:
+                g = np.asarray(self.wb_gains[cname], dtype=np.float32).reshape(1, 1, 3)
+                rgb = np.clip(rgb.astype(np.float32) * g, 0.0, 255.0).astype(np.uint8)
+            frames[cname] = rgb
+            timestamps_s[cname] = ts
+        skew_ms = (max(timestamps_s.values()) - t_start) * 1000.0
+        if skew_ms > self.max_age_ms:
+            fresh_ok = False
+        return frames, timestamps_s, fresh_ok
+
+    def close(self) -> None:
+        for cap in self._caps.values():
+            try:
+                cap.release()
+            except Exception:
+                pass
+        self._caps.clear()
+
+
+class PhysicalSO101HardwareInterface:
+    """Real dual-arm SO-101 Follower (`12V 1/345` ST3215) + 3-UVC camera interface with Watchdog."""
+
+    def __init__(
+        self,
+        *,
+        left_bus: FeetechSTS3215ArmBus,
+        right_bus: FeetechSTS3215ArmBus,
+        cameras: TriCameraUVCManager,
+        watchdog: STS3215Watchdog,
+        dry_run: bool = False,
+        goal_speed: int = 1400,
+    ) -> None:
+        self.left_bus = left_bus
+        self.right_bus = right_bus
+        self.cameras = cameras
+        self.watchdog = watchdog
+        self.dry_run = bool(dry_run)
+        self.goal_speed = int(goal_speed)
+        self.q = SO101_HOME_RAD_12.copy().astype(np.float32)
+        self._state_hist: deque[np.ndarray] = deque(maxlen=STATE_HIST_FRAMES)
+        self.last_camera_timestamps_s: Dict[str, float] = {}
+        self.last_health: Optional[ServoHealthSnapshot] = None
+        self.torque_enabled = False
+
+    def connect(self) -> None:
+        self.left_bus.connect()
+        self.right_bus.connect()
+        self.cameras.open()
+        q_rad, comm_ok = self._read_raw_positions()
+        if not comm_ok:
+            self.disable_torque_safely()
+            raise RuntimeError("Initial STS3215 communication check failed on Follower bus.")
+        self.q = q_rad.astype(np.float32)
+        self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+        self.watchdog.reset(np.degrees(self.q))
+        if self.dry_run:
+            self.disable_torque_safely()
+        else:
+            self.left_bus.set_torque_limit_pct(self.watchdog.limits.torque_limit_pct)
+            self.right_bus.set_torque_limit_pct(self.watchdog.limits.torque_limit_pct)
+            self.left_bus.set_torque_enable(True)
+            self.right_bus.set_torque_enable(True)
+            self.torque_enabled = True
+
+    def _read_raw_positions(self) -> Tuple[np.ndarray, bool]:
+        ql, ok_l = self.left_bus.read_positions_rad()
+        qr, ok_r = self.right_bus.read_positions_rad()
+        return np.concatenate([ql, qr], axis=0), bool(ok_l and ok_r)
+
+    def read_cameras_state_and_health(self, task_id: int, loop_dt_ms: float = 0.0) -> Tuple[np.ndarray, ServoHealthSnapshot]:
+        q_rad, pos_ok = self._read_raw_positions()
+        l_ld, l_tp, l_cu, l_vt, ok_l = self.left_bus.read_health_6()
+        r_ld, r_tp, r_cu, r_vt, ok_r = self.right_bus.read_health_6()
+        imgs_rgb, cam_ts, cam_ok = self.cameras.read_synchronized()
+        self.last_camera_timestamps_s = cam_ts
+
+        all_v = [v for v in (l_vt + r_vt) if v > 0.0]
+        avg_v = float(np.mean(all_v)) if all_v else 0.0
+        min_v = float(np.min(all_v)) if all_v else 0.0
+        health = ServoHealthSnapshot(
+            load_pct=l_ld + r_ld,
+            temp_c=l_tp + r_tp,
+            current_ma=l_cu + r_cu,
+            voltage_v=avg_v,
+            min_bus_voltage_v=min_v,
+            comm_ok=bool(pos_ok and ok_l and ok_r),
+            camera_fresh_ok=bool(cam_ok),
+            loop_dt_ms=float(loop_dt_ms),
+        )
+        self.last_health = health
+        self.q = q_rad.astype(np.float32)
+        if not self._state_hist:
+            self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+        else:
+            self._state_hist.append(self.q.copy())
+        st_hist3 = np.concatenate(list(self._state_hist), axis=0).astype(np.float32)
+        lang_vec = encode_instruction(TASK_SPECS[int(task_id) % 3]["instruction"])
+        obs = pack_d3_obs(imgs_rgb, st_hist3, lang_vec)
+        return obs, health
+
+    def step_with_watchdog(self, raw_act_rad: np.ndarray, health: ServoHealthSnapshot) -> Tuple[np.ndarray, List[str], bool]:
+        cur_deg = np.degrees(self.q.astype(np.float64))
+        prop_deg = np.degrees(np.asarray(raw_act_rad, dtype=np.float64).reshape(EXPECTED_ACT_DIM))
+        safe_deg, alerts, should_estop = self.watchdog.check_and_filter(
+            current_deg=cur_deg,
+            proposed_deg=prop_deg,
+            health=health,
+        )
+        if should_estop:
+            self.disable_torque_safely()
+            return np.radians(safe_deg).astype(np.float32), alerts, True
+        safe_rad = np.radians(safe_deg).astype(np.float32)
+        if not self.dry_run and self.torque_enabled:
+            ok_l = self.left_bus.write_goal_positions_rad(safe_rad[:6], goal_speed=self.goal_speed)
+            ok_r = self.right_bus.write_goal_positions_rad(safe_rad[6:12], goal_speed=self.goal_speed)
+            if not (ok_l and ok_r):
+                self.watchdog._trip("STS3215_WRITE_COMM_FAILURE")
+                self.disable_torque_safely()
+                return safe_rad, alerts + ["ESTOP:STS3215_WRITE_COMM_FAILURE"], True
+        return safe_rad, alerts, False
+
+    def disable_torque_safely(self) -> None:
+        self.torque_enabled = False
+        for bus in (self.left_bus, self.right_bus):
+            try:
+                bus.set_torque_enable(False)
+            except Exception:
+                pass
+
+    def close(self) -> None:
+        self.disable_torque_safely()
+        self.left_bus.close()
+        self.right_bus.close()
+        self.cameras.close()
 
 
 class MockSO101HardwareInterface:
-    """Mock dual-arm STS3215 + 3-camera interface for TRL 4 software-bridge verification."""
+    """Mock dual-arm 12V Follower + 3-camera interface for TRL 4 software-bridge verification."""
 
-    def __init__(self, seed: int = 2027) -> None:
+    def __init__(
+        self,
+        seed: int = 2027,
+        watchdog: Optional[STS3215Watchdog] = None,
+        dry_run: bool = False,
+        voltage_v: float = 12.0,
+    ) -> None:
         self.rng = np.random.default_rng(seed)
-        self.q = np.zeros(EXPECTED_ACT_DIM, dtype=np.float32)
-        self.torque_enabled = True
+        self.watchdog = watchdog or STS3215Watchdog(WatchdogLimits())
+        self.dry_run = bool(dry_run)
+        self.voltage_v = float(voltage_v)
+        self.q = SO101_HOME_RAD_12.copy().astype(np.float32)
+        self._state_hist: deque[np.ndarray] = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+        self.torque_enabled = not self.dry_run
+        self.watchdog.reset(np.degrees(self.q))
 
-    def read_cameras_and_state(self, task_id: int) -> np.ndarray:
-        imgs = self.rng.uniform(0.0, 1.0, size=3 * 3 * 32 * 40).astype(np.float32)
-        state_hist = np.tile(self.q, 3).astype(np.float32)
-        lang = np.zeros(8, dtype=np.float32)
-        lang[task_id % 3] = 1.0
-        return np.concatenate([imgs, state_hist, lang], axis=0).astype(np.float32)
+    def connect(self) -> None:
+        self.torque_enabled = not self.dry_run
 
-    def write_joint_targets(self, q_target: np.ndarray) -> None:
-        if not self.torque_enabled:
-            return
-        self.q = 0.7 * self.q + 0.3 * q_target
+    def read_cameras_state_and_health(self, task_id: int, loop_dt_ms: float = 0.0) -> Tuple[np.ndarray, ServoHealthSnapshot]:
+        imgs = {
+            c: self.rng.integers(0, 256, size=(IMG_H, IMG_W, 3), dtype=np.uint8)
+            for c in POLICY_CAMERA_ORDER
+        }
+        self._state_hist.append(self.q.copy())
+        st_hist3 = np.concatenate(list(self._state_hist), axis=0).astype(np.float32)
+        lang = encode_instruction(TASK_SPECS[int(task_id) % 3]["instruction"])
+        obs = pack_d3_obs(imgs, st_hist3, lang)
+        health = ServoHealthSnapshot(
+            load_pct=[18.0] * EXPECTED_ACT_DIM,
+            temp_c=[34.0] * EXPECTED_ACT_DIM,
+            current_ma=[260.0] * EXPECTED_ACT_DIM,
+            voltage_v=self.voltage_v,
+            min_bus_voltage_v=self.voltage_v - 0.05,
+            comm_ok=True,
+            camera_fresh_ok=True,
+            loop_dt_ms=float(loop_dt_ms),
+        )
+        return obs, health
+
+    def step_with_watchdog(self, raw_act_rad: np.ndarray, health: ServoHealthSnapshot) -> Tuple[np.ndarray, List[str], bool]:
+        cur_deg = np.degrees(self.q.astype(np.float64))
+        prop_deg = np.degrees(np.asarray(raw_act_rad, dtype=np.float64).reshape(EXPECTED_ACT_DIM))
+        safe_deg, alerts, should_estop = self.watchdog.check_and_filter(
+            current_deg=cur_deg,
+            proposed_deg=prop_deg,
+            health=health,
+        )
+        if should_estop:
+            self.disable_torque_safely()
+            return np.radians(safe_deg).astype(np.float32), alerts, True
+        safe_rad = np.radians(safe_deg).astype(np.float32)
+        if not self.dry_run and self.torque_enabled:
+            self.q = (0.7 * self.q + 0.3 * safe_rad).astype(np.float32)
+        return safe_rad, alerts, False
 
     def disable_torque_safely(self) -> None:
         self.torque_enabled = False
 
+    def close(self) -> None:
+        self.disable_torque_safely()
+
+
+def _load_calibration(path: Optional[str]) -> Tuple[List[int], List[int], Dict[str, List[float]]]:
+    left_zeros = [STS_CENTER_TICK] * 6
+    right_zeros = [STS_CENTER_TICK] * 6
+    wb_gains: Dict[str, List[float]] = {}
+    if not path:
+        return left_zeros, right_zeros, wb_gains
+    p = Path(path).expanduser()
+    if not p.is_file():
+        return left_zeros, right_zeros, wb_gains
+    data = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(data.get("left_zero_ticks"), list) and len(data["left_zero_ticks"]) == 6:
+        left_zeros = [int(x) for x in data["left_zero_ticks"]]
+    if isinstance(data.get("right_zero_ticks"), list) and len(data["right_zero_ticks"]) == 6:
+        right_zeros = [int(x) for x in data["right_zero_ticks"]]
+    if isinstance(data.get("cameras"), dict):
+        for cname in POLICY_CAMERA_ORDER:
+            wb = (data["cameras"].get(cname) or {}).get("white_balance") or {}
+            if isinstance(wb.get("wb_gains_rgb"), list) and len(wb["wb_gains_rgb"]) == 3:
+                wb_gains[cname] = [float(x) for x in wb["wb_gains_rgb"]]
+    return left_zeros, right_zeros, wb_gains
+
+
+def build_watchdog_limits(args: argparse.Namespace) -> WatchdogLimits:
+    prof = VOLTAGE_PROFILES[args.voltage_profile]
+    return WatchdogLimits(
+        max_relative_target_deg=float(args.max_step_deg),
+        max_vel_deg_s=float(args.max_vel_deg_s),
+        fps=float(args.fps),
+        torque_limit_pct=float(args.torque_limit_pct if args.torque_limit_pct is not None else prof["default_torque_limit_pct"]),
+        stall_load_pct=float(args.stall_load_pct),
+        max_current_ma=float(args.max_current_ma),
+        max_temp_c=float(args.max_temp_c),
+        min_voltage_v=float(prof["min_v"]),
+        max_voltage_v=float(prof["max_v"]),
+        max_loop_ms=float(args.max_loop_ms),
+    )
+
 
 def run_bridge(args: argparse.Namespace) -> int:
+    # Utility mode: scan or reassign STS3215 servo IDs
+    if args.scan_servos or args.assign_id:
+        bus = FeetechSTS3215ArmBus(port=args.utility_port, arm_name="utility", baudrate=args.baudrate)
+        bus.connect()
+        try:
+            if args.scan_servos:
+                ids = bus.scan_ids()
+                print(json.dumps({"port": args.utility_port, "found_servo_ids": ids}, indent=2))
+            if args.assign_id:
+                old_id, new_id = (int(x) for x in args.assign_id.split(":", 1))
+                bus.assign_servo_id(old_id, new_id)
+                print(json.dumps({"port": args.utility_port, "reassigned": f"{old_id}->{new_id}", "status": "OK"}, indent=2))
+        finally:
+            bus.close()
+        return 0
+
     import onnxruntime as ort
 
+    if not args.onnx:
+        raise SystemExit("--onnx is required unless running --scan-servos or --assign-id.")
     onnx_path = Path(args.onnx).expanduser().resolve()
     if not onnx_path.is_file():
         raise SystemExit(f"ONNX policy not found: {onnx_path}")
@@ -97,88 +820,188 @@ def run_bridge(args: argparse.Namespace) -> int:
     opts.intra_op_num_threads = 1
     opts.inter_op_num_threads = 1
     sess = ort.InferenceSession(str(onnx_path), sess_options=opts, providers=["CPUExecutionProvider"])
-    in_name = sess.get_inputs()[0].name
-    out_name = sess.get_outputs()[0].name
-
-    if not args.mock_hardware:
-        raise SystemExit(
-            "Physical Feetech STS3215 serial ports (/dev/so101_left, /dev/so101_right) require "
-            "assembled hardware + `scservo_sdk` + `so101_calibration.json`. "
-            "Use `--mock-hardware` to verify the TRL 4 software bridge without hardware."
+    in_meta = sess.get_inputs()[0]
+    out_meta = sess.get_outputs()[0]
+    if int(in_meta.shape[-1]) != EXPECTED_OBS_DIM or int(out_meta.shape[-1]) != EXPECTED_ACT_DIM:
+        raise RuntimeError(
+            f"ONNX I/O contract mismatch: expected obs={EXPECTED_OBS_DIM}, act={EXPECTED_ACT_DIM}; "
+            f"got obs={in_meta.shape}, act={out_meta.shape}"
         )
 
-    hw = MockSO101HardwareInterface(seed=args.seed_start)
-    guard = SafetyEnvelopeGuard(max_slew=args.max_slew)
-    estop_triggered = False
+    limits = build_watchdog_limits(args)
+    watchdog = STS3215Watchdog(limits)
+    prof = VOLTAGE_PROFILES[args.voltage_profile]
 
-    def _handle_sig(_sig: int, _frame: Any) -> None:
-        nonlocal estop_triggered
+    if args.mock_hardware:
+        hw: Any = MockSO101HardwareInterface(
+            seed=args.seed_start,
+            watchdog=watchdog,
+            dry_run=bool(args.dry_run),
+            voltage_v=float(prof["nominal_v"]),
+        )
+        mode_tag = "MOCK_HARDWARE_DRY_RUN" if args.dry_run else "MOCK_HARDWARE_TRL4_BRIDGE"
+    else:
+        l_zeros, r_zeros, wb_gains = _load_calibration(args.calibration_json)
+        left_bus = FeetechSTS3215ArmBus(port=args.port_left, arm_name="left_follower", baudrate=args.baudrate, zero_ticks=l_zeros)
+        right_bus = FeetechSTS3215ArmBus(port=args.port_right, arm_name="right_follower", baudrate=args.baudrate, zero_ticks=r_zeros)
+        cams = TriCameraUVCManager(
+            sources={"top": args.cam_top, "wrist_left": args.cam_wrist_left, "wrist_right": args.cam_wrist_right},
+            fps=float(args.fps),
+            wb_gains=wb_gains,
+        )
+        hw = PhysicalSO101HardwareInterface(
+            left_bus=left_bus,
+            right_bus=right_bus,
+            cameras=cams,
+            watchdog=watchdog,
+            dry_run=bool(args.dry_run),
+            goal_speed=int(prof["default_goal_speed_ticks_s"]),
+        )
+        mode_tag = "PHYSICAL_SO101_DRY_RUN_TORQUE_OFF" if args.dry_run else "PHYSICAL_SO101_LIVE_12V"
+
+    estop_triggered = False
+    estop_reason = ""
+
+    def _handle_sig(sig_num: int, _frame: Any) -> None:
+        nonlocal estop_triggered, estop_reason
         estop_triggered = True
+        estop_reason = f"SIGNAL_{sig_num}"
         hw.disable_torque_safely()
 
     signal.signal(signal.SIGINT, _handle_sig)
     signal.signal(signal.SIGTERM, _handle_sig)
 
-    episodes: List[Dict[str, Any]] = []
+    plan_episodes: Optional[List[Dict[str, Any]]] = None
+    plan_sha: Optional[str] = None
+    if args.plan_json:
+        pp = Path(args.plan_json).expanduser().resolve()
+        plan_sha = hashlib.sha256(pp.read_bytes()).hexdigest()
+        plan_data = json.loads(pp.read_text(encoding="utf-8"))
+        plan_episodes = list(plan_data.get("episodes", []))[: args.episodes]
+
+    episodes_out: List[Dict[str, Any]] = []
     all_lat_ms: List[float] = []
+    period_s = 1.0 / max(1.0, float(args.fps))
+
+    hw.connect()
     try:
-        for ep_idx in range(args.episodes):
-            task_id = ep_idx % 3
-            guard.reset(hw.q)
+        total_eps = len(plan_episodes) if plan_episodes is not None else int(args.episodes)
+        for ep_idx in range(total_eps):
+            if estop_triggered:
+                break
+            ep_plan = plan_episodes[ep_idx] if plan_episodes is not None else None
+            task_id = int(ep_plan["task_id_num"]) if ep_plan is not None else (ep_idx % 3)
+            watchdog.reset(np.degrees(hw.q))
             ep_lat: List[float] = []
-            for _ in range(args.steps_per_ep):
-                if estop_triggered:
+            ep_alerts = 0
+            last_dt_ms = 0.0
+            for _ in range(int(args.steps_per_ep)):
+                if estop_triggered or watchdog.tripped:
                     break
-                obs = hw.read_cameras_and_state(task_id).reshape(1, EXPECTED_OBS_DIM)
+                t_loop0 = time.perf_counter()
+                obs, health = hw.read_cameras_state_and_health(task_id=task_id, loop_dt_ms=last_dt_ms)
                 t0 = time.perf_counter_ns()
-                raw_act = sess.run([out_name], {in_name: obs})[0][0]
+                raw_act = sess.run([out_meta.name], {in_meta.name: obs.reshape(1, EXPECTED_OBS_DIM)})[0][0]
                 dt_ms = (time.perf_counter_ns() - t0) / 1e6
                 ep_lat.append(dt_ms)
                 all_lat_ms.append(dt_ms)
-                safe_cmd = guard.filter(raw_act)
-                hw.write_joint_targets(safe_cmd)
-            episodes.append({
+
+                _, alerts, trip = hw.step_with_watchdog(raw_act, health)
+                ep_alerts += len(alerts)
+                if trip:
+                    estop_triggered = True
+                    estop_reason = watchdog.trip_reason
+                    break
+                elapsed = time.perf_counter() - t_loop0
+                last_dt_ms = elapsed * 1000.0
+                if not args.mock_hardware and elapsed < period_s:
+                    time.sleep(period_s - elapsed)
+
+            episodes_out.append({
                 "episode": ep_idx + 1,
                 "task_id": f"T{task_id}",
+                "task_name": TASK_SPECS[task_id]["name"],
                 "steps_executed": len(ep_lat),
                 "onnx_p50_ms": round(float(np.percentile(ep_lat, 50)), 4) if ep_lat else None,
                 "onnx_p95_ms": round(float(np.percentile(ep_lat, 95)), 4) if ep_lat else None,
-                "estop_triggered": estop_triggered,
-                "mode": "MOCK_HARDWARE_TRL4_BRIDGE",
+                "watchdog_alerts": ep_alerts,
+                "estop_triggered": bool(estop_triggered or watchdog.tripped),
+                "estop_reason": estop_reason or watchdog.trip_reason or None,
+                "mode": mode_tag,
+                "plan_seed": ep_plan.get("seed") if ep_plan else None,
             })
     finally:
-        hw.disable_torque_safely()
+        hw.close()
 
-    report = {
-        "schema_version": "alsi_so101_bridge_v4.6.0",
-        "trl_status": "TRL 4 (Mock-Verified Software Bridge — NOT physical bench validation)",
+    report: Dict[str, Any] = {
+        "schema_version": "alsi_so101_physical_driver_v4.6.2",
+        "trl_status": (
+            "TRL 4 (Mock-Verified Software Bridge — NOT physical bench validation)"
+            if args.mock_hardware
+            else ("TRL 4 (Physical Dry-Run Torque-Off)" if args.dry_run else "PHYSICAL_BENCH_TRIAL_RAW_LOG")
+        ),
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "obs_dim": EXPECTED_OBS_DIM,
+        "act_dim": EXPECTED_ACT_DIM,
+        "voltage_profile": args.voltage_profile,
+        "dry_run": bool(args.dry_run),
         "onnx_file": onnx_path.name,
         "onnx_sha256": onnx_sha,
-        "episodes_run": len(episodes),
+        "plan_sha256": plan_sha,
+        "episodes_run": len(episodes_out),
         "onnx_cpu_p50_ms": round(float(np.percentile(all_lat_ms, 50)), 4) if all_lat_ms else None,
         "onnx_cpu_p95_ms": round(float(np.percentile(all_lat_ms, 95)), 4) if all_lat_ms else None,
         "torque_disabled_on_exit": not hw.torque_enabled,
-        "episodes": episodes,
+        "watchdog_limits": asdict(limits),
+        "watchdog_tripped": bool(watchdog.tripped),
+        "watchdog_trip_reason": watchdog.trip_reason or None,
+        "episodes": episodes_out,
     }
     if args.out_dir:
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "so101_bridge_log.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        (out_dir / "so101_physical_run_log.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
-    return 0
+    return 1 if (estop_triggered or watchdog.tripped) else 0
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="SO-101 S07 Policy Deployment Bridge (TRL 4).")
-    parser.add_argument("--onnx", required=True, help="Path to d3_so101_vla_multitask.onnx.")
-    parser.add_argument("--mock-hardware", action="store_true", help="Run TRL 4 software-bridge verification without physical servos.")
-    parser.add_argument("--episodes", type=int, default=3)
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="SO-101 Physical S07 Deployment Driver (12V Followers + 3 UVC Cams + STS3215Watchdog)."
+    )
+    parser.add_argument("--onnx", default="", help="Path to d3_so101_vla_multitask.onnx (obs_dim=11564 -> act_dim=12).")
+    parser.add_argument("--mock-hardware", action="store_true", help="Run TRL 4 software verification without physical servos.")
+    parser.add_argument("--dry-run", action="store_true", help="Keep torque DISABLED on all 12 servos (safe sensor+ONNX check).")
+    parser.add_argument("--voltage-profile", choices=sorted(VOLTAGE_PROFILES.keys()), default="12v_follower")
+    parser.add_argument("--port-left", default="/dev/so101_left", help="Left Follower serial device symlink.")
+    parser.add_argument("--port-right", default="/dev/so101_right", help="Right Follower serial device symlink.")
+    parser.add_argument("--baudrate", type=int, default=STS_BAUDRATE_DEFAULT)
+    parser.add_argument("--cam-top", default="0", help="Overhead Logitech C920x index or /dev/v4l/by-id path.")
+    parser.add_argument("--cam-wrist-left", default="2", help="Left wrist UVC camera index or path.")
+    parser.add_argument("--cam-wrist-right", default="4", help="Right wrist UVC camera index or path.")
+    parser.add_argument("--calibration-json", default="", help="Optional so101_calibration.json (zero ticks + WB gains).")
+    parser.add_argument("--plan-json", default="", help="Optional pre-locked physical_eval_plan_50ep.json.")
+    parser.add_argument("--episodes", type=int, default=5, help="Episodes to execute (default 5 for smoke test; 50 for TRL-5 gate).")
     parser.add_argument("--steps-per-ep", type=int, default=30)
+    parser.add_argument("--fps", type=float, default=30.0)
     parser.add_argument("--seed-start", type=int, default=2027)
-    parser.add_argument("--max-slew", type=float, default=DEFAULT_MAX_SLEW_RAD)
+    parser.add_argument("--max-step-deg", type=float, default=5.0)
+    parser.add_argument("--max-vel-deg-s", type=float, default=150.0)
+    parser.add_argument("--torque-limit-pct", type=float, default=None, help="Defaults to 55% on 12V Followers (~1.60 N*m).")
+    parser.add_argument("--stall-load-pct", type=float, default=85.0)
+    parser.add_argument("--max-current-ma", type=float, default=1800.0)
+    parser.add_argument("--max-temp-c", type=float, default=72.0)
+    parser.add_argument("--max-loop-ms", type=float, default=120.0)
     parser.add_argument("--out-dir", default="")
-    return run_bridge(parser.parse_args())
+    # Bus ID setup utilities
+    parser.add_argument("--scan-servos", action="store_true", help="Ping IDs 1..12 on --utility-port and exit.")
+    parser.add_argument("--assign-id", default="", help="Reassign single connected servo ID as OLD:NEW (e.g. 1:4) and exit.")
+    parser.add_argument("--utility-port", default="/dev/ttyACM0", help="Serial port for --scan-servos / --assign-id.")
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    return run_bridge(build_arg_parser().parse_args(argv))
 
 
 if __name__ == "__main__":

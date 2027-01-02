@@ -1,5 +1,5 @@
-name: "ALSI Certify — Reproducible Robotics Policy Verification"
-description: "Run deterministic multi-episode MuJoCo + ONNX Runtime CPU policy verification (>=50 episodes supported) in your own CI/CD."
+name: "ALSI Certify — Plug-and-Play Robotics Policy PR Gate"
+description: "Run deterministic MuJoCo + ONNX (or custom RobotAdapterSpec) verification in any Pull Request in under 5 minutes."
 author: "ALSI Labs LLC"
 branding:
   icon: "shield"
@@ -7,23 +7,27 @@ branding:
 
 inputs:
   suite:
-    description: "ALSI benchmark suite code (S07, S08, S09, S10, S11, S12, S13, S14, S15, S16)."
-    required: true
-    default: "S08"
+    description: "Built-in ALSI suite (S01, S02, S03, S05, S06, S07..S16) — omit if using robot-adapter-spec."
+    required: false
+    default: "S02"
   seeds:
-    description: "Seed range (e.g., 0-49 for 50 episodes, or 'sealed')."
+    description: "Seed range (e.g., 0-4 for fast PR smoke check, 0-49 for 50-episode Wilson 95% CI)."
     required: false
     default: "0-49"
   onnx-path:
-    description: "Path to your custom .onnx policy (leave empty to verify ALSI reference policy)."
+    description: "Path to your custom .onnx policy (leave empty to verify ALSI reference checkpoint)."
     required: false
     default: ""
   adapter-spec:
-    description: "Optional path to YAML/JSON observation/action adapter_spec.yaml."
+    description: "Optional path to obs/act adapter_spec.yaml (scale/clip/joint remap)."
     required: false
     default: ""
+  compare-published:
+    description: "Compare reproduced pass rate against published certificate sampling envelope ('true' or 'false')."
+    required: false
+    default: "false"
   min-pass-rate:
-    description: "Minimum required OOD pass rate percentage (0-100) for CI pass."
+    description: "Minimum required OOD pass rate percentage (0-100) for PR pass."
     required: false
     default: "70"
   out-json:
@@ -39,14 +43,14 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Install MuJoCo + ONNX Runtime CPU
+    - name: Install pinned MuJoCo 4.2 + ONNX Runtime CPU
       shell: bash
       run: |
         sudo apt-get update -qq
         sudo apt-get install -y -qq --no-install-recommends libosmesa6 libgl1
         python3 -m pip install -q --no-cache-dir numpy==2.6.0 pillow==12.3.0 pyyaml==6.0.2 mujoco==4.2.0 onnxruntime==1.32.0
 
-    - name: Run ALSI Certify evaluation
+    - name: Run ALSI Certify PR Gate
       shell: bash
       env:
         OMP_NUM_THREADS: "1"
@@ -59,4 +63,25 @@ runs:
         if [ -n "${{ inputs.adapter-spec }}" ]; then
           ARGS+=(--adapter-spec "${{ inputs.adapter-spec }}")
         fi
+        if [ "${{ inputs.compare-published }}" = "true" ]; then
+          ARGS+=(--compare-published)
+        fi
         PYTHONPATH="${{ github.action_path }}/../../.." python3 -m repro.run_suite "${ARGS[@]}"
+
+    - name: Publish PR Step Summary
+      if: always()
+      shell: bash
+      run: |
+        if [ -f "${{ inputs.out-json }}" ]; then
+          python3 - "${{ inputs.out-json }}" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json, sys
+        d = json.load(open(sys.argv[1], encoding="utf-8"))
+        w = d.get("wilson_95", {})
+        lat = d.get("onnx_cpu_latency_ms", {})
+        print("## ALSI Certify PR Verification Report")
+        print(f"- **Suite:** `{d.get('suite_code')}` ({d.get('robot')})")
+        print(f"- **OOD Pass Rate:** **{w.get('passed')}/{w.get('total')} ({w.get('rate_pct')}%)** — Wilson 95% CI `[{w.get('ci95_low_pct')}%, {w.get('ci95_high_pct')}%]`")
+        print(f"- **Real Physics Clean (`neq=0`):** `{d.get('phys_ok_episodes')}/{w.get('total')}`")
+        print(f"- **ONNX CPU Latency (`OMP=1`):** `p50={lat.get('p50')} ms`, `p95={lat.get('p95')} ms`")
+        PY
+        fi

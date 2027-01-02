@@ -1,0 +1,66 @@
+# Example 1: MuJoCo Menagerie UR10e Industrial Force-Compliant Manipulator
+adapter_id: "mujoco-menagerie-ur10e-assembly"
+robot_name: "Universal Robots UR10e (6-DoF Industrial Arm)"
+vertical: "industrial_bimanual_manipulator"
+license_spdx: "Apache-2.0"
+
+kinematics:
+  description_format: "mjcf"
+  model_path: "repro/scenes/ur10e_assembly.xml"
+  dof: 6
+  joint_names:
+    - shoulder_pan_joint
+    - shoulder_lift_joint
+    - elbow_joint
+    - wrist_1_joint
+    - wrist_2_joint
+    - wrist_3_joint
+  joint_limits_rad:
+    low: [-6.283, -6.283, -3.1416, -6.283, -6.283, -6.283]
+    high: [6.283, 6.283, 3.1416, 6.283, 6.283, 6.283]
+
+obs_space:
+  dim: 31
+  dtype: "float32"
+  terms:
+    - { name: "joint_and_ee_task_state", dim: 28, units: "rad/m" }
+    - { name: "wrist_ft_sensor_xyz", dim: 3, units: "N" }
+  scale: 1.0
+  offset: 0.0
+
+act_space:
+  dim: 5
+  dtype: "float32"
+  control_mode: "ee_delta"
+  scale: 1.0
+  clip: [-1.0, 1.0]
+
+control_hz: 100.0
+
+policy_runtime:
+  format: "onnx"
+  artifact_path: "m6_ur10e_assembly_v4.onnx"
+  timeout_ms: 50
+  max_cpu_p95_ms: 1.0
+
+scenarios:
+  - scenario_id: "S14_nominal_ood_insertion"
+    episodes: 5
+    seed_start: 14001
+    perturbations:
+      friction_scale: [0.80, 1.20]
+      torque_scale: [0.80, 1.00]
+      control_delay_ms: [0, 40]
+      payload_scale: [1.0, 1.25]
+
+pass_criteria:
+  min_pass_rate_pct: 70.0
+  require_100pct_physics_ok: true
+  max_joint_violation_count: 0
+  max_contact_force_n: 35.0
+
+safety_invariants:
+  zero_kinematic_welds: true
+  gravity_z_m_s2: -9.81
+  zero_privileged_state: true
+  zero_teleports: true

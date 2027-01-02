@@ -1,121 +1,132 @@
-# SO-101 Hardware-Ready Software Bridge (Mock-Verified, TRL 4) — Physical Sim-to-Real Publication Protocol (`v4.6.2`)
+# SO-101 Physical Hardware Deployment & Sim-to-Real Publication Protocol (`v4.6.2` — TRL 4 -> TRL 5 Gate)
 
-> **Strict TRL Status (`v4.6.2`):** **`TRL 4 (simulation-validated)`**. The software inference bridge, camera pipeline, and safety watchdogs have been verified with `--mock-hardware` and against MuJoCo 4.2 (`S07_SO101_VLA_MULTITASK`: `88/100 = 88.0%`, 95% Wilson CI `[80.2%, 93.0%]`, `100/100` physics-clean). **No physical hardware-in-the-loop claim (`TRL 5+`) is made until the 50-episode bench protocol below is executed on assembled physical SO-101 arms and published with signed cryptographic proof.**
-
----
-
-## 1. Dual-Arm Bench Hardware Specification (`DIY ~$618` Reference or Assembled Dual-Kit)
-
-Both DIY-printed (`~$618` BOM below) and factory-assembled dual `SO-101` bench kits (2× `Follower` arms with `1/345` gear ratio on matching voltage rails, 1 overhead + 2 wrist `1080p` UVC cameras, 7-port powered USB 3.0 hub, physical latching DC E-Stop, C-clamps, matte workbench mat, and 4 cm target/distractor cubes) are supported by `deploy_s07_physical.py` provided **both Follower arms share identical servo voltage (`7.4 V` or `12 V` — never mix rails)**.
-
-| # | Component | Spec / Model | Qty | Est. Unit (USD) | Subtotal (USD) | Source Notes |
-| :---: | :--- | :--- | :---: | :---: | :---: | :--- |
-| 1 | Smart Serial Bus Servos | Feetech STS3215 (7.4 V, 30 kg·cm, 12-bit magnetic encoder) | 12 | $24.00 | $288.00 | 6 per arm (5 joints + 1 gripper); verify 7.4 V variant |
-| 2 | USB-to-TTL Servo Bus Adapters | Waveshare / Feetech FE-URT-1 (CH340/CP2102, 1 Mbps) | 2 | $14.00 | $28.00 | Dedicated bus per arm (`/dev/so101_left`, `/dev/so101_right`) |
-| 3 | Regulated Power Supplies | 7.4 V–8.4 V, 6 A DC PSU (5.5×2.1 mm barrel) | 2 | $22.00 | $44.00 | Isolated supply per arm to avoid brownout under peak load |
-| 4 | Hardware E-Stop Inline Switch | Latching mushroom E-stop + dual-channel DC relay cutoff | 1 | $28.00 | $28.00 | Cuts servo power rails physically without killing host PC |
-| 5 | Overhead & Wrist UVC Webcams | 1080p @ 30 fps manual-focus/exposure UVC USB cameras | 3 | $32.00 | $96.00 | 1 overhead fixed mount + 2 lightweight wrist-mounted cameras |
-| 6 | Powered USB 3.0 Hub + Cables | 7-port powered USB 3.0 hub + short shielded USB-C/A leads | 1 | $34.00 | $34.00 | Prevents UVC bandwidth starvation across 3 simultaneous streams |
-| 7 | 3D-Printed Structural Parts | PETG / PLA+ filament (2 spools) for `SO-ARM101` STL pack | 2 | $24.00 | $48.00 | 40% gyroid infill, 4 perimeters, 0.20 mm layer height |
-| 8 | Fasteners, Bearings & Clamps | M2/M2.5/M3 stainless kit, brass heat-set inserts, C-clamps | 1 | $32.00 | $32.00 | Rigid table clamping prevents base drift during bimanual transfer |
-| 9 | Calibration & Task Props | Matte dark workbench mat, printed ChArUco board, 4 cm cubes + distractor | 1 | $20.00 | $20.00 | Matches `S07` object geometry (40 mm blocks, high-contrast colors) |
-| **Total** | **Complete Dual-Arm Bench Kit** | **Ready for 50-Episode Physical Sim-to-Real Trial** | — | — | **~$618.00** | *Prices reflect standard retail estimates; excludes existing Linux host PC* |
+> **Strict TRL Status (`v4.6.2`):** **`TRL 4 (simulation-validated)`**. The physical `STS3215` driver (`PhysicalSO101HardwareInterface`), `obs_dim=11564` camera/state pipeline, ChArUco `<0.5 px` calibration tool, and `STS3215Watchdog` are implemented and unit-tested against MuJoCo 4.2 (`S07_SO101_VLA_MULTITASK`: `88/100 = 88.0%`, 95% Wilson CI `[80.2%, 93.0%]`, `100/100` physics-clean). **No `TRL 5+` hardware claim is made until the locked 50-episode physical campaign below is executed on our assembled dual-arm bench.**
 
 ---
 
-## 2. Mechanical Assembly & 5-Minute Calibration Checklist
+## 1. Purchased Dual-Arm Bench Hardware Specification (`12V` Followers + `7.4V` Leaders)
 
-1. **Servo ID Assignment (Before Mechanical Assembly):**
-   - Connect one servo at a time to the Waveshare bus adapter and assign IDs `1..6` (`shoulder_pan=1`, `shoulder_lift=2`, `elbow_flex=3`, `wrist_flex=4`, `wrist_roll=5`, `gripper=6`) at `1,000,000 bps` for each arm.
-   - Bind deterministic Linux device symlinks via udev (`/dev/so101_left`, `/dev/so101_right`) using USB serial numbers so arm indices never swap on reboot.
-2. **Mechanical Homing & Safe Torque Caps:**
-   - Center each servo at tick `2048` (`0.0 rad`) before tightening horns.
-   - Verify mechanical end-stops manually with torque disabled (`Torque Enable = 0`), record exact `[min_tick, max_tick]` into `so101_calibration.json`, and cap initial torque limit to `50%` (`500/1000`) for dry-run verification.
-3. **3-Camera Optical Setup & Intrinsics Calibration:**
-   - Mount overhead camera centered above the workspace (`~0.55–0.65 m` height, zero autofocus, fixed exposure & white balance) and wrist cameras on both forearm brackets.
-   - Capture 15–20 ChArUco board frames per camera and verify reprojection error `< 0.5 px`. Confirm `top`, `wrist_left`, and `wrist_right` mappings visually before enabling servo torque.
-4. **Dry-Run Pre-Flight Check (`TRL 4` Software Bridge):**
+| Subsystem | Purchased Hardware (Assembled Bench) | Electrical & Mechanical Spec | Quantity |
+| :--- | :--- | :--- | :---: |
+| **Follower Arms (Execution)** | WowRobo Package 3 Assembled SO-101 (Orange) | **`ST3215 C018 12V` (`1/345` gear ratio, `~2.9 N·m` peak)**, **`12V 8A` PSU** | **2× arms** (12 servos) |
+| **Leader Arms (Teleop / Contingency)** | Included in 2× WowRobo Package 3 Assembled | **`STS3215 7.4V`**, **`5V 6A` PSU** (for `lerobot-record` real demos if needed) | **2× arms** (12 servos) |
+| **Wrist Cameras** | Included in 2× WowRobo Package 3 | Compact UVC USB wrist cameras (`640x480 @ 30 fps MJPG`) | **2× cams** |
+| **Overhead Camera & Mount** | Logitech C920x `1080p` + articulating desk clamp arm | Fixed overhead view (`z ≈ 0.45 m`, `y ≈ -0.18 m`, manual focus/exposure) | **1× cam + arm** |
+| **USB & Safety Bus** | SABRENT 7-port powered USB 3.0 hub + BAOMAIN E-Stop | Latching DC emergency stop wired inline on the **12V Follower power rail** | **1× hub + 1× E-Stop** |
+| **Workbench & Task Props** | 8× C-clamps + YSAGi matte black mat (`31.5×15.7"`) + 4 cm cubes | Matte non-reflective surface, 40 mm red & blue cubes, printed ChArUco board | **1× bench kit** |
+
+> **CRITICAL ELECTRICAL WARNING — NEVER MIX POWER SUPPLIES:**
+> Before plugging in ANY power adapter, apply **color-coded tape labels** to every brick and barrel plug:
+> - **RED TAPE (`12V 8A`):** **FOLLOWER ARMS ONLY** (`ST3215 C018 12V 1/345`).
+> - **GREEN TAPE (`5V 6A`):** **LEADER ARMS ONLY** (`7.4V` servo variant).
+> Plugging a `12V` brick into a `7.4V` Leader arm immediately destroys the servo control boards. `STS3215Watchdog` enforces `10.2 V – 13.4 V` on the `12v_follower` profile by default and cuts torque immediately on any voltage fault.
+
+---
+
+## 2. Torque, Speed & PID Calibration (`7.4V` Simulation vs. `12V` Physical Followers)
+
+Because `S07` simulation (`d3_so101_multitask_env.py`) trained and evaluated with `7.4V`-class torque bounds (`1.38–1.74 N·m`, nominal `1.62 N·m`, max joint velocity `3.5–4.5 rad/s`), while our physical WowRobo Followers use **`12V ST3215 C018 1/345`** servos (`~2.9 N·m` stall torque), `deploy_s07_physical.py` automatically normalizes actuator authority on the `12v_follower` profile:
+
+| Parameter | `S07` Simulation (`7.4V` class) | Physical `12V` Follower (`ST3215 C018`) | Driver Setting (`--voltage-profile 12v_follower`) |
+| :--- | :---: | :---: | :--- |
+| Peak Torque | `1.38–1.74 N·m` (nom. `1.62 N·m`) | `~2.90 N·m` at `100%` | **`--torque-limit-pct 55`** (`55% × 2.90 ≈ 1.60 N·m` exact match!) |
+| Voltage Watchdog | N/A | `12.0 V` nominal (`12V 8A` PSU) | **`10.2 V .. 13.4 V`** (cuts torque on brownout / E-Stop) |
+| Joint Speed Limit | `3.5–4.5 rad/s` | `Goal_Speed` register (`steps/s`) | **`goal_speed=1400`** (`~2.15 rad/s` conservative ramp) + `max_step_deg=5.0°` |
+| Current / Thermal Guard | N/A | `ST3215` internal telemetry | **`max_current_ma=1800 mA`**, **`max_temp_c=72°C`**, **`stall_load_pct=85%`** |
+| PID (`P/I/D` EEPROM) | `kp_scale ∈ [0.82, 1.18]` | Factory `P=32, D=32, I=0` | Verify zero overshoot at `P=24–32, D=32, I=0` during 5-ep smoke test |
+
+---
+
+## 3. Exact Bimanual Mapping, `udev` Symlinks & Observation Contract (`obs_dim = 11564`)
+
+- **Exact `S07` ONNX Tensor Contract (`d3_so101_vla_multitask.onnx`):**
+  - `obs` (`float32[1, 11564]`):
+    - `[0 : 11520]` = 3 synchronized RGB images (`top`, `wrist_left`, `wrist_right`), resized bilinear to `40×32` (`W×H`), transposed CHW (`3×32×40`), normalized `/ 255.0`.
+    - `[11520 : 11556]` = `state_hist3` (`3` consecutive joint position vectors × `12` radians).
+    - `[11556 : 11564]` = `lang_vec` (`8`-dim deterministic `encode_instruction()` vector).
+  - `action` (`float32[1, 12]`, radians):
+    - `q[0..5]` -> **Left Follower (`/dev/so101_left`)**, Servo IDs `1..6`: `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper`.
+    - `q[6..11]` -> **Right Follower (`/dev/so101_right`)**, Servo IDs `1..6`: `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper`.
+- **Deterministic Linux `udev` rules (`/etc/udev/rules.d/99-so101.rules`):**
+  ```udev
+  SUBSYSTEM=="tty", ATTRS{serial}=="<LEFT_USB_SERIAL>", SYMLINK+="so101_left", MODE="0666"
+  SUBSYSTEM=="tty", ATTRS{serial}=="<RIGHT_USB_SERIAL>", SYMLINK+="so101_right", MODE="0666"
+  ```
+- **Servo ID scan / assignment utility (`deploy_s07_physical.py`):**
+  ```bash
+  python3 hardware/so101/deploy_s07_physical.py --scan-servos --utility-port /dev/so101_left
+  python3 hardware/so101/deploy_s07_physical.py --assign-id 1:4 --utility-port /dev/ttyACM0
+  ```
+
+---
+
+## 4. ChArUco Camera Calibration (`< 0.5 px`) & Sim Camera Matching
+
+1. Generate and print the A4/US-Letter ChArUco board (`7×5`, `DICT_5X5_100`, `32 mm` squares):
    ```bash
+   python3 hardware/so101/calibrate_charuco_so101.py --generate-board-png ./charuco_so101_7x5.png
+   ```
+2. Mount the overhead Logitech C920x at `z ≈ 0.45 m`, `y ≈ -0.18 m` (tilted ~`26°` toward the center green pad, `fovy ≈ 58°`) and wrist cameras matching `d3_so101_bimanual_multitask.xml` (`fovy ≈ 70°`). Disable autofocus & auto white-balance (`v4l2-ctl`).
+3. Calibrate all 3 UVC cameras and verify `reprojection_error_px < 0.5` + sim-alignment recommendations:
+   ```bash
+   python3 hardware/so101/calibrate_charuco_so101.py \
+     --cam-top /dev/video0 --cam-wrist-left /dev/video2 --cam-wrist-right /dev/video4 \
+     --out-json ./so101_calibration.json
+   ```
+4. Execute safe torque-off `--dry-run`, then a 5-episode live smoke test:
+   ```bash
+   # Step A: Torque-OFF dry run (real cameras + real encoders + real ONNX CPU)
    python3 hardware/so101/deploy_s07_physical.py \
-     --onnx /path/to/d3_so101_vla_multitask.onnx \
-     --mock-hardware --episodes 3 --out-dir ./dryrun_logs
+     --onnx ./d3_so101_vla_multitask.onnx --calibration-json ./so101_calibration.json \
+     --dry-run --episodes 3 --out-dir ./logs_dryrun
+
+   # Step B: 5-episode physical smoke test (12V Follower profile, 55% torque cap)
+   python3 hardware/so101/deploy_s07_physical.py \
+     --onnx ./d3_so101_vla_multitask.onnx --calibration-json ./so101_calibration.json \
+     --voltage-profile 12v_follower --episodes 5 --out-dir ./logs_smoke5
    ```
 
 ---
 
-## 3. Standardized 50-Episode Physical Evaluation Protocol (`S07` Sim-to-Real)
+## 5. Day-1 Visual Sim-to-Real Contingency Plan (Using Our 2 Included Leader Arms)
 
-To compare directly against the simulated `S07_SO101_VLA_MULTITASK` baseline (`88/100 = 88.0%`, Wilson 95% CI `[80.2%, 93.0%]`):
+If zero-shot visual transfer underperforms on Day 1 due to real-world lighting, reflections, or camera FOV mismatch (expected risk when bridging MuJoCo RGB to real UVC webcams):
 
-- **Sample size:** `n = 50` consecutive physical episodes (never cherry-pick or discard failed episodes).
-- **Task split:** Cycle strictly across all 3 tasks matching `S07`:
-  - `T0` (17 episodes): Right-arm pick & place target cube to goal zone while leaving distractor untouched.
-  - `T1` (17 episodes): Left-arm pick & place target cube to goal zone while leaving distractor untouched.
-  - `T2` (16 episodes): Bimanual coordinated transfer / dual-zone placement with distractor untouched.
-- **Pose & Lighting Protocol:** Pre-generate 50 deterministic object grid positions `(x, y, yaw)` and distractor offsets BEFORE starting Episode 1 (`physical_eval_plan_50ep.json`, locked with SHA-256). Include 25 nominal studio-lighting episodes and 25 natural/side-lighting episodes.
-- **Strict Binary Pass Criterion (per episode):**
-  1. Target object cleanly grasped, transported, and settled inside target zone (`<= 30 mm` from marker center, `>= 1.0 s` stationary after gripper release).
-  2. Distractor displacement `<= 20 mm` (zero distractor grasp or tip-over).
-  3. Zero hardware E-stop triggers, zero servo overload faults, zero table/self collisions.
-  4. Control loop maintained `>= 20 Hz` with ONNX CPU latency `< 5 ms`.
-- **Mandatory Failure Taxonomy (log exactly one primary cause on every failed episode):**
-  - `F1_GRASP_MISS` — gripper closes without securing target object (visual/kinematic offset).
-  - `F2_IN_TRANSIT_SLIP` — object grasped but slips out during motion (friction/backlash/torque).
-  - `F3_DISTRACTOR_CONTACT` — arm or gripper contacts/moves distractor `> 20 mm`.
-  - `F4_LATENCY_OR_OSCILLATION` — control delay, servo backlash, or resonant oscillation aborts task.
-  - `F5_CAMERA_LIGHTING_SHIFT` — glare, shadow, or occlusion causes policy divergence.
-  - `F6_HARDWARE_FAULT_OR_ESTOP` — servo timeout, brownout, limit violation, or operator E-stop.
-
----
-
-## 4. Uncut Single-Take Video Recording Guide
-
-1. **Zero Hidden Cuts:** Record every continuous batch of 10 episodes (or the full 50-episode session) in **one unedited `1920x1080 @ 30 fps` H.264 MP4** (`<= 12 Mbps`, AAC audio enabled) using an external tripod camera framing the entire dual-arm workspace, operator E-stop hand, and a physical stopwatch/clock (plus live UTC terminal timestamp visible in frame).
-2. **Mandatory Pre-Roll Slate (`5–10 s`):** Show the terminal running `sha256sum d3_so101_vla_multitask.onnx`, `sha256sum physical_eval_plan_50ep.json`, and `date -u` BEFORE Episode 1 begins.
-3. **Verbal/Overlay Episode Counter:** Announce and log `EPISODE k/50 — TASK T{i} — PASS/FAIL (F#)` after each trial without stopping recording.
-4. **Honest Publication Rule:** Publish the full unedited video link + video SHA-256 alongside the completed `SIM_VS_REAL_REPORT_TEMPLATE.md`, per-episode Parquet file (`so101_physical_50ep.parquet`), and Ed25519 + RFC 3161 signed certificate — including **all failed trials**. Only after passing physical bench evaluation does the policy advance from **`TRL 4`** to **`TRL 5 (hardware bench validated)`**.
+1. **Zero-GPU Fast Capture with Our 2 Assembled Leaders (`~25 min` for 30–50 real demos):**
+   Plug both `7.4V` Leader arms into their **GREEN `5V 6A`** supplies (`/dev/so101_leader_left`, `/dev/so101_leader_right`) and record 30–50 clean tabletop demonstrations directly on our physical bench using `lerobot-record`:
+   ```bash
+   lerobot-record \
+     --robot.type=bi_so101_follower \
+     --robot.left_arm_port=/dev/so101_left \
+     --robot.right_arm_port=/dev/so101_right \
+     --teleop.type=bi_so101_leader \
+     --teleop.left_arm_port=/dev/so101_leader_left \
+     --teleop.right_arm_port=/dev/so101_leader_right \
+     --robot.cameras='{top: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}, wrist_left: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30}, wrist_right: {type: opencv, index_or_path: 4, width: 640, height: 480, fps: 30}}' \
+     --dataset.repo_id=alsi-labs/so101-physical-bench-demos \
+     --dataset.num_episodes=45 \
+     --dataset.single_task="Pick up the red cube with the right arm and place it on the green center zone."
+   ```
+2. **Co-Training / Visual Domain Randomization Plan (ONLY after founder approval — `$0` cloud spend until triggered):**
+   - Mix 45 real tabletop demos with `S07` simulated demos under aggressive visual DR (hue/brightness/contrast jitter, random table background textures, shadow polygons, UVC MJPG compression artifacts, camera pose jitter `±3 cm / ±5°`), export a new frozen `.onnx`, and re-run the exact same pre-registered 50-episode bench protocol disclosing both zero-shot (`v1`) and fine-tuned (`v2`) rates honestly.
 
 ---
 
-## 5. Publication Signing, Timestamping & Verification Workflow (`RFC 8785 JCS + Ed25519 + RFC 3161`)
+## 6. Standardized 50-Episode Pre-Registered Study, Uncut Video & Cryptographic Sealing
 
-Once `deploy_s07_physical.py` finishes all 50 consecutive physical trials and writes `physical_eval_results_50ep.json` plus `so101_physical_50ep.parquet`, seal the study for publication using the exact ALSI `v4.6.2` cryptographic pipeline (private key stays strictly off-repo at `~/.config/alsi-labs/keys/alsi_cert_ed25519.pem`):
-
-```bash
-# 1. Hash raw physical artifacts (uncut MP4, locked 50-ep plan, calibration, ONNX, Parquet)
-sha256sum \
-  d3_so101_vla_multitask.onnx \
-  physical_eval_plan_50ep.json \
-  so101_calibration.json \
-  so101_physical_50ep_uncut_1080p.mp4 \
-  so101_physical_50ep.parquet > results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256
-
-# 2. Sign the physical benchmark certificate with RFC 8785 (JCS) + Ed25519
-python3 scripts/sign_certificates.py \
-  --private-key ~/.config/alsi-labs/keys/alsi_cert_ed25519.pem \
-  --certs results/hardware_so101/cert_s07_so101_physical_50ep.json
-
-# 3. Create detached Ed25519 signature + RFC 3161 FreeTSA timestamp over the manifest
-openssl pkeyutl -sign -inkey ~/.config/alsi-labs/keys/alsi_cert_ed25519.pem \
-  -rawin -in results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256 \
-  -out results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256.sig
-
-openssl ts -query -data results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256 \
-  -no_nonce -sha256 -cert -out /tmp/so101_trl5.tsq
-curl -fsS -H "Content-Type: application/timestamp-query" \
-  --data-binary @/tmp/so101_trl5.tsq https://freetsa.org/tsr \
-  -o results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256.tsr
-
-# 4. Cross-language public verification (Python + OpenSSL + Node.js + RFC 3161)
-python3 verify_cert.py \
-  --cert results/hardware_so101/cert_s07_so101_physical_50ep.json \
-  --pubkey keys/alsi-signing-key.pub \
-  --verify-tsr results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256.tsr \
-  --tsr-data results/hardware_so101/SO101_TRL5_ARTIFACTS.sha256 \
-  --tsa-ca keys/freetsa_cacert.pem --tsa-cert keys/freetsa_tsa.crt
-node tests/jcs_cross_lang/verify_jcs.mjs \
-  --cert results/hardware_so101/cert_s07_so101_physical_50ep.json \
-  --pubkey keys/alsi-signing-key.pub
-```
-
-> **Scope Reminder:** Ed25519 + RFC 8785 (JCS) + RFC 3161 signatures prove **record integrity, authorship, and timestamp** of the published physical bench dataset — they do **not** replace accredited third-party hardware/electrical safety certification (`ISO 10218` / `UL 3115`).
+1. **Pre-Register Plan BEFORE Episode 1 (SHA-256 + RFC 3161):**
+   ```bash
+   python3 hardware/so101/generate_eval_plan_50ep.py --seed 20270108 --episodes 50 --out physical_eval_plan_50ep.json
+   sha256sum physical_eval_plan_50ep.json
+   openssl ts -query -data physical_eval_plan_50ep.json -no_nonce -sha256 -cert -out /tmp/plan.tsq
+   curl -fsS -H "Content-Type: application/timestamp-query" --data-binary @/tmp/plan.tsq \
+     https://freetsa.org/tsr -o physical_eval_plan_50ep.json.tsr
+   ```
+2. **Strict Task & Lighting Split:** `17 T0` (handover red R->L) + `17 T1` (handover blue L->R) + `16 T2` (place red on green center); `25` studio-lighting + `25` side-lighting. Never discard failed trials.
+3. **Binary Pass Criterion & Mandatory Failure Taxonomy (`F1..F6`):**
+   - Pass: clean grasp & transfer/placement (`<= 30 mm` from goal, `>= 1.0 s` stationary), distractor moved `<= 20 mm`, `0` E-stops/overloads, loop `>= 20 Hz` & ONNX `< 5 ms`.
+   - Failure codes: `F1_GRASP_MISS`, `F2_IN_TRANSIT_SLIP`, `F3_DISTRACTOR_CONTACT`, `F4_LATENCY_OR_OSCILLATION`, `F5_CAMERA_LIGHTING_SHIFT`, `F6_HARDWARE_FAULT_OR_ESTOP`.
+4. **Uncut `1920x1080 @ 30 fps` Video & `RFC 8785 JCS + Ed25519 + RFC 3161` Signing:**
+   - Record continuous single-take H.264 MP4 framing both arms, operator E-Stop hand, and visible UTC clock; show `sha256sum` pre-roll slate for `.onnx` and `physical_eval_plan_50ep.json`.
+   - Seal final artifacts (`SO101_TRL5_ARTIFACTS.sha256`, `.sig`, `.tsr`, `cert_s07_so101_physical_50ep.json` with `scripts/sign_certificates.py`, verified cross-language with `verify_cert.py --verify-tsr` and `node tests/jcs_cross_lang/verify_jcs.mjs`).
+   - *Scope Reminder:* Signatures prove record integrity, authorship, and timestamp only — never third-party electrical/hardware safety certification.
