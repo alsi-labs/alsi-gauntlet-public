@@ -41,6 +41,7 @@ import os
 import signal
 import sys
 import time
+import uuid
 from collections import deque
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -56,7 +57,8 @@ import numpy as np
 # Exact S07 ONNX & simulation episode contract (single source of truth)
 DEFAULT_S07_STEPS_PER_EP: int = 230  # Verified in repro/run_suite.py & d3_so101_multitask_env.py
 DEFAULT_CONTROL_HZ: float = 30.0     # Verified CONTROL_FPS = 30.0 in d3_so101_multitask_env.py
-VALID_RECORDED_OUTCOMES: Tuple[str, ...] = ("success", "fail", "abort")
+VALID_RECORDED_OUTCOMES: Tuple[str, ...] = ("success", "fail", "abort", "not_evaluated")
+OPERATOR_OUTCOMES: Tuple[str, ...] = ("success", "fail", "abort")
 IMG_H: int = 32
 IMG_W: int = 40
 N_CAMS: int = 3
@@ -729,10 +731,13 @@ class PhysicalSO101HardwareInterface:
             if elapsed < period_s:
                 time.sleep(period_s - elapsed)
 
-        q_final, _ = self._read_raw_positions()
+        q_final, comm_final = self._read_raw_positions()
         self.q = q_final.astype(np.float32)
         self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
-        return True
+        if not comm_final:
+            return False
+        final_err = float(np.max(np.abs(self.q.astype(np.float64) - SO101_HOME_RAD_12)))
+        return bool(final_err <= float(tol_rad))
 
     def close(self) -> None:
         self.disable_torque_safely()
@@ -831,6 +836,9 @@ class MockSO101HardwareInterface:
                 if trip:
                     return False
         self._state_hist = deque([self.q.copy(), self.q.copy(), self.q.copy()], maxlen=STATE_HIST_FRAMES)
+        if not self.dry_run and self.torque_enabled:
+            final_err = float(np.max(np.abs(self.q.astype(np.float64) - SO101_HOME_RAD_12)))
+            return bool(final_err <= float(tol_rad))
         return True
 
     def close(self) -> None:
@@ -889,21 +897,40 @@ def wilson_ci_95(successes: int, total: int, z: float = 1.959963984540054) -> Tu
     return (max(0.0, center - half), min(1.0, center + half))
 
 
-def compute_outcome_summary(episodes: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
-    """Summarize episode outcomes including aborted trials in the denominator."""
-    total = len(episodes)
+def compute_outcome_summary(
+    episodes: Sequence[Dict[str, Any]],
+    planned_total: Optional[int] = None,
+    executed_count: Optional[int] = None,
+    synthetic: bool = False,
+    dry_run: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Summarize episode outcomes including aborted/unexecuted trials in the denominator."""
+    if dry_run:
+        return None
+    total = int(planned_total) if planned_total is not None else len(episodes)
     successes = sum(1 for e in episodes if e.get("recorded_outcome") == "success")
     failed = sum(1 for e in episodes if e.get("recorded_outcome") == "fail")
     aborted = sum(1 for e in episodes if e.get("recorded_outcome") == "abort")
-    if successes + failed + aborted != total:
-        raise ValueError("All episodes must have recorded_outcome in ('success', 'fail', 'abort').")
+    if successes + failed + aborted != len(episodes) or len(episodes) != total:
+        raise ValueError(
+            f"Episode count/outcome mismatch: len={len(episodes)}, planned_total={total}, "
+            f"counts={(successes, failed, aborted)}."
+        )
+    exec_n = (
+        int(executed_count)
+        if executed_count is not None
+        else sum(1 for e in episodes if int(e.get("steps_executed", 0)) > 0)
+    )
     ci_lo, ci_hi = wilson_ci_95(successes, total)
     rate = (float(successes) / float(total)) if total > 0 else 0.0
     return {
+        "planned_total": int(total),
+        "executed": int(exec_n),
+        "total": int(total),
+        "synthetic": bool(synthetic),
         "successes": int(successes),
         "failed": int(failed),
         "aborted": int(aborted),
-        "total": int(total),
         "success_rate": round(rate, 6),
         "success_rate_pct": round(100.0 * rate, 2),
         "wilson_ci95": [round(ci_lo, 6), round(ci_hi, 6)],
@@ -923,8 +950,8 @@ def _normalize_outcome(raw: str) -> str:
     val = str(raw or "").strip().lower()
     aliases = {"s": "success", "pass": "success", "fail": "fail", "f": "fail", "a": "abort"}
     val = aliases.get(val, val)
-    if val not in VALID_RECORDED_OUTCOMES:
-        raise ValueError(f"Invalid recorded_outcome '{raw}'; expected one of {VALID_RECORDED_OUTCOMES}")
+    if val not in OPERATOR_OUTCOMES:
+        raise ValueError(f"Invalid recorded_outcome '{raw}'; expected one of {OPERATOR_OUTCOMES}")
     return val
 
 
@@ -1056,10 +1083,105 @@ def _append_jsonl_record(jsonl_path: Path, record: Dict[str, Any]) -> None:
         os.fsync(fh.fileno())
 
 
+def _load_existing_jsonl(jsonl_path: Path) -> List[Dict[str, Any]]:
+    records: List[Dict[str, Any]] = []
+    for line_no, raw in enumerate(jsonl_path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError as exc:
+            raise SystemExit(f"Corrupt JSONL line {line_no} in {jsonl_path}: {exc}") from exc
+    return records
+
+
+def run_relabel(args: argparse.Namespace) -> int:
+    """Offline post-hoc relabeling mode (never touches hardware) preserving full audit history."""
+    jsonl_path = Path(args.relabel).expanduser().resolve()
+    if not jsonl_path.is_file():
+        raise SystemExit(f"JSONL file not found for --relabel: {jsonl_path}")
+    ep_target = int(args.relabel_episode)
+    if ep_target <= 0:
+        raise SystemExit("--relabel-episode must be >= 1.")
+    new_outcome = _normalize_outcome(args.relabel_outcome)
+    reason = str(args.relabel_reason or "").strip()
+    if not reason:
+        raise SystemExit("--relabel-reason is mandatory and cannot be empty.")
+
+    records = _load_existing_jsonl(jsonl_path)
+    matched = False
+    ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out_summary: Dict[str, Any] = {}
+    for rec in records:
+        if int(rec.get("episode", -1)) == ep_target:
+            prev_outcome = str(rec.get("recorded_outcome"))
+            if "original_outcome" not in rec:
+                rec["original_outcome"] = prev_outcome
+            history = list(rec.get("relabel_history") or [])
+            history.append({
+                "original_outcome": prev_outcome,
+                "new_outcome": new_outcome,
+                "reason": reason,
+                "relabeled_at_utc": ts_utc,
+            })
+            rec["relabel_history"] = history
+            rec["recorded_outcome"] = new_outcome
+            rec["relabel_reason"] = reason
+            rec["relabeled_at_utc"] = ts_utc
+            matched = True
+            out_summary = {
+                "jsonl_path": str(jsonl_path),
+                "episode": ep_target,
+                "original_outcome": rec["original_outcome"],
+                "previous_outcome": prev_outcome,
+                "new_outcome": new_outcome,
+                "reason": reason,
+                "relabeled_at_utc": ts_utc,
+            }
+            break
+    if not matched:
+        raise SystemExit(f"Episode {ep_target} not found in {jsonl_path}.")
+
+    tmp_path = jsonl_path.with_name(jsonl_path.name + ".tmp")
+    with tmp_path.open("w", encoding="utf-8") as fh:
+        for rec in records:
+            fh.write(json.dumps(rec) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp_path, jsonl_path)
+    print(json.dumps(out_summary, indent=2))
+    return 0
+
+
+def _build_plan_entry(ep_num: int, ep_seed: int, task_id: int, ep_plan: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if ep_plan is not None:
+        return {
+            "episode": ep_num,
+            "seed": ep_seed,
+            "task_id": ep_plan["task_id"],
+            "task_name": ep_plan.get("task_name", TASK_SPECS[task_id]["name"]),
+            "lighting_condition": ep_plan.get("lighting_condition"),
+            "red_cube_pose": ep_plan.get("red_cube_pose"),
+            "blue_cube_pose": ep_plan.get("blue_cube_pose"),
+        }
+    return {
+        "episode": ep_num,
+        "seed": ep_seed,
+        "task_id": f"T{task_id}",
+        "task_name": TASK_SPECS[task_id]["name"],
+        "lighting_condition": None,
+    }
+
+
 def run_bridge(
     args: argparse.Namespace,
     input_fn: Callable[[str], str] = input,
 ) -> int:
+    # Offline relabel mode (never touches hardware)
+    if getattr(args, "relabel", ""):
+        return run_relabel(args)
+
     # Utility mode: scan or reassign STS3215 servo IDs
     if args.scan_servos or args.assign_id:
         bus = FeetechSTS3215ArmBus(port=args.utility_port, arm_name="utility", baudrate=args.baudrate)
@@ -1076,8 +1198,24 @@ def run_bridge(
             bus.close()
         return 0
 
+    is_synthetic = bool(args.mock_hardware or args.dry_run)
+
+    # C1: Never allow pre-populated --outcomes-file on live physical hardware
+    if getattr(args, "outcomes_file", "") and not is_synthetic:
+        raise SystemExit(
+            "--outcomes-file is forbidden on live physical hardware; use --outcome-mode operator "
+            "(or --relabel offline after execution)."
+        )
+
     eval_plan_path = str(getattr(args, "eval_plan", "") or getattr(args, "plan_json", "") or "")
     eval_plan_sha_arg = str(getattr(args, "eval_plan_sha256", "") or "")
+
+    # M4: Pre-registration plan & SHA-256 are mandatory on live physical hardware
+    if not is_synthetic and (not eval_plan_path or not eval_plan_sha_arg):
+        raise SystemExit(
+            "--eval-plan and --eval-plan-sha256 are mandatory on live physical hardware (non-mock, non-dry-run)."
+        )
+
     plan_episodes_list, plan_sha_verified = _load_and_verify_eval_plan(
         eval_plan_path,
         eval_plan_sha_arg,
@@ -1089,21 +1227,14 @@ def run_bridge(
     if total_eps <= 0:
         raise SystemExit(f"--episodes must be >= 1, got {total_eps}")
 
-    outcome_mode = args.outcome_mode or ("auto" if args.mock_hardware else "operator")
-    outcomes_file_map: Optional[Dict[int, Tuple[str, str]]] = None
-    if getattr(args, "outcomes_file", ""):
-        outcomes_file_map = _load_outcomes_file(args.outcomes_file)
-        for ep_idx in range(total_eps):
-            ep_num = int(plan_episodes[ep_idx]["episode"]) if plan_episodes is not None else (ep_idx + 1)
-            if ep_num not in outcomes_file_map:
-                raise SystemExit(f"--outcomes-file is missing outcome for scheduled episode {ep_num}.")
-    elif outcome_mode == "auto" and not args.mock_hardware and not args.dry_run:
-        raise SystemExit("--outcome-mode auto on live physical hardware requires --outcomes-file or --mock-hardware.")
+    outcome_mode = args.outcome_mode or ("auto" if args.mock_hardware else ("auto" if args.dry_run else "operator"))
+    if not is_synthetic and outcome_mode != "operator":
+        raise SystemExit("--outcome-mode must be 'operator' on live physical hardware.")
 
     import onnxruntime as ort
 
     if not args.onnx:
-        raise SystemExit("--onnx is required unless running --scan-servos or --assign-id.")
+        raise SystemExit("--onnx is required unless running --scan-servos, --assign-id, or --relabel.")
     onnx_path = Path(args.onnx).expanduser().resolve()
     if not onnx_path.is_file():
         raise SystemExit(f"ONNX policy not found: {onnx_path}")
@@ -1120,6 +1251,50 @@ def run_bridge(
             f"ONNX I/O contract mismatch: expected obs={EXPECTED_OBS_DIM}, act={EXPECTED_ACT_DIM}; "
             f"got obs={in_meta.shape}, act={out_meta.shape}"
         )
+
+    if getattr(args, "out_jsonl", ""):
+        jsonl_path = Path(args.out_jsonl).expanduser().resolve()
+    elif args.out_dir:
+        jsonl_path = (Path(args.out_dir).expanduser().resolve()) / "so101_physical_episodes.jsonl"
+    else:
+        jsonl_path = Path("so101_physical_episodes.jsonl").resolve()
+
+    # M3: Protect existing JSONL unless --resume validates matching eval_plan_sha256 & onnx_sha256
+    existing_records: List[Dict[str, Any]] = []
+    start_ep_idx = 0
+    if jsonl_path.is_file() and jsonl_path.stat().st_size > 0:
+        if not getattr(args, "resume", False):
+            raise SystemExit(
+                f"JSONL already exists at {jsonl_path}; refusing to mix sessions. "
+                "Pass --resume (with matching --eval-plan-sha256) or use a fresh --out-dir / --out-jsonl."
+            )
+        existing_records = _load_existing_jsonl(jsonl_path)
+        for idx, rec in enumerate(existing_records, start=1):
+            if int(rec.get("episode", -1)) != idx:
+                raise SystemExit(f"Cannot --resume: non-consecutive episode at line {idx} in {jsonl_path}.")
+            if rec.get("eval_plan_sha256") != plan_sha:
+                raise SystemExit(
+                    f"Cannot --resume: eval_plan_sha256 mismatch at episode {idx} "
+                    f"({rec.get('eval_plan_sha256')} != {plan_sha})."
+                )
+            if rec.get("onnx_sha256") != onnx_sha:
+                raise SystemExit(
+                    f"Cannot --resume: onnx_sha256 mismatch at episode {idx} "
+                    f"({rec.get('onnx_sha256')} != {onnx_sha})."
+                )
+        start_ep_idx = len(existing_records)
+        if start_ep_idx >= total_eps:
+            raise SystemExit(
+                f"Cannot --resume: {jsonl_path} already contains {start_ep_idx}/{total_eps} planned episodes."
+            )
+
+    outcomes_file_map: Optional[Dict[int, Tuple[str, str]]] = None
+    if getattr(args, "outcomes_file", ""):
+        outcomes_file_map = _load_outcomes_file(args.outcomes_file)
+        for ep_idx in range(start_ep_idx, total_eps):
+            ep_num = int(plan_episodes[ep_idx]["episode"]) if plan_episodes is not None else (ep_idx + 1)
+            if ep_num not in outcomes_file_map:
+                raise SystemExit(f"--outcomes-file is missing outcome for scheduled episode {ep_num}.")
 
     limits = build_watchdog_limits(args)
     watchdog = STS3215Watchdog(limits)
@@ -1164,24 +1339,20 @@ def run_bridge(
     signal.signal(signal.SIGINT, _handle_sig)
     signal.signal(signal.SIGTERM, _handle_sig)
 
-    if getattr(args, "out_jsonl", ""):
-        jsonl_path = Path(args.out_jsonl).expanduser().resolve()
-    elif args.out_dir:
-        jsonl_path = (Path(args.out_dir).expanduser().resolve()) / "so101_physical_episodes.jsonl"
-    else:
-        jsonl_path = Path("so101_physical_episodes.jsonl").resolve()
-
+    session_id = str(uuid.uuid4())
     episodes_out: List[Dict[str, Any]] = []
     all_lat_ms: List[float] = []
     period_s = 1.0 / max(1.0, float(args.fps))
     total_reset_s = 0.0
     pending_reset_s = 0.0
     operator_aborted_session = False
+    abort_reason_for_remaining = ""
 
     hw.connect()
     try:
-        for ep_idx in range(total_eps):
+        for ep_idx in range(start_ep_idx, total_eps):
             if estop_triggered or operator_aborted_session:
+                abort_reason_for_remaining = abort_reason_for_remaining or estop_reason or "session_aborted"
                 break
             ep_plan = plan_episodes[ep_idx] if plan_episodes is not None else None
             ep_num = int(ep_plan["episode"]) if ep_plan is not None else (ep_idx + 1)
@@ -1219,6 +1390,7 @@ def run_bridge(
                     ep_estop_reason = watchdog.trip_reason
                     estop_triggered = True
                     estop_reason = watchdog.trip_reason
+                    abort_reason_for_remaining = f"watchdog_estop:{watchdog.trip_reason}"
                     break
                 elapsed = time.perf_counter() - t_loop0
                 last_dt_ms = elapsed * 1000.0
@@ -1227,7 +1399,10 @@ def run_bridge(
 
             ep_ended_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-            if outcomes_file_map is not None:
+            if args.dry_run:
+                rec_outcome = "abort" if ep_estop else "not_evaluated"
+                rec_note = f"dry_run_estop:{ep_estop_reason}" if ep_estop else "dry_run_torque_off_not_evaluated"
+            elif outcomes_file_map is not None:
                 rec_outcome, rec_note = outcomes_file_map[ep_num]
             elif outcome_mode == "operator":
                 rec_outcome, rec_note = _prompt_operator_outcome(
@@ -1237,39 +1412,22 @@ def run_bridge(
                     default_abort=ep_estop,
                     input_fn=input_fn,
                 )
+                if rec_outcome == "abort":
+                    operator_aborted_session = True
+                    abort_reason_for_remaining = abort_reason_for_remaining or f"operator_abort_ep_{ep_num}"
             else:
-                if args.mock_hardware:
-                    rec_outcome, rec_note = _deterministic_mock_outcome(ep_seed=ep_seed, task_id=task_id, estop_tripped=ep_estop)
-                else:
-                    rec_outcome = "abort" if ep_estop else "success"
-                    rec_note = "dry_run_auto" if args.dry_run else "auto"
-
-            plan_entry = (
-                {
-                    "episode": ep_num,
-                    "seed": ep_seed,
-                    "task_id": ep_plan["task_id"],
-                    "task_name": ep_plan.get("task_name", TASK_SPECS[task_id]["name"]),
-                    "lighting_condition": lighting_cond,
-                    "red_cube_pose": ep_plan.get("red_cube_pose"),
-                    "blue_cube_pose": ep_plan.get("blue_cube_pose"),
-                }
-                if ep_plan is not None
-                else {
-                    "episode": ep_num,
-                    "seed": ep_seed,
-                    "task_id": f"T{task_id}",
-                    "task_name": TASK_SPECS[task_id]["name"],
-                    "lighting_condition": None,
-                }
-            )
+                rec_outcome, rec_note = _deterministic_mock_outcome(ep_seed=ep_seed, task_id=task_id, estop_tripped=ep_estop)
 
             ep_record: Dict[str, Any] = {
+                "session_id": session_id,
                 "episode": ep_num,
-                "plan_entry": plan_entry,
+                "plan_entry": _build_plan_entry(ep_num, ep_seed, task_id, ep_plan),
                 "task_id": f"T{task_id}",
                 "task_name": TASK_SPECS[task_id]["name"],
                 "lighting_condition": lighting_cond,
+                "eval_plan_sha256": plan_sha,
+                "onnx_sha256": onnx_sha,
+                "synthetic": is_synthetic,
                 "started_at_utc": ep_started_utc,
                 "ended_at_utc": ep_ended_utc,
                 "steps_executed": len(ep_lat),
@@ -1289,12 +1447,13 @@ def run_bridge(
             episodes_out.append(ep_record)
             _append_jsonl_record(jsonl_path, ep_record)
 
-            if ep_idx < (total_eps - 1) and not (estop_triggered or watchdog.tripped):
+            if ep_idx < (total_eps - 1) and not (estop_triggered or watchdog.tripped or operator_aborted_session):
                 t_reset0 = time.perf_counter()
                 home_ok = hw.move_to_home_safely(period_s=period_s)
                 if not home_ok:
                     estop_triggered = True
                     estop_reason = watchdog.trip_reason or "HOME_RESET_FAILED"
+                    abort_reason_for_remaining = "home_reset_failed"
                     pending_reset_s = round(time.perf_counter() - t_reset0, 4)
                     total_reset_s += pending_reset_s
                     break
@@ -1315,14 +1474,65 @@ def run_bridge(
                         raise RuntimeError("Non-interactive stdin during inter-episode reset confirmation.") from exc
                     if reset_ans in ("abort", "a"):
                         operator_aborted_session = True
+                        abort_reason_for_remaining = f"operator_abort_reset_before_ep_{ep_num + 1}"
                 pending_reset_s = round(time.perf_counter() - t_reset0, 4)
                 total_reset_s += pending_reset_s
     finally:
         hw.close()
 
-    outcome_summary = compute_outcome_summary(episodes_out)
+    # C2: Backfill any remaining planned episodes as aborted so denominator == planned_total
+    all_recorded_so_far = existing_records + episodes_out
+    if len(all_recorded_so_far) < total_eps:
+        fill_reason = abort_reason_for_remaining or estop_reason or watchdog.trip_reason or "run_interrupted"
+        fill_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for rem_idx in range(len(all_recorded_so_far), total_eps):
+            rem_plan = plan_episodes[rem_idx] if plan_episodes is not None else None
+            rem_num = int(rem_plan["episode"]) if rem_plan is not None else (rem_idx + 1)
+            rem_tid = int(rem_plan["task_id_num"]) if rem_plan is not None else (rem_idx % 3)
+            rem_seed = int(rem_plan["seed"]) if (rem_plan is not None and rem_plan.get("seed") is not None) else int(args.seed_start + rem_idx * 10)
+            rem_light = rem_plan.get("lighting_condition") if rem_plan is not None else None
+            rem_rec: Dict[str, Any] = {
+                "session_id": session_id,
+                "episode": rem_num,
+                "plan_entry": _build_plan_entry(rem_num, rem_seed, rem_tid, rem_plan),
+                "task_id": f"T{rem_tid}",
+                "task_name": TASK_SPECS[rem_tid]["name"],
+                "lighting_condition": rem_light,
+                "eval_plan_sha256": plan_sha,
+                "onnx_sha256": onnx_sha,
+                "synthetic": is_synthetic,
+                "started_at_utc": fill_ts,
+                "ended_at_utc": fill_ts,
+                "steps_executed": 0,
+                "onnx_p50_ms": None,
+                "onnx_p95_ms": None,
+                "watchdog_alerts": 0,
+                "watchdog_trips": 0,
+                "watchdog_tripped": False,
+                "estop_triggered": bool(estop_triggered),
+                "estop_reason": estop_reason or None,
+                "recorded_outcome": "abort",
+                "note": f"not_executed:{fill_reason}",
+                "reset_duration_s": 0.0,
+                "mode": mode_tag,
+                "plan_seed": rem_plan.get("seed") if rem_plan else None,
+            }
+            episodes_out.append(rem_rec)
+            _append_jsonl_record(jsonl_path, rem_rec)
+
+    all_episodes_full = existing_records + episodes_out
+    executed_count = sum(1 for e in all_episodes_full if int(e.get("steps_executed", 0)) > 0)
+    outcome_summary = compute_outcome_summary(
+        all_episodes_full,
+        planned_total=total_eps,
+        executed_count=executed_count,
+        synthetic=is_synthetic,
+        dry_run=bool(args.dry_run),
+    )
     report: Dict[str, Any] = {
         "schema_version": "alsi_so101_physical_driver_v4.6.3",
+        "session_id": session_id,
+        "synthetic": is_synthetic,
         "trl_status": (
             "TRL 4 (Mock-Verified Software Bridge — NOT physical bench validation)"
             if args.mock_hardware
@@ -1341,7 +1551,9 @@ def run_bridge(
         "eval_plan_sha256": plan_sha,
         "plan_sha256": plan_sha,
         "jsonl_path": str(jsonl_path),
-        "episodes_run": len(episodes_out),
+        "planned_total": int(total_eps),
+        "episodes_executed": int(executed_count),
+        "episodes_run": len(all_episodes_full),
         "total_reset_duration_s": round(total_reset_s, 4),
         "summary": outcome_summary,
         "onnx_cpu_p50_ms": round(float(np.percentile(all_lat_ms, 50)), 4) if all_lat_ms else None,
@@ -1350,7 +1562,7 @@ def run_bridge(
         "watchdog_limits": asdict(limits),
         "watchdog_tripped": bool(watchdog.tripped),
         "watchdog_trip_reason": watchdog.trip_reason or None,
-        "episodes": episodes_out,
+        "episodes": all_episodes_full,
     }
     if args.out_dir:
         out_dir = Path(args.out_dir)
@@ -1408,6 +1620,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-loop-ms", type=float, default=120.0)
     parser.add_argument("--out-dir", default="")
     parser.add_argument("--out-jsonl", default="", help="Optional path for per-episode streaming JSONL log.")
+    parser.add_argument("--resume", action="store_true", help="Resume an existing JSONL after verifying matching eval_plan_sha256 and onnx_sha256.")
+    # Offline relabel mode (never touches hardware)
+    parser.add_argument("--relabel", default="", help="Path to an existing episode JSONL for offline relabeling without touching hardware.")
+    parser.add_argument("--relabel-episode", type=int, default=0, help="1-based episode number to relabel in --relabel mode.")
+    parser.add_argument("--relabel-outcome", choices=OPERATOR_OUTCOMES, default="fail", help="New outcome for --relabel mode.")
+    parser.add_argument("--relabel-reason", default="", help="Mandatory reason string for --relabel mode.")
     # Bus ID setup utilities
     parser.add_argument("--scan-servos", action="store_true", help="Ping IDs 1..12 on --utility-port and exit.")
     parser.add_argument("--assign-id", default="", help="Reassign single connected servo ID as OLD:NEW (e.g. 1:4) and exit.")
