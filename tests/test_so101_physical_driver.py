@@ -431,6 +431,7 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                     ])
                 self.assertEqual(rc2, 0)
                 stdout2 = buf_res.getvalue()
+                self.assertIn("session_opened", stdout2)
                 self.assertIn("episode_chain_head", stdout2)
                 self.assertIn("session_closed", stdout2)
                 self.assertIn("chain_head_sha256", stdout2)
@@ -737,8 +738,11 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                 ])
             self.assertEqual(rc, 0)
             stdout_lines = stdout_buf.getvalue().splitlines()
+            open_events = [json.loads(ln) for ln in stdout_lines if ln.startswith("{") and '"session_opened"' in ln]
             ep_head_events = [json.loads(ln) for ln in stdout_lines if ln.startswith("{") and '"episode_chain_head"' in ln]
             close_events = [json.loads(ln) for ln in stdout_lines if ln.startswith("{") and '"session_closed"' in ln]
+            self.assertEqual(len(open_events), 1)
+            self.assertEqual(open_events[0]["record_count"], 1)
             self.assertEqual(len(ep_head_events), 3)
             self.assertEqual(len(close_events), 1)
             full_rep = json.loads((full_dir / "so101_physical_run_log.json").read_text(encoding="utf-8"))
