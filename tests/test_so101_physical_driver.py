@@ -368,6 +368,8 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                 self.assertEqual(summary1["eval_plan_sha256"], plan_sha)
                 self.assertTrue(summary1["synthetic"])
                 self.assertTrue(summary1["summary"]["synthetic"])
+                self.assertEqual(len(summary1["chain_head_sha256"]), 64)
+                self.assertEqual(summary1["record_count"], 4)
 
                 # M3: Re-running against an existing JSONL WITHOUT --resume must fail
                 with self.assertRaises(SystemExit) as ctx_exist:
@@ -382,19 +384,60 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                     ])
                 self.assertNotEqual(ctx_exist.exception.code, 0)
 
-                # M3: --resume with matching eval_plan_sha256 continues from episode 3
-                rc2 = drv.main([
-                    "--mock-hardware",
-                    "--onnx", str(dummy_onnx),
-                    "--eval-plan", str(plan_path),
-                    "--eval-plan-sha256", plan_sha,
-                    "--episodes", "3",
-                    "--outcome-mode", "auto",
-                    "--out-dir", str(td_path / "run2"),
-                    "--out-jsonl", str(jsonl_path),
-                    "--resume",
-                ])
+                # M9: --resume without --expected-chain-head or --expected-record-count must fail before connect()
+                with mock.patch.object(drv.MockSO101HardwareInterface, "connect", side_effect=AssertionError("connect() must not be called")):
+                    with self.assertRaises(SystemExit) as ctx_no_head:
+                        drv.main([
+                            "--mock-hardware",
+                            "--onnx", str(dummy_onnx),
+                            "--eval-plan", str(plan_path),
+                            "--eval-plan-sha256", plan_sha,
+                            "--episodes", "3",
+                            "--outcome-mode", "auto",
+                            "--out-jsonl", str(jsonl_path),
+                            "--resume",
+                        ])
+                    self.assertNotEqual(ctx_no_head.exception.code, 0)
+
+                    with self.assertRaises(SystemExit) as ctx_no_cnt:
+                        drv.main([
+                            "--mock-hardware",
+                            "--onnx", str(dummy_onnx),
+                            "--eval-plan", str(plan_path),
+                            "--eval-plan-sha256", plan_sha,
+                            "--episodes", "3",
+                            "--outcome-mode", "auto",
+                            "--out-jsonl", str(jsonl_path),
+                            "--resume",
+                            "--expected-chain-head", summary1["chain_head_sha256"],
+                        ])
+                    self.assertNotEqual(ctx_no_cnt.exception.code, 0)
+
+                # M3 + M9: --resume with matching external chain anchor continues from episode 3
+                buf_res = io.StringIO()
+                with contextlib.redirect_stdout(buf_res):
+                    rc2 = drv.main([
+                        "--mock-hardware",
+                        "--onnx", str(dummy_onnx),
+                        "--eval-plan", str(plan_path),
+                        "--eval-plan-sha256", plan_sha,
+                        "--episodes", "3",
+                        "--outcome-mode", "auto",
+                        "--out-dir", str(td_path / "run2"),
+                        "--out-jsonl", str(jsonl_path),
+                        "--resume",
+                        "--expected-chain-head", summary1["chain_head_sha256"],
+                        "--expected-record-count", str(summary1["record_count"]),
+                    ])
                 self.assertEqual(rc2, 0)
+                stdout2 = buf_res.getvalue()
+                self.assertIn("episode_chain_head", stdout2)
+                self.assertIn("session_closed", stdout2)
+                self.assertIn("chain_head_sha256", stdout2)
+                self.assertIn("record_count", stdout2)
+                summary2 = json.loads((td_path / "run2" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+                self.assertEqual(summary2["record_count"], 6)
+                self.assertNotEqual(summary2["chain_head_sha256"], summary1["chain_head_sha256"])
                 lines2 = [json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
                 ep_recs2 = [r for r in lines2 if r.get("record_type") == "episode"]
                 self.assertEqual(len(ep_recs2), 3)
@@ -615,6 +658,8 @@ class TestSO101PhysicalDriver(unittest.TestCase):
             kill_jsonl = td_path / "kill9.jsonl"
             kept_lines = [ln for ln in jsonl_path.read_text(encoding="utf-8").splitlines()[:3]]  # ep1 start, ep1 done, ep2 start
             kill_jsonl.write_text("\n".join(kept_lines) + "\n", encoding="utf-8")
+            kill_head = hashlib.sha256(kept_lines[-1].encode("utf-8")).hexdigest()
+            kill_count = len(kept_lines)
 
             fake_ort_ok = self._fake_onnxruntime_module()
             with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort_ok}):
@@ -629,6 +674,8 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                     "--out-dir", str(td_path / "resume_out"),
                     "--out-jsonl", str(kill_jsonl),
                     "--resume",
+                    "--expected-chain-head", kill_head,
+                    "--expected-record-count", str(kill_count),
                 ])
                 self.assertEqual(rc_res, 0)
             res_rep = json.loads((td_path / "resume_out" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
@@ -657,8 +704,157 @@ class TestSO101PhysicalDriver(unittest.TestCase):
                         "--outcome-mode", "auto",
                         "--out-jsonl", str(tamper_jsonl),
                         "--resume",
+                        "--expected-chain-head", kill_head,
+                        "--expected-record-count", str(kill_count),
                     ])
                 self.assertNotEqual(ctx_tamper.exception.code, 0)
+
+    def test_m9_external_chain_anchor_blocks_tail_truncation_and_full_rewrite(self) -> None:
+        fake_ort = self._fake_onnxruntime_module()
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            dummy_onnx = td_path / "dummy_s07.onnx"
+            dummy_onnx.write_bytes(b"mock-onnx-bytes")
+            plan_path = td_path / "plan3.json"
+            plan_mod.main(["--seed", "20270108", "--episodes", "3", "--out", str(plan_path)])
+            plan_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+
+            # (a) Run 3/3 episodes, publish head & record_count, then truncate last 2 lines (ep3 start + ep3) -> resume MUST fail before connect()
+            full_dir = td_path / "full3"
+            full_jsonl = full_dir / "so101_physical_episodes.jsonl"
+            stdout_buf = io.StringIO()
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}), contextlib.redirect_stdout(stdout_buf):
+                rc = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "3",
+                    "--steps-per-ep", "2",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(full_dir),
+                    "--out-jsonl", str(full_jsonl),
+                ])
+            self.assertEqual(rc, 0)
+            stdout_lines = stdout_buf.getvalue().splitlines()
+            ep_head_events = [json.loads(ln) for ln in stdout_lines if ln.startswith("{") and '"episode_chain_head"' in ln]
+            close_events = [json.loads(ln) for ln in stdout_lines if ln.startswith("{") and '"session_closed"' in ln]
+            self.assertEqual(len(ep_head_events), 3)
+            self.assertEqual(len(close_events), 1)
+            full_rep = json.loads((full_dir / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            anchor_file = json.loads((full_dir / "chain_anchor.json").read_text(encoding="utf-8"))
+            published_head = full_rep["chain_head_sha256"]
+            published_count = full_rep["record_count"]
+            self.assertEqual(published_count, 6)
+            self.assertEqual(ep_head_events[-1]["chain_head_sha256"], published_head)
+            self.assertEqual(close_events[0]["chain_head_sha256"], published_head)
+            self.assertEqual(close_events[0]["record_count"], published_count)
+            self.assertEqual(anchor_file["chain_head_sha256"], published_head)
+            self.assertEqual(anchor_file["record_count"], published_count)
+
+            # Truncate the last 2 lines (ep3) from a copy and try --resume with published anchor
+            trunc_jsonl = td_path / "truncated.jsonl"
+            orig_lines = [ln for ln in full_jsonl.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            trunc_jsonl.write_text("\n".join(orig_lines[:-2]) + "\n", encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}), mock.patch.object(
+                drv.MockSO101HardwareInterface, "connect", side_effect=AssertionError("connect() must not be called")
+            ):
+                with self.assertRaises(SystemExit) as ctx_trunc:
+                    drv.main([
+                        "--mock-hardware",
+                        "--onnx", str(dummy_onnx),
+                        "--eval-plan", str(plan_path),
+                        "--eval-plan-sha256", plan_sha,
+                        "--episodes", "3",
+                        "--steps-per-ep", "2",
+                        "--outcome-mode", "auto",
+                        "--out-jsonl", str(trunc_jsonl),
+                        "--resume",
+                        "--expected-chain-head", published_head,
+                        "--expected-record-count", str(published_count),
+                    ])
+                self.assertNotEqual(ctx_trunc.exception.code, 0)
+
+            # (b) Full-chain rewrite on a 2-of-3 partial log (changing ep1 outcome & recomputing all prev_record_sha256/record_sha256)
+            part_dir = td_path / "part2"
+            part_jsonl = part_dir / "part2.jsonl"
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}), contextlib.redirect_stdout(io.StringIO()):
+                rc_p = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "2",
+                    "--steps-per-ep", "2",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(part_dir),
+                    "--out-jsonl", str(part_jsonl),
+                ])
+            self.assertEqual(rc_p, 0)
+            part_rep = json.loads((part_dir / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            part_head = part_rep["chain_head_sha256"]
+            part_count = part_rep["record_count"]
+
+            rewritten_jsonl = td_path / "rewritten.jsonl"
+            prev_h = drv.GENESIS_CHAIN_HASH
+            rewritten_lines: List[str] = []
+            for raw_ln in part_jsonl.read_text(encoding="utf-8").splitlines():
+                if not raw_ln.strip():
+                    continue
+                rec = json.loads(raw_ln)
+                if rec.get("record_type") == "episode" and rec.get("episode") == 1:
+                    rec["recorded_outcome"] = "fail" if rec["recorded_outcome"] == "success" else "success"
+                rec["prev_record_sha256"] = prev_h
+                rec["record_sha256"] = drv._compute_record_digest(rec)
+                encoded = json.dumps(rec)
+                rewritten_lines.append(encoded)
+                prev_h = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+            rewritten_jsonl.write_text("\n".join(rewritten_lines) + "\n", encoding="utf-8")
+
+            # Internal chain verifies cleanly, yet --resume with published anchor MUST fail before connect()
+            loaded_rw, rw_head = drv._load_and_verify_jsonl_chain(rewritten_jsonl)
+            self.assertEqual(len(loaded_rw), part_count)
+            self.assertNotEqual(rw_head, part_head)
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}), mock.patch.object(
+                drv.MockSO101HardwareInterface, "connect", side_effect=AssertionError("connect() must not be called")
+            ):
+                with self.assertRaises(SystemExit) as ctx_rw:
+                    drv.main([
+                        "--mock-hardware",
+                        "--onnx", str(dummy_onnx),
+                        "--eval-plan", str(plan_path),
+                        "--eval-plan-sha256", plan_sha,
+                        "--episodes", "3",
+                        "--steps-per-ep", "2",
+                        "--outcome-mode", "auto",
+                        "--out-jsonl", str(rewritten_jsonl),
+                        "--resume",
+                        "--expected-chain-head", part_head,
+                        "--expected-record-count", str(part_count),
+                    ])
+                self.assertNotEqual(ctx_rw.exception.code, 0)
+
+            # (c) Resuming original un-tampered 2-of-3 log with exact published head & count MUST succeed
+            with mock.patch.dict(sys.modules, {"onnxruntime": fake_ort}), contextlib.redirect_stdout(io.StringIO()):
+                rc_ok = drv.main([
+                    "--mock-hardware",
+                    "--onnx", str(dummy_onnx),
+                    "--eval-plan", str(plan_path),
+                    "--eval-plan-sha256", plan_sha,
+                    "--episodes", "3",
+                    "--steps-per-ep", "2",
+                    "--outcome-mode", "auto",
+                    "--out-dir", str(td_path / "part2_resumed"),
+                    "--out-jsonl", str(part_jsonl),
+                    "--resume",
+                    "--expected-chain-head", part_head,
+                    "--expected-record-count", str(part_count),
+                ])
+            self.assertEqual(rc_ok, 0)
+            resumed_rep = json.loads((td_path / "part2_resumed" / "so101_physical_run_log.json").read_text(encoding="utf-8"))
+            self.assertEqual(resumed_rep["record_count"], 6)
+            self.assertEqual(resumed_rep["episodes_run"], 3)
+            self.assertNotEqual(resumed_rep["chain_head_sha256"], part_head)
 
     def test_m6_move_to_home_safely_returns_false_when_not_converged(self) -> None:
         wd = drv.STS3215Watchdog(drv.WatchdogLimits())

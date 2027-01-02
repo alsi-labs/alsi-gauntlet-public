@@ -1131,6 +1131,46 @@ def _load_and_verify_eval_plan(
 GENESIS_CHAIN_HASH: str = "0" * 64
 
 
+def _print_chain_anchor(
+    event: str,
+    session_id: str,
+    chain_head_sha256: str,
+    record_count: int,
+    episode: Optional[int] = None,
+) -> None:
+    payload: Dict[str, Any] = {
+        "event": str(event),
+        "session_id": str(session_id),
+        "chain_head_sha256": str(chain_head_sha256),
+        "record_count": int(record_count),
+    }
+    if episode is not None:
+        payload["episode"] = int(episode)
+    print(json.dumps(payload, sort_keys=True), flush=True)
+
+
+def _write_chain_anchor_file(
+    anchor_path: Path,
+    *,
+    session_id: str,
+    chain_head_sha256: str,
+    record_count: int,
+    eval_plan_sha256: Optional[str],
+    onnx_sha256: str,
+    generated_at_utc: str,
+) -> None:
+    anchor = {
+        "schema_version": "alsi_so101_chain_anchor_v1",
+        "session_id": str(session_id),
+        "chain_head_sha256": str(chain_head_sha256),
+        "record_count": int(record_count),
+        "eval_plan_sha256": eval_plan_sha256,
+        "onnx_sha256": str(onnx_sha256),
+        "generated_at_utc": str(generated_at_utc),
+    }
+    anchor_path.write_text(json.dumps(anchor, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def _append_jsonl_record(jsonl_path: Path, record: Dict[str, Any], prev_line_sha256: str = GENESIS_CHAIN_HASH) -> str:
     rec = dict(record)
     rec["prev_record_sha256"] = str(prev_line_sha256)
@@ -1224,7 +1264,8 @@ def run_relabel(args: argparse.Namespace) -> int:
     _append_jsonl_record(jsonl_path, relabel_event, prev_line_sha256=last_chain_sha)
 
     # Recompute effective episodes and summary after chained relabel append
-    raw_after, _ = _load_and_verify_jsonl_chain(jsonl_path)
+    raw_after, head_after = _load_and_verify_jsonl_chain(jsonl_path)
+    record_count_after = len(raw_after)
     eff_after, _ = _reconstruct_episodes_from_jsonl(raw_after)
     summary = compute_outcome_summary(
         eff_after,
@@ -1236,6 +1277,8 @@ def run_relabel(args: argparse.Namespace) -> int:
     if run_log_path.is_file():
         try:
             log_data = json.loads(run_log_path.read_text(encoding="utf-8"))
+            log_data["chain_head_sha256"] = head_after
+            log_data["record_count"] = int(record_count_after)
             log_data["summary"] = summary
             log_data["success_rate_original_pct"] = summary["success_rate_original_pct"] if summary else None
             log_data["episodes"] = eff_after
@@ -1243,14 +1286,32 @@ def run_relabel(args: argparse.Namespace) -> int:
         except Exception:
             pass
 
+    anchor_path = jsonl_path.parent / "chain_anchor.json"
+    if anchor_path.is_file():
+        try:
+            _write_chain_anchor_file(
+                anchor_path,
+                session_id=str(target_rec.get("session_id") or ""),
+                chain_head_sha256=head_after,
+                record_count=record_count_after,
+                eval_plan_sha256=target_rec.get("eval_plan_sha256"),
+                onnx_sha256=str(target_rec.get("onnx_sha256") or ""),
+                generated_at_utc=ts_utc,
+            )
+        except Exception:
+            pass
+
     out_summary = {
         "jsonl_path": str(jsonl_path),
+        "session_id": target_rec.get("session_id"),
         "episode": ep_target,
         "original_outcome": orig_outcome,
         "previous_outcome": prev_outcome,
         "new_outcome": new_outcome,
         "reason": reason,
         "relabeled_at_utc": ts_utc,
+        "chain_head_sha256": head_after,
+        "record_count": int(record_count_after),
         "success_rate_original_pct": summary["success_rate_original_pct"] if summary else None,
         "summary": summary,
     }
@@ -1363,18 +1424,51 @@ def run_bridge(
     else:
         jsonl_path = Path("so101_physical_episodes.jsonl").resolve()
 
-    # M3 & M8: Protect existing JSONL unless --resume verifies full hash chain + plan/ONNX sha256
+    # M3, M8 & M9: Protect existing JSONL unless --resume verifies external chain anchor + hash chain + plan/ONNX sha256
     existing_records: List[Dict[str, Any]] = []
     start_ep_idx = 0
     last_chain_sha = GENESIS_CHAIN_HASH
+    record_count = 0
     session_id = str(uuid.uuid4())
+    is_resume = bool(getattr(args, "resume", False))
+    if is_resume:
+        exp_head = str(getattr(args, "expected_chain_head", "") or "").strip().lower()
+        exp_count = getattr(args, "expected_record_count", None)
+        if not exp_head or len(exp_head) != 64 or any(c not in "0123456789abcdef" for c in exp_head):
+            raise SystemExit(
+                "--resume requires a valid 64-hex-char --expected-chain-head <sha256> before connect()."
+            )
+        if exp_count is None or int(exp_count) <= 0:
+            raise SystemExit(
+                "--resume requires --expected-record-count <n> (>= 1) before connect()."
+            )
+        if not (jsonl_path.is_file() and jsonl_path.stat().st_size > 0):
+            raise SystemExit(
+                f"Cannot --resume: existing non-empty JSONL not found at {jsonl_path} "
+                f"(expected chain_head_sha256={exp_head}, record_count={int(exp_count)})."
+            )
+
     if jsonl_path.is_file() and jsonl_path.stat().st_size > 0:
-        if not getattr(args, "resume", False):
+        if not is_resume:
             raise SystemExit(
                 f"JSONL already exists at {jsonl_path}; refusing to mix sessions. "
-                "Pass --resume (with matching --eval-plan-sha256) or use a fresh --out-dir / --out-jsonl."
+                "Pass --resume --expected-chain-head <sha> --expected-record-count <n> "
+                "or use a fresh --out-dir / --out-jsonl."
             )
         raw_existing, last_chain_sha = _load_and_verify_jsonl_chain(jsonl_path)
+        record_count = len(raw_existing)
+        exp_head = str(getattr(args, "expected_chain_head", "") or "").strip().lower()
+        exp_count = int(getattr(args, "expected_record_count", 0))
+        if not hmac.compare_digest(last_chain_sha.lower(), exp_head):
+            raise SystemExit(
+                f"Cannot --resume: chain_head_sha256 mismatch before connect() "
+                f"(expected={exp_head}, actual={last_chain_sha}). Possible tail truncation or chain rewrite."
+            )
+        if record_count != exp_count:
+            raise SystemExit(
+                f"Cannot --resume: record_count mismatch before connect() "
+                f"(expected={exp_count}, actual={record_count}). Possible tail truncation or rewrite."
+            )
         for idx, rec in enumerate(raw_existing, start=1):
             if rec.get("eval_plan_sha256") != plan_sha:
                 raise SystemExit(
@@ -1424,6 +1518,8 @@ def run_bridge(
                 "plan_seed": crash_plan.get("seed") if crash_plan else None,
             }
             last_chain_sha = _append_jsonl_record(jsonl_path, crash_rec, prev_line_sha256=last_chain_sha)
+            record_count += 1
+            _print_chain_anchor("episode_chain_head", session_id, last_chain_sha, record_count, episode=crash_ep)
             existing_records.append(crash_rec)
 
         existing_records.sort(key=lambda r: int(r.get("episode", -1)))
@@ -1533,6 +1629,7 @@ def run_bridge(
                 "started_at_utc": ep_started_utc,
             }
             last_chain_sha = _append_jsonl_record(jsonl_path, start_rec, prev_line_sha256=last_chain_sha)
+            record_count += 1
             active_ep_ctx = {
                 "ep_num": ep_num,
                 "ep_seed": ep_seed,
@@ -1626,6 +1723,8 @@ def run_bridge(
             }
             episodes_out.append(ep_record)
             last_chain_sha = _append_jsonl_record(jsonl_path, ep_record, prev_line_sha256=last_chain_sha)
+            record_count += 1
+            _print_chain_anchor("episode_chain_head", session_id, last_chain_sha, record_count, episode=ep_num)
             active_ep_ctx = None
 
             if ep_idx < (total_eps - 1) and not (estop_triggered or watchdog.tripped or operator_aborted_session):
@@ -1701,6 +1800,8 @@ def run_bridge(
             }
             episodes_out.append(c_rec)
             last_chain_sha = _append_jsonl_record(jsonl_path, c_rec, prev_line_sha256=last_chain_sha)
+            record_count += 1
+            _print_chain_anchor("episode_chain_head", session_id, last_chain_sha, record_count, episode=active_ep_ctx["ep_num"])
             active_ep_ctx = None
 
         # C2 + M7: Backfill remaining planned episodes inside finally so denominator == planned_total even on crash
@@ -1743,6 +1844,8 @@ def run_bridge(
                 }
                 episodes_out.append(rem_rec)
                 last_chain_sha = _append_jsonl_record(jsonl_path, rem_rec, prev_line_sha256=last_chain_sha)
+                record_count += 1
+                _print_chain_anchor("episode_chain_head", session_id, last_chain_sha, record_count, episode=rem_num)
 
         all_episodes_full = existing_records + episodes_out
         executed_count = sum(1 for e in all_episodes_full if not str(e.get("note", "")).startswith("not_executed:"))
@@ -1753,6 +1856,7 @@ def run_bridge(
             synthetic=is_synthetic,
             dry_run=bool(args.dry_run),
         )
+        generated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         report: Dict[str, Any] = {
             "schema_version": "alsi_so101_physical_driver_v4.6.3",
             "session_id": session_id,
@@ -1762,7 +1866,7 @@ def run_bridge(
                 if args.mock_hardware
                 else ("TRL 4 (Physical Dry-Run Torque-Off)" if args.dry_run else "PHYSICAL_BENCH_TRIAL_RAW_LOG")
             ),
-            "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "generated_at_utc": generated_utc,
             "obs_dim": EXPECTED_OBS_DIM,
             "act_dim": EXPECTED_ACT_DIM,
             "steps_per_ep": int(args.steps_per_ep),
@@ -1775,6 +1879,8 @@ def run_bridge(
             "eval_plan_sha256": plan_sha,
             "plan_sha256": plan_sha,
             "jsonl_path": str(jsonl_path),
+            "chain_head_sha256": last_chain_sha,
+            "record_count": int(record_count),
             "planned_total": int(total_eps),
             "episodes_executed": int(executed_count),
             "episodes_run": len(all_episodes_full),
@@ -1793,7 +1899,17 @@ def run_bridge(
             out_dir = Path(args.out_dir)
             out_dir.mkdir(parents=True, exist_ok=True)
             (out_dir / "so101_physical_run_log.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps(report, indent=2))
+            _write_chain_anchor_file(
+                out_dir / "chain_anchor.json",
+                session_id=session_id,
+                chain_head_sha256=last_chain_sha,
+                record_count=record_count,
+                eval_plan_sha256=plan_sha,
+                onnx_sha256=onnx_sha,
+                generated_at_utc=generated_utc,
+            )
+        print(json.dumps(report, indent=2), flush=True)
+        _print_chain_anchor("session_closed", session_id, last_chain_sha, record_count)
 
     if crashed_exc is not None and not isinstance(crashed_exc, Exception):
         raise crashed_exc
@@ -1848,7 +1964,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-loop-ms", type=float, default=120.0)
     parser.add_argument("--out-dir", default="")
     parser.add_argument("--out-jsonl", default="", help="Optional path for per-episode streaming JSONL log.")
-    parser.add_argument("--resume", action="store_true", help="Resume an existing JSONL after verifying matching eval_plan_sha256 and onnx_sha256.")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume an existing JSONL after verifying --expected-chain-head, --expected-record-count, eval_plan_sha256 and onnx_sha256.",
+    )
+    parser.add_argument(
+        "--expected-chain-head",
+        default="",
+        help="Mandatory with --resume: expected chain_head_sha256 (64 hex chars) of the existing JSONL before connect().",
+    )
+    parser.add_argument(
+        "--expected-record-count",
+        type=int,
+        default=None,
+        help="Mandatory with --resume: expected total record_count in the existing JSONL before connect().",
+    )
     # Offline relabel mode (never touches hardware)
     parser.add_argument("--relabel", default="", help="Path to an existing episode JSONL for offline relabeling without touching hardware.")
     parser.add_argument("--relabel-episode", type=int, default=0, help="1-based episode number to relabel in --relabel mode.")
