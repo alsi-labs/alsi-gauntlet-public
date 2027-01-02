@@ -12,10 +12,10 @@ on:
 
 jobs:
   run-suite-matrix:
-    name: Nightly ${{ matrix.suite }} (n=${{ inputs.n_episodes || '50' }})
+    name: "Nightly ${{ matrix.suite }} (n=${{ inputs.n_episodes || '50' }})"
     runs-on: ubuntu-latest
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         suite:
           - S01

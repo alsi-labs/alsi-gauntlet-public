@@ -36,18 +36,19 @@ jobs:
       - name: Run full cryptographic, RFC 8785 JCS (Python/Node/Go), Ed25519, RFC 3161 TSR, Parquet schema & hygiene suite
         run: make check
 
-      - name: Verify live Certify Cloud Ed25519 RFC 8785 JCS endpoint (non-blocking if external network unavailable)
+      - name: Verify live Certify Cloud Ed25519 RFC 8785 JCS endpoint (MuJoCo + PyBullet, non-blocking if external network unavailable)
         continue-on-error: true
         run: |
           curl -fsSL -X POST https://certify.alsilabs.com/api/v1/demo/certify \
             -H 'Content-Type: application/json' \
-            -d '{"robot_id":"unitree-go2","n_episodes":3}' \
+            -d '{"robot_id":"m1-drone-6dof","engine":"pybullet","n_episodes":3}' \
             -o /tmp/live_ci_cert.json
           python3 verify_cert.py --pubkey-url https://alsilabs.com/.well-known/alsi-signing-key.pub /tmp/live_ci_cert.json
           python3 verify_cert.py --force-openssl --pubkey-url https://alsilabs.com/.well-known/alsi-signing-key.pub /tmp/live_ci_cert.json
+          node tests/jcs_cross_lang/verify_jcs.mjs /tmp/live_ci_cert.json keys/alsi-signing-key.pub
 
   repro-physics-ci:
-    name: Live MuJoCo + ONNX Reproduction (9 Suites: Loco, Manip S01/S05/S06/S07 & Pilots)
+    name: "Live MuJoCo + ONNX Reproduction (9 Suites: Loco, Manip S01/S05/S06/S07 & Pilots)"
     runs-on: ubuntu-latest
     needs: verify-integrity
     steps:

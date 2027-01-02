@@ -190,6 +190,25 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
                 data = json.loads(jf.read_text(encoding="utf-8"))
                 self.assertIsInstance(data, (dict, list))
 
+    def test_all_github_workflows_and_yaml_valid(self) -> None:
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML not installed")
+        wf_files = sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
+        self.assertGreaterEqual(len(wf_files), 2)
+        for wf in wf_files:
+            with self.subTest(file=str(wf.relative_to(REPO_ROOT))):
+                doc = yaml.safe_load(wf.read_text(encoding="utf-8"))
+                self.assertIsInstance(doc, dict)
+                self.assertIn("jobs", doc)
+                for job_id, job in doc["jobs"].items():
+                    self.assertNotIn(
+                        "fail-fast",
+                        job,
+                        msg=f"{wf.name}: 'fail-fast' must be nested under 'strategy', not job '{job_id}'",
+                    )
+
     def test_zero_secrets_or_personal_emails(self) -> None:
         text_exts = {".md", ".json", ".txt", ".sh", ".py", ".yml", ".yaml", ".cff"}
         for fp in sorted(REPO_ROOT.rglob("*")):
