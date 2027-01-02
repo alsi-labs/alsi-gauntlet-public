@@ -1,0 +1,40 @@
+<mujoco model="unitree go2 flat_terrain scene">
+  <include file="go2_mjx_playground.xml"/>
+
+  <statistic center="0 0 0.15" extent="0.9" meansize="0.04"/>
+
+  <visual>
+    <headlight diffuse="0.75 0.75 0.75" ambient="0.28 0.28 0.28" specular="0.6 0.6 0.6"/>
+    <rgba force="1 0.15 0.15 1"/>
+    <global azimuth="125" elevation="-20" offwidth="1920" offheight="1080"/>
+    <map force="0.012"/>
+    <scale forcewidth="0.35" contactwidth="0.5" contactheight="0.2"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <asset>
+
+    <texture type="skybox" builtin="gradient" rgb1="0.82 0.88 0.96" rgb2="0.95 0.97 1.0" width="512" height="512"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+      rgb1="0.88 0.90 0.92" rgb2="0.76 0.80 0.85" markrgb="0.25 0.30 0.36"
+      width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.1"/>
+
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 3.0" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.01" type="plane" material="groundplane" contype="1" conaffinity="0" priority="1" friction="0.8" condim="3"/>
+  </worldbody>
+
+  <sensor>
+    <contact name="FL_floor_found" geom1="FL" geom2="floor" reduce="mindist" num="1" data="found"/>
+    <contact name="FR_floor_found" geom1="FR" geom2="floor" reduce="mindist" num="1" data="found"/>
+    <contact name="RL_floor_found" geom1="RL" geom2="floor" reduce="mindist" num="1" data="found"/>
+    <contact name="RR_floor_found" geom1="RR" geom2="floor" reduce="mindist" num="1" data="found"/>
+  </sensor>
+
+  <keyframe>
+    <key name="home" qpos="0 0 0.278 1 0 0 0 0.0 0.9 -1.8 0.0 0.9 -1.8 0.0 0.9 -1.8 0.0 0.9 -1.8" ctrl="0.0 0.9 -1.8 0.0 0.9 -1.8 0.0 0.9 -1.8 0.0 0.9 -1.8"/>
+  </keyframe>
+</mujoco>

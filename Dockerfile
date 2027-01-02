@@ -1,12 +1,13 @@
-# ALSI Labs Reproducible Benchmark Container (v4.6.0)
+# ALSI Labs Reproducible Benchmark Container (v4.6.1 — 15/15 ONNX Suites)
 # CPU by default; optional GPU inference via `--build-arg DEVICE=gpu`.
 #
 # Build:
-#   docker build -t alsi/gauntlet:4.6.0 .
+#   docker build -t alsi/gauntlet:4.6.1 .
 # Run (auto-downloads SHA-256-verified ONNX weights from Hugging Face):
-#   docker run --rm alsi/gauntlet:4.6.0 --suite S07 --seeds 0-49
-#   docker run --rm alsi/gauntlet:4.6.0 --suite S08 --seeds 0-49
-#   docker run --rm alsi/gauntlet:4.6.0 --suite S16 --seeds 0-49
+#   docker run --rm alsi/gauntlet:4.6.1 --suite S02 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.1 --suite S01 --seeds 0-4
+#   docker run --rm alsi/gauntlet:4.6.1 --suite S07 --seeds 0-49
 
 FROM python:3.12-slim-bookworm
 
@@ -42,8 +43,8 @@ RUN pip install --no-cache-dir \
 
 COPY . /workspace
 
-# Verify locks and Ed25519 certificate signatures at image build time
-RUN bash verify_locks.sh && python3 verify_cert.py --all
+# Verify locks and Ed25519 certificate signatures (both cryptography + OpenSSL) at build time
+RUN bash verify_locks.sh && python3 verify_cert.py --all && python3 verify_cert.py --all --force-openssl
 
 ENTRYPOINT ["python3", "-m", "repro.run_suite"]
-CMD ["--suite", "S08", "--seeds", "0-4"]
+CMD ["--suite", "S03", "--seeds", "0-4"]

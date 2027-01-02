@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""ALSI Labs Reproducible Single-Command Suite Evaluator (CLI & Docker Entrypoint, v4.6.0).
+"""ALSI Labs Reproducible Single-Command Suite Evaluator (CLI & Docker Entrypoint, v4.6.1).
 
 Reproduces sealed MuJoCo C float64 + single-thread ONNX Runtime CPU (OMP_NUM_THREADS=1)
-evaluations locally or inside Docker and compares outcomes automatically against published
+evaluations locally or inside Docker across ALL 15/15 ONNX control and dexterous suites
+(S01, S02, S03, S05, S06, S07-S16) and compares outcomes automatically against published
 certificates in `results/fleet_v4/`.
 
 Examples:
+  python3 -m repro.run_suite --suite S02 --seeds 0-4
+  python3 -m repro.run_suite --suite S03 --seeds 0-4
+  python3 -m repro.run_suite --suite S01 --seeds 0-4
   python3 -m repro.run_suite --suite S07 --seeds 0-49
-  python3 -m repro.run_suite --suite S08 --seeds 0-49 --out-json /tmp/s08_repro.json
-  docker run --rm alsi/gauntlet --suite S16 --seeds 0-49
+  docker run --rm alsi/gauntlet:4.6.1 --suite S03 --seeds 0-4
 """
 
 from __future__ import annotations
@@ -37,8 +40,113 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REPRO_DIR = Path(__file__).resolve().parent
 HF_BASE_URL = "https://huggingface.co/alsi-labs/alsi-fleet-v45-onnx/resolve/main"
 
-# Suites with 100% self-contained MIT/Apache-2.0 MuJoCo environments & MJCFs in this repo
+G1_DEFAULT_POSE = [
+    -0.312, 0.0, 0.0, 0.669, -0.363, 0.0,
+    -0.312, 0.0, 0.0, 0.669, -0.363, 0.0,
+    0.0, 0.0, 0.073,
+    0.2, 0.2, 0.0, 0.6, 0.0, 0.0, 0.0,
+    0.2, -0.2, 0.0, 0.6, 0.0, 0.0, 0.0,
+]
+
+GO2_DEFAULT_POSE = [
+    0.0, 0.9, -1.8,
+    0.0, 0.9, -1.8,
+    0.0, 0.9, -1.8,
+    0.0, 0.9, -1.8,
+]
+
+# All 15/15 ONNX control & dexterous suites with 100% open-licensed (Apache-2.0 / MIT / BSD-3-Clause)
+# self-contained MuJoCo environments & MJCF scenes bundled in this repository.
 SUITES: Dict[str, Dict[str, Any]] = {
+    "S01": {
+        "suite_id": "S01_P2B_G1_LOCOMANIP",
+        "robot": "Unitree G1 (29-DoF Heavy-Box Loco-Manipulation)",
+        "onnx_file": "p2b_g1_locomanip_policy.onnx",
+        "cert_file": "results/fleet_v4/cert_s01_p2b_g1_locomanip.json",
+        "kind": "p2b",
+        "scene_rel": "scenes/unitree_g1/scene_g1_locomanip_rough.xml",
+        "max_steps": 1500,
+        "sealed_seed_start": 71001,
+    },
+    "S02": {
+        "suite_id": "S02_G1_LOCO_APEX",
+        "robot": "Unitree G1 (29-DoF Humanoid Locomotion)",
+        "onnx_file": "unitree_g1_rough_policy.onnx",
+        "cert_file": "results/fleet_v4/cert_s02_g1_loco_apex.json",
+        "kind": "loco",
+        "scene_rel": "scenes/unitree_g1/scene_g1_flat_terrain.xml",
+        "torso_body": "pelvis",
+        "init_keyframe": "knees_bent",
+        "ctrl_dt": 0.02,
+        "default_pose": G1_DEFAULT_POSE,
+        "action_scale": 0.5,
+        "action_clip": (-1.0, 1.0),
+        "gait_freq_hz": 1.35,
+        "phase_init_rad": [0.0, math.pi],
+        "phase_layout": "cos_then_sin",
+        "min_base_height_m": 0.42,
+        "min_upvector_z": 0.55,
+        "obs_terms": [
+            {"name": "local_linvel", "sensor": "local_linvel_pelvis"},
+            {"name": "gyro", "sensor": "gyro_pelvis"},
+            {"name": "gravity", "site": "imu_in_pelvis"},
+            {"name": "command"},
+            {"name": "joint_pos_rel"},
+            {"name": "joint_vel"},
+            {"name": "last_action"},
+            {"name": "phase_cos_sin"},
+        ],
+        "max_steps": 250,
+        "sealed_seed_start": 98001,
+    },
+    "S03": {
+        "suite_id": "S03_GO2_LOCO_APEX",
+        "robot": "Unitree Go2 (12-DoF Quadruped Locomotion)",
+        "onnx_file": "unitree_go2_rough_policy.onnx",
+        "cert_file": "results/fleet_v4/cert_s03_go2_loco_apex.json",
+        "kind": "loco",
+        "scene_rel": "scenes/unitree_go2/scene_go2_flat_terrain.xml",
+        "torso_body": "base",
+        "init_keyframe": "home",
+        "ctrl_dt": 0.02,
+        "default_pose": GO2_DEFAULT_POSE,
+        "action_scale": 0.5,
+        "action_clip": (-1.0, 1.0),
+        "gait_freq_hz": None,
+        "phase_init_rad": None,
+        "phase_layout": None,
+        "min_base_height_m": 0.16,
+        "min_upvector_z": 0.55,
+        "obs_terms": [
+            {"name": "local_linvel", "sensor": "local_linvel"},
+            {"name": "gyro", "sensor": "gyro"},
+            {"name": "gravity", "site": "imu"},
+            {"name": "joint_pos_rel"},
+            {"name": "joint_vel"},
+            {"name": "last_action"},
+            {"name": "command"},
+        ],
+        "max_steps": 250,
+        "sealed_seed_start": 98201,
+    },
+    "S05": {
+        "suite_id": "S05_FR3_ORCAHAND_INHAND",
+        "robot": "Franka FR3 + ORCA Hand v2 (5-Finger Tactile 8x8)",
+        "onnx_file": "d1_fr3_orcahand_inhand.onnx",
+        "cert_file": "results/fleet_v4/cert_s05_fr3_orcahand_inhand.json",
+        "kind": "d1",
+        "max_steps": 200,
+        "sealed_seed_start": 99001,
+    },
+    "S06": {
+        "suite_id": "S06_LOGISTICS_3AGV",
+        "robot": "FR3 + ORCA Hand v2 Multi-Parcel 3-AGV Logistics Cell",
+        "onnx_file": "d2_logistics_3agv.onnx",
+        "cert_file": "results/fleet_v4/cert_s06_logistics_3agv.json",
+        "kind": "d2",
+        "max_steps": 1600,
+        "sealed_seed_start": 99101,
+    },
     "S07": {
         "suite_id": "S07_SO101_VLA_MULTITASK",
         "robot": "TheRobotStudio SO-101 Bimanual (STS3215 Multi-Task)",
@@ -165,7 +273,6 @@ def parse_seeds(spec: str, default_start: int) -> List[int]:
     if "-" in spec and "," not in spec:
         a, b = spec.split("-", 1)
         lo, hi = int(a), int(b)
-        # Offset small 0-based indices onto disjoint OOD range cleanly if requested
         if lo < 1000:
             return [default_start + i for i in range(lo, hi + 1)]
         return list(range(lo, hi + 1))
@@ -199,7 +306,11 @@ def apply_obs_adapter(obs: np.ndarray, adapter: Dict[str, Any]) -> np.ndarray:
     return x.astype(np.float32)
 
 
-def apply_act_adapter(act: np.ndarray, adapter: Dict[str, Any], default_clip: Optional[Tuple[float, float]] = (-1.0, 1.0)) -> np.ndarray:
+def apply_act_adapter(
+    act: np.ndarray,
+    adapter: Dict[str, Any],
+    default_clip: Optional[Tuple[float, float]] = (-1.0, 1.0),
+) -> np.ndarray:
     a = np.asarray(act, dtype=np.float32).reshape(-1)
     idx = adapter.get("action_indices")
     if idx:
@@ -245,7 +356,114 @@ def _pack_d3_obs_numpy(images: Dict[str, np.ndarray], state_hist3: np.ndarray, l
     st_arr = np.asarray(state_hist3, dtype=np.float32).reshape(-1)
     if st_arr.shape[0] == 12:
         st_arr = np.tile(st_arr, 3)
-    return np.concatenate([img_flat, st_arr.reshape(36), np.asarray(lang_vec8, dtype=np.float32).reshape(8)], axis=0).astype(np.float32)
+    return np.concatenate(
+        [img_flat, st_arr.reshape(36), np.asarray(lang_vec8, dtype=np.float32).reshape(8)],
+        axis=0,
+    ).astype(np.float32)
+
+
+def _actuated_joint_indices(mj_model: Any) -> Tuple[np.ndarray, np.ndarray]:
+    qpos_idx: List[int] = []
+    qvel_idx: List[int] = []
+    for a in range(mj_model.nu):
+        jid = int(mj_model.actuator_trnid[a, 0])
+        if 0 <= jid < mj_model.njnt:
+            qpos_idx.append(int(mj_model.jnt_qposadr[jid]))
+            qvel_idx.append(int(mj_model.jnt_dofadr[jid]))
+    return np.asarray(qpos_idx, dtype=np.int32), np.asarray(qvel_idx, dtype=np.int32)
+
+
+def _read_sensor(mujoco_mod: Any, mj_model: Any, mj_data: Any, sensor_name: str) -> Optional[np.ndarray]:
+    sid = mujoco_mod.mj_name2id(mj_model, mujoco_mod.mjtObj.mjOBJ_SENSOR, sensor_name)
+    if sid < 0:
+        return None
+    adr = int(mj_model.sensor_adr[sid])
+    dim = int(mj_model.sensor_dim[sid])
+    return np.asarray(mj_data.sensordata[adr : adr + dim], dtype=np.float32).copy()
+
+
+def _projected_gravity_local(
+    mujoco_mod: Any,
+    mj_model: Any,
+    mj_data: Any,
+    torso_bid: int,
+    site_name: Optional[str] = None,
+) -> np.ndarray:
+    candidates: List[str] = []
+    if site_name:
+        candidates.append(site_name)
+    candidates.extend(["imu_in_pelvis", "imu", "imu_in_torso"])
+    for sn in candidates:
+        sid = mujoco_mod.mj_name2id(mj_model, mujoco_mod.mjtObj.mjOBJ_SITE, sn)
+        if sid >= 0:
+            rot_site = mj_data.site_xmat[sid].reshape(3, 3)
+            return (rot_site.T @ np.array([0.0, 0.0, -1.0], dtype=np.float64)).astype(np.float32)
+    rot_body = mj_data.xmat[torso_bid].reshape(3, 3)
+    return (rot_body.T @ np.array([0.0, 0.0, -1.0], dtype=np.float64)).astype(np.float32)
+
+
+def _build_loco_obs(
+    mujoco_mod: Any,
+    mj_model: Any,
+    mj_data: Any,
+    torso_bid: int,
+    qpos_idx: np.ndarray,
+    qvel_idx: np.ndarray,
+    default_pose: np.ndarray,
+    cmd: np.ndarray,
+    last_action: np.ndarray,
+    t_s: float,
+    cfg: Dict[str, Any],
+) -> np.ndarray:
+    rot = mj_data.xmat[torso_bid].reshape(3, 3)
+    free_linvel_world = mj_data.qvel[:3] if mj_model.nv >= 6 else np.zeros(3)
+    local_linvel_fb = (rot.T @ free_linvel_world).astype(np.float32)
+    gyro_fb = np.asarray(mj_data.qvel[3:6], dtype=np.float32) if mj_model.nv >= 6 else np.zeros(3, dtype=np.float32)
+
+    freq = float(cfg.get("gait_freq_hz") or 1.35)
+    phase_init = cfg.get("phase_init_rad") or [0.0, math.pi]
+    angles = np.asarray(phase_init, dtype=np.float64) + 2.0 * math.pi * freq * t_s
+    c_vec, s_vec = np.cos(angles), np.sin(angles)
+    if cfg.get("phase_layout") == "interleaved":
+        phase_vec = np.empty(len(angles) * 2, dtype=np.float32)
+        phase_vec[0::2] = c_vec
+        phase_vec[1::2] = s_vec
+    else:
+        phase_vec = np.concatenate([c_vec, s_vec], axis=0).astype(np.float32)
+
+    parts: List[np.ndarray] = []
+    for term in cfg["obs_terms"]:
+        name = str(term.get("name", ""))
+        sname = term.get("sensor")
+        site_arg = term.get("site")
+        if name == "local_linvel":
+            val = _read_sensor(mujoco_mod, mj_model, mj_data, sname or "local_linvel")
+            if val is None:
+                val = local_linvel_fb
+        elif name == "gyro":
+            val = _read_sensor(mujoco_mod, mj_model, mj_data, sname or "gyro")
+            if val is None:
+                val = gyro_fb
+        elif name == "gravity":
+            val = _read_sensor(mujoco_mod, mj_model, mj_data, sname) if sname else None
+            if val is None:
+                val = _projected_gravity_local(mujoco_mod, mj_model, mj_data, torso_bid, site_arg)
+        elif name == "command":
+            val = cmd.astype(np.float32)
+        elif name == "joint_pos_rel":
+            val = (mj_data.qpos[qpos_idx] - default_pose).astype(np.float32)
+        elif name == "joint_pos":
+            val = mj_data.qpos[qpos_idx].astype(np.float32)
+        elif name == "joint_vel":
+            val = mj_data.qvel[qvel_idx].astype(np.float32)
+        elif name == "last_action":
+            val = last_action.astype(np.float32)
+        elif name in ("phase", "phase_cos_sin"):
+            val = phase_vec
+        else:
+            continue
+        parts.append(val.astype(np.float32))
+    return np.concatenate(parts, axis=0).astype(np.float32)
 
 
 def run_suite(
@@ -255,6 +473,7 @@ def run_suite(
     onnx_sha: str,
     adapter: Dict[str, Any],
 ) -> Dict[str, Any]:
+    import mujoco
     import onnxruntime as ort
 
     cfg = SUITES[suite_code.upper()]
@@ -276,7 +495,216 @@ def run_suite(
     kind = cfg["kind"]
     max_steps = int(cfg["max_steps"])
 
-    if kind == "so101":
+    if kind == "loco":
+        xml_path = REPRO_DIR / cfg["scene_rel"]
+        mj_model = mujoco.MjModel.from_xml_path(str(xml_path))
+        neq_max = max(neq_max, int(mj_model.neq))
+        qpos_idx, qvel_idx = _actuated_joint_indices(mj_model)
+        torso_bid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, cfg["torso_body"])
+        if torso_bid <= 0:
+            torso_bid = 1
+        default_pose = np.asarray(cfg["default_pose"], dtype=np.float32)
+        ctrl_dt = float(cfg["ctrl_dt"])
+        sim_dt = float(mj_model.opt.timestep)
+        n_substeps = max(1, int(round(ctrl_dt / sim_dt)))
+        n_act = int(mj_model.nu)
+        action_scale = float(cfg["action_scale"])
+        clip_lo, clip_hi = cfg["action_clip"]
+        min_z_lim = cfg["min_base_height_m"]
+        min_upz_lim = cfg["min_upvector_z"]
+        base_friction = mj_model.geom_friction.copy()
+        base_mass = mj_model.body_mass.copy()
+
+        try:
+            for seed in seeds:
+                rng = np.random.default_rng(int(seed))
+                fric_scale = float(rng.uniform(0.85, 1.15))
+                mass_scale = float(rng.uniform(0.88, 1.12))
+                delay_frames = int(rng.choice([1, 2]))
+
+                mj_model.geom_friction[:] = base_friction * np.array([fric_scale, 1.0, 1.0])
+                mj_model.body_mass[:] = base_mass * mass_scale
+                mujoco.mj_setConst(mj_model, mujoco.MjData(mj_model))
+
+                mj_data = mujoco.MjData(mj_model)
+                key_id = (
+                    mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_KEY, cfg["init_keyframe"])
+                    if cfg.get("init_keyframe")
+                    else -1
+                )
+                if key_id >= 0:
+                    mujoco.mj_resetDataKeyframe(mj_model, mj_data, key_id)
+                else:
+                    mujoco.mj_resetData(mj_model, mj_data)
+                    mj_data.qpos[qpos_idx] = default_pose
+                    mj_data.ctrl[:] = default_pose
+                mujoco.mj_forward(mj_model, mj_data)
+
+                last_action = np.zeros(n_act, dtype=np.float32)
+                action_queue = [np.zeros(n_act, dtype=np.float32) for _ in range(delay_frames)]
+                cmd = np.array(
+                    [float(rng.uniform(0.5, 0.85)), float(rng.uniform(-0.12, 0.12)), float(rng.uniform(-0.25, 0.25))],
+                    dtype=np.float32,
+                )
+                push_step = max_steps // 2
+                push_dur = max(3, int(round(0.18 / ctrl_dt)))
+                push_force_n = float(rng.uniform(18.0, 32.0))
+                push_az = float(rng.uniform(0.0, 2.0 * math.pi))
+
+                prev_pos = mj_data.xpos[torso_bid].copy()
+                prev_xy = prev_pos[:2].copy()
+                path_dist = 0.0
+                ep_max_jump = 0.0
+                fell = False
+                ep_nan = False
+                steps = 0
+
+                for step_i in range(max_steps):
+                    obs = _build_loco_obs(
+                        mujoco, mj_model, mj_data, torso_bid, qpos_idx, qvel_idx,
+                        default_pose, cmd, last_action, step_i * ctrl_dt, cfg,
+                    )
+                    x = apply_obs_adapter(obs, adapter).reshape(1, -1)
+                    t0 = time.perf_counter_ns()
+                    raw_act = np.asarray(sess.run([out_name], {in_name: x})[0], dtype=np.float32).reshape(-1)
+                    latencies_ms.append((time.perf_counter_ns() - t0) / 1e6)
+                    if not np.all(np.isfinite(raw_act)):
+                        ep_nan = True
+                        break
+                    clipped = apply_act_adapter(raw_act, adapter, default_clip=(clip_lo, clip_hi))
+                    action_queue.append(clipped)
+                    delayed = action_queue.pop(0)
+                    last_action = clipped
+                    mj_data.ctrl[:] = default_pose + action_scale * delayed
+
+                    mj_data.xfrc_applied[:] = 0.0
+                    if push_step <= step_i < push_step + push_dur:
+                        mj_data.xfrc_applied[torso_bid, 0] = push_force_n * math.cos(push_az)
+                        mj_data.xfrc_applied[torso_bid, 1] = push_force_n * math.sin(push_az)
+
+                    for _ in range(n_substeps):
+                        mujoco.mj_step(mj_model, mj_data)
+                    steps += 1
+
+                    if not (np.all(np.isfinite(mj_data.qpos)) and np.all(np.isfinite(mj_data.qvel))):
+                        ep_nan = True
+                        break
+
+                    cur_pos = mj_data.xpos[torso_bid].copy()
+                    ep_max_jump = max(ep_max_jump, float(np.linalg.norm(cur_pos - prev_pos)))
+                    prev_pos = cur_pos
+                    path_dist += float(np.linalg.norm(cur_pos[:2] - prev_xy))
+                    prev_xy = cur_pos[:2].copy()
+                    z_val = float(cur_pos[2])
+                    upz = float(mj_data.xmat[torso_bid].reshape(3, 3)[2, 2])
+                    if (min_z_lim and z_val < min_z_lim) or (min_upz_lim and upz < min_upz_lim):
+                        fell = True
+                        break
+
+                phys_ok = (not ep_nan) and (ep_max_jump <= 0.35) and (int(mj_model.neq) == 0)
+                passed = bool(phys_ok and (not fell) and (path_dist >= 0.80))
+                episodes.append(
+                    {
+                        "seed": int(seed),
+                        "passed": passed,
+                        "phys_ok": phys_ok,
+                        "steps": steps,
+                        "path_distance_m": round(path_dist, 3),
+                        "push_force_n": round(push_force_n, 1),
+                    }
+                )
+        finally:
+            mj_model.geom_friction[:] = base_friction
+            mj_model.body_mass[:] = base_mass
+            mujoco.mj_setConst(mj_model, mujoco.MjData(mj_model))
+
+    elif kind == "p2b":
+        from repro.fleet_envs.p2b_env import StandaloneP2BMuJoCoEnv, StandaloneP2BVerifier
+
+        xml_path = REPRO_DIR / cfg["scene_rel"]
+        env = StandaloneP2BMuJoCoEnv(xml_path=xml_path, action_delay_frames=0, torso_mass_dr=0.0)
+        neq_max = max(neq_max, int(env.model.neq))
+        tmp_d = mujoco.MjData(env.model)
+        for seed in seeds:
+            ver = StandaloneP2BVerifier()
+            obs, _ = env.reset(seed=int(seed), allow_sealed=True)
+            mujoco.mj_setConst(env.model, tmp_d)
+            mujoco.mj_forward(env.model, env.data)
+            ver.reset()
+            steps = 0
+            for _ in range(max_steps):
+                x = apply_obs_adapter(obs, adapter).reshape(1, -1)
+                t0 = time.perf_counter_ns()
+                raw_act = sess.run([out_name], {in_name: x})[0][0]
+                latencies_ms.append((time.perf_counter_ns() - t0) / 1e6)
+                act = apply_act_adapter(raw_act, adapter, default_clip=(-1.0, 1.0))
+                obs, _, done, info = env.step(act)
+                ver.update(info)
+                steps += 1
+                if done:
+                    break
+            rep = ver.finalize()
+            phys_ok = bool(rep.get("physics_integrity_ok", False)) and int(env.model.neq) == 0
+            passed = bool(rep.get("binary_success", False)) and phys_ok
+            episodes.append(
+                {
+                    "seed": int(seed),
+                    "passed": passed,
+                    "phys_ok": phys_ok,
+                    "steps": steps,
+                    "max_phase": int(rep.get("max_phase", 0)),
+                    "box_mass_kg": float(rep.get("box_mass_kg", 0.0)),
+                }
+            )
+
+    elif kind == "d1":
+        from repro.fleet_envs.d1_inhand_tactile_env import D1InHandTactileEnv
+
+        env = D1InHandTactileEnv()
+        for seed in seeds:
+            obs, last_info = env.reset(seed=int(seed), split="ood")
+            neq_max = max(neq_max, int(env.model.neq))
+            steps = 0
+            for _ in range(max_steps):
+                x = apply_obs_adapter(obs, adapter).reshape(1, -1)
+                t0 = time.perf_counter_ns()
+                raw_act = sess.run([out_name], {in_name: x})[0][0]
+                latencies_ms.append((time.perf_counter_ns() - t0) / 1e6)
+                act = apply_act_adapter(raw_act, adapter, default_clip=(-1.0, 1.0))
+                obs, _, term, trunc, last_info = env.step(act)
+                steps += 1
+                if term or trunc:
+                    break
+            ep_neq = int(last_info.get("neq", 0))
+            phys_ok = bool(last_info.get("phys_ok", True)) and ep_neq == 0
+            extra_ok = bool(last_info.get("tactile_verified", False)) and (not bool(last_info.get("dropped", True)))
+            passed = bool(last_info.get("success", False)) and phys_ok and extra_ok
+            episodes.append({"seed": int(seed), "passed": passed, "phys_ok": phys_ok, "steps": steps})
+
+    elif kind == "d2":
+        from repro.fleet_envs.d2_logistics_3agv_env import D2Logistics3AGVEnv
+
+        env = D2Logistics3AGVEnv()
+        for seed in seeds:
+            obs, last_info = env.reset(seed=int(seed), split="ood")
+            neq_max = max(neq_max, int(env.model.neq))
+            steps = 0
+            for _ in range(max_steps):
+                x = apply_obs_adapter(obs, adapter).reshape(1, -1)
+                t0 = time.perf_counter_ns()
+                raw_act = sess.run([out_name], {in_name: x})[0][0]
+                latencies_ms.append((time.perf_counter_ns() - t0) / 1e6)
+                act = apply_act_adapter(raw_act, adapter, default_clip=None)
+                obs, _, term, trunc, last_info = env.step(act)
+                steps += 1
+                if term or trunc:
+                    break
+            ep_neq = int(last_info.get("neq", 0))
+            phys_ok = bool(last_info.get("phys_ok", True)) and ep_neq == 0
+            passed = bool(last_info.get("success", False)) and phys_ok and bool(last_info.get("zero_collisions", False))
+            episodes.append({"seed": int(seed), "passed": passed, "phys_ok": phys_ok, "steps": steps})
+
+    elif kind == "so101":
         from repro.fleet_envs.d3_so101_multitask_env import D3SO101MultiTaskEnv
 
         env = D3SO101MultiTaskEnv()
@@ -384,7 +812,7 @@ def run_suite(
         }
 
     return {
-        "schema_version": "alsi_repro_runner_v4.6.0",
+        "schema_version": "alsi_repro_runner_v4.6.1",
         "trl_status": "TRL 4 (simulation-validated)",
         "suite_code": suite_code.upper(),
         "suite_id": cfg["suite_id"],
@@ -399,6 +827,7 @@ def run_suite(
         "onnx_cpu_latency_ms": {
             "p50": round(float(np.percentile(lat_arr, 50)), 4),
             "p95": round(float(np.percentile(lat_arr, 95)), 4),
+            "portable_cross_cpu_target_p95_ms": 1.0,
         },
         "published_comparison": published_cmp,
         "episodes": episodes,
@@ -406,13 +835,23 @@ def run_suite(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ALSI Labs Reproducible Suite Runner (v4.6.0)")
-    parser.add_argument("--suite", required=True, choices=sorted(SUITES.keys()), help="Suite code (e.g., S07, S08, S16).")
+    parser = argparse.ArgumentParser(description="ALSI Labs Reproducible Suite Runner (v4.6.1 — 15/15 ONNX Suites)")
+    parser.add_argument(
+        "--suite",
+        required=True,
+        choices=sorted(SUITES.keys()),
+        help="Suite code: S01, S02, S03, S05, S06, S07..S16.",
+    )
     parser.add_argument("--seeds", default="0-4", help="Seed range (e.g., 0-49, 98001-98050, or 'sealed').")
     parser.add_argument("--onnx", default="", help="Optional local ONNX policy path (defaults to auto-downloading from HF).")
     parser.add_argument("--adapter-spec", default="", help="Optional YAML/JSON obs/action adapter specification.")
     parser.add_argument("--cache-dir", default="/tmp/alsi_onnx_cache", help="Cache directory for downloaded ONNX policies.")
     parser.add_argument("--min-pass-rate", type=float, default=0.0, help="Optional CI gate minimum pass rate in percent (0-100).")
+    parser.add_argument(
+        "--compare-published",
+        action="store_true",
+        help="Require reproduced Wilson 95%% CI (+/-5pp envelope) to overlap published certificate pass rate.",
+    )
     parser.add_argument("--out-json", default="", help="Optional path to save JSON evaluation report.")
     args = parser.parse_args()
 
@@ -436,6 +875,11 @@ def main() -> int:
     if report["wilson_95"]["rate_pct"] < args.min_pass_rate:
         print(f"FAIL: pass rate {report['wilson_95']['rate_pct']}% < min {args.min_pass_rate}%", file=sys.stderr)
         return 1
+    if args.compare_published:
+        cmp_d = report.get("published_comparison") or {}
+        if not cmp_d.get("within_sampling_envelope", False):
+            print(f"FAIL: reproduced rate outside published sampling envelope: {cmp_d}", file=sys.stderr)
+            return 1
     return 0
 
 

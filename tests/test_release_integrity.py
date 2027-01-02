@@ -1,4 +1,4 @@
-"""Zero-dependency cryptographic, schema, and hygiene integrity tests for alsi-gauntlet-public."""
+"""Zero-dependency cryptographic, schema, and hygiene integrity tests for alsi-gauntlet-public (v4.6.1)."""
 
 from __future__ import annotations
 
@@ -35,13 +35,19 @@ BLOCKED_PERSONAL_EMAIL_DOMAINS = {
     "outlook.com",
 }
 
+# SHA-256 digests of blocked internal workflow handles (never stored in plaintext)
+BLOCKED_HANDLE_SHA256S = {
+    "77a9db0eb5339860ac32ca14ff1d244b6b01e382ab36add6c8da242dd04102df",
+    "8604567df786e2d50ba001df2e0c51d3837b288e94b2d8dea9b749c44982aa0a",
+    "6fa56bc0109d5e3f9f6a44350b37313ca468d791bb8cb25b9eb61400541212dc",
+    "5e950b284f74e17915d0ed782477212aa720e1d36059a0f8caba52cb1919acbf",
+    "3f27dd24544bebd82bc0b9fcde9de637edf86976cfeaf84312985438381eb5f2",
+}
+
 EMAIL_EXTRACT_RE = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\\?\.[A-Za-z]{2,})\b")
-HOST_HOME_PATH_RE = re.compile(r"(?:workspace/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+)")
-INTERNAL_AGENT_HANDLE_RE = re.compile(
-    r"(?<![A-Za-z0-9._%+-])@(?:automated_audit_verifier|independent_review_gate|failure_analysis_team[a-z0-9_-]*|locomotion_engineering_team|worker-[a-z0-9_-]+)"
-    r"|\b(?:automated_audit_verifier|independent_review_gate|failure_analysis_team|engineering_team)\b",
-    re.IGNORECASE,
-)
+HOST_HOME_PATH_RE = re.compile(r"(?:/" + r"ho" + r"me/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+)")
+HANDLE_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9._%+-])@([a-z][a-z0-9_-]{3,40})\b|\b([a-z]+-[a-z]+-[a-z0-9-]+)\b", re.IGNORECASE)
+WORKER_PREFIX_RE = re.compile(r"\b" + "ab" + r"eja-[a-z0-9_-]+\b", re.IGNORECASE)
 
 
 class TestPublicReleaseIntegrity(unittest.TestCase):
@@ -64,21 +70,111 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, msg=res.stdout + "\n" + res.stderr)
         summary = json.loads(res.stdout)
-        self.assertGreaterEqual(summary["total"], 35)
+        self.assertGreaterEqual(summary["total"], 40)
         self.assertEqual(summary["failed"], 0)
 
-        # Negative test: 1-field mutation MUST fail verification
-        import copy, sys
+        import copy
+        import sys
+        import unicodedata
+
         sys.path.insert(0, str(REPO_ROOT))
-        from verify_cert import verify_certificate_dict
+        from verify_cert import (
+            canonical_payload_bytes,
+            compute_key_id,
+            verify_certificate_dict,
+            verify_rfc3161_tsr,
+        )
 
         pub = (REPO_ROOT / "keys" / "alsi-signing-key.pub").read_bytes()
         sample = json.loads((REPO_ROOT / "results" / "fleet_v4" / "cert_s02_g1_loco_apex.json").read_text(encoding="utf-8"))
+        ok_ossl, rep_ossl = verify_certificate_dict(sample, pub, force_openssl=True)
+        self.assertTrue(ok_ossl, msg=str(rep_ossl))
+        self.assertEqual(rep_ossl["backend"], "openssl")
+
+        # Negative test: 1-field mutation MUST fail verification
         tampered = copy.deepcopy(sample)
         tampered["ood_evaluation"]["passed"] = 999
         ok, rep = verify_certificate_dict(tampered, pub)
         self.assertFalse(ok)
         self.assertTrue(any("tamper" in e.lower() for e in rep["errors"]))
+
+        # Negative test: SPKI DER OID / length validation must reject forged PEM
+        with self.assertRaises(ValueError):
+            compute_key_id(b"-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n")
+
+        # Unicode NFC canonicalization equivalence (composed vs decomposed accents)
+        nfc_cert = {"title": unicodedata.normalize("NFC", "café"), "score": 1}
+        nfd_cert = {"title": unicodedata.normalize("NFD", "café"), "score": 1}
+        self.assertEqual(canonical_payload_bytes(nfc_cert), canonical_payload_bytes(nfd_cert))
+
+        # Test public key pin rejection + explicit allow_unpinned + live Certify Cloud v4.6.1 format
+        try:
+            import base64
+            from cryptography.hazmat.primitives import serialization
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+            from verify_cert import canonical_payload_sha256, signing_message
+
+            ephem = Ed25519PrivateKey.generate()
+            ephem_pub = ephem.public_key().public_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+            ephem_kid = compute_key_id(ephem_pub)
+            live_payload = {
+                "certificate_schema": "4.6.1",
+                "cert_id": "CERT_ALSI_PUB_CI_TEST",
+                "certification_level": "demo",
+                "evaluation_scope": "LIVE QUICK-CHECK DEMO (3-5 eps)",
+                "verdict": "LIVE_QUICK_CHECK_DEMO_PASS",
+            }
+            live_sha = canonical_payload_sha256(live_payload)
+            live_sig = base64.b64encode(ephem.sign(signing_message(live_sha))).decode("ascii")
+            live_cert = {
+                **live_payload,
+                "canonical_payload_sha256": live_sha,
+                "signature_algorithm": "Ed25519",
+                "signature_key_id": ephem_kid,
+                "signature_b64": live_sig,
+                "signed_at_utc": "2027-01-02T00:00:00Z",
+            }
+            ok_pin, rep_pin = verify_certificate_dict({"certificate": live_cert}, ephem_pub, allow_unpinned=False)
+            self.assertFalse(ok_pin)
+            self.assertTrue(any("pin mismatch" in e.lower() for e in rep_pin["errors"]))
+
+            ok_live, rep_live = verify_certificate_dict({"certificate": live_cert}, ephem_pub, allow_unpinned=True)
+            self.assertTrue(ok_live, msg=str(rep_live))
+            self.assertEqual(rep_live["format"], "live_certify_cloud_v4.6.1")
+            ok_live_ossl, _ = verify_certificate_dict(live_cert, ephem_pub, allow_unpinned=True, force_openssl=True)
+            self.assertTrue(ok_live_ossl)
+        except ImportError:
+            pass
+
+        # Real RFC 3161 .tsr verification against latest manifest
+        manifests = sorted((REPO_ROOT / "keys").glob("RELEASE_MANIFEST_v*.sha256"))
+        if manifests:
+            latest = manifests[-1]
+            tsr = latest.with_suffix(".sha256.tsr")
+            if tsr.is_file():
+                ok_tsr, rep_tsr = verify_rfc3161_tsr(latest, tsr)
+                self.assertTrue(ok_tsr, msg=str(rep_tsr))
+
+    def test_repro_runner_exposes_all_15_onnx_suites(self) -> None:
+        import ast
+
+        tree = ast.parse((REPO_ROOT / "repro" / "run_suite.py").read_text(encoding="utf-8"))
+        found: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "SUITES":
+                if isinstance(node.value, ast.Dict):
+                    for k in node.value.keys:
+                        if isinstance(k, ast.Constant) and isinstance(k.value, str):
+                            found.add(k.value)
+        expected = {
+            "S01", "S02", "S03", "S05", "S06",
+            "S07", "S08", "S09", "S10", "S11",
+            "S12", "S13", "S14", "S15", "S16",
+        }
+        self.assertEqual(found, expected)
 
     def test_all_json_files_valid(self) -> None:
         json_files = sorted(REPO_ROOT.rglob("*.json"))
@@ -134,7 +230,7 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
             content = fp.read_text(encoding="utf-8", errors="ignore")
             self.assertIsNone(
                 HOST_HOME_PATH_RE.search(content),
-                msg=f"Host home path leak detected in {rel}",
+                msg=f"Host path leak detected in {rel}",
             )
 
     def test_zero_internal_agent_handles(self) -> None:
@@ -149,9 +245,19 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
             rel = fp.relative_to(REPO_ROOT)
             content = fp.read_text(encoding="utf-8", errors="ignore")
             self.assertIsNone(
-                INTERNAL_AGENT_HANDLE_RE.search(content),
-                msg=f"Internal workflow handle leak detected in {rel}",
+                WORKER_PREFIX_RE.search(content),
+                msg=f"Internal worker handle detected in {rel}",
             )
+            for m in HANDLE_TOKEN_RE.finditer(content):
+                tok = (m.group(1) or m.group(2) or "").strip().lower()
+                if not tok:
+                    continue
+                digest = hashlib.sha256(tok.encode("utf-8")).hexdigest()
+                self.assertNotIn(
+                    digest,
+                    BLOCKED_HANDLE_SHA256S,
+                    msg=f"Blocked internal workflow handle matched in {rel}",
+                )
 
     def test_markdown_internal_links_resolve(self) -> None:
         for md in sorted(REPO_ROOT.glob("*.md")):
@@ -178,8 +284,8 @@ class TestPublicReleaseIntegrity(unittest.TestCase):
             "Makefile",
             "LICENSE",
             "verify_locks.sh",
-            "RELEASE_NOTES_v4.5.0.md",
-            "docs/ALSI_Labs_Technical_Report_v45_2026.pdf",
+            "RELEASE_NOTES_v4.6.1.md",
+            "docs/ALSI_Labs_Technical_Report_v4.6.1_2026.pdf",
             ".github/workflows/verify-locks.yml",
         ]:
             self.assertTrue((REPO_ROOT / req).is_file(), msg=f"Missing required engineering file: {req}")

@@ -30,10 +30,10 @@
   "eval_report_path": "reports/eval_p1b_e1e_vla_ood_50ep.json",
   "eval_report_sha256": "ec1a3ee68d7529b4ce27e9f7eb578b2c3940b57041f955efcdf66aa7eb1f3335",
   "gauntlet_lock_verified": {
-    "gauntlet_protocol_spec.json": "aafa81a9bae584472ca4f3bb11f6941bfa6088641726f1db20dd916dc28df1b8",
-    "make_strip.py": "059b71621272e338cddb2b216d47336a30af55902556181d5d33f8620ccfb1c9",
+    "gauntlet_protocol_spec.json": "2ab412b4f4d191508c8022fa08398590e2b168ccdc4cb1aeaee9a9c8903c5434",
+    "make_strip.py": "a633f032599813925e5ed403d5fc10b700d2fb5bd9dbc33aff4a318dfc805233",
     "certify_gauntlet.py": "e55f7f948cab545b281d6448e3fb931259a3bec768f452a26d50a60885d0a887",
-    "eval_p3_cross_engine_judge.py": "dc117a5a62b32cc49f01f5d519d9cabae008491b4332359618fd9571c9543902",
+    "eval_p3_cross_engine_judge.py": "7c8588db9dad35536c833678ac16beb2ca431f7ec7b741376ef4330c52845816",
     "eval_p2a_g1_getup_judge.py": "6e7cf38386f1c563de70ccc42ebddbd0e47193af928e17b29e7c5895cecb4873",
     "eval_p2b_g1_locomanip_judge.py": "114ae7b2a73c38e24472522409559ddc5d9552b35cdf20b1f024d0fb5e2c577a",
     "eval_p1a_e1d_adversarial_judge.py": "1199081c058e76e9f611b93f428918a5b7811b505e7f328582120fd452df4752",
@@ -81,9 +81,9 @@
     "algorithm": "Ed25519",
     "key_id": "alsi-ed25519-17ca6f57b5eb0123",
     "public_key_url": "https://alsilabs.com/.well-known/alsi-signing-key.pub",
-    "canonical_payload_sha256": "b86d298e2bf848f8b037c5d14836406634d5a44ab5909dc9bea764ec944156fd",
-    "signature_b64": "QIIfbe7/VCwEzVwjqyrbr6b9hdE3Jk0bL9VQ2wgcrngG9mReB5IK11O3kZJ/9cEXJlKMextjCbaTTw0Xg2z4Dg==",
-    "signed_at_utc": "2027-01-02T02:30:51Z",
+    "canonical_payload_sha256": "edde6e16b1f39d2ffafa4a7ad64ff8ce22aee2fed839d811cf46a35575dce500",
+    "signature_b64": "7k27NLnAUsvakl0SmpZPiNQwRhib2kzwqU0XWAKZbJAef4bJuvnBEIlMo/6V0ZyFlsFaTZ5n7G16xnHubFf9BQ==",
+    "signed_at_utc": "2027-01-02T04:25:47Z",
     "scope_disclaimer": "Cryptographic SHA-256 hashes and Ed25519 signatures verify artifact integrity, provenance, and tamper-evidence of this evaluation record only; they do NOT certify physical hardware safety or constitute accredited third-party regulatory certification."
   }
 }

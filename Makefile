@@ -6,10 +6,11 @@ help: ## Show available verification and engineering targets
 verify: ## Run one-command cryptographic SHA-256 lock verification
 	bash verify_locks.sh
 
-verify-certs: ## Verify Ed25519 digital signatures and SHA-256 hashes on all certificates
+verify-certs: ## Verify pinned Ed25519 digital signatures (cryptography + OpenSSL) on all certificates
 	python3 verify_cert.py --all
+	python3 verify_cert.py --all --force-openssl
 
-test: ## Run zero-dependency Python integrity, signature & hygiene test suite
+test: ## Run zero-dependency Python integrity, signature, TSR & hygiene test suite
 	python3 -m unittest discover -s tests -v
 
 check-json: ## Validate syntax of every JSON artifact in the repository

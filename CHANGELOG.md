@@ -2,16 +2,39 @@
 
 All notable changes to the ALSI Labs public benchmark specification, sealed evaluation artifacts, and integrity tooling are documented in this file.
 
-## [4.6.0-p0] — 2027-01-01 (Security, Privacy & Hygiene Re-Seal)
+## [4.6.1] — 2027-01-02 (Live Ed25519, Full 15/15 Docker Reproducibility, 7,850 Parquet Sync & Clean History Purge)
+
+### Cryptographic Verification & Live Certify Cloud
+- **Live Ed25519 Signing on `https://certify.alsilabs.com`:** Both `POST /api/v1/demo/certify` and `POST /api/v1/certify/upload` now sign certificates live with `alsi-ed25519-17ca6f57b5eb0123` via GCP Secret Manager (zero private key in git or containers), retiring all legacy non-asymmetric SHA-256 seal labels and adding `certification_level: "demo"` + Unicode-NFC canonicalization spec.
+- **Hardened `verify_cert.py`:** Enforces pinned official Ed25519 public key SHA-256 (`a71606d565aefc9c38a3ca0c4d2df6454950121f324afbd42a2b38b18358fafd`, overridable only with `--allow-unpinned-key`), strict 44-byte RFC 8410 SPKI DER OID validation in `compute_key_id()`, recursive Unicode NFC normalization, OpenSSL fallback `"Signature Verified Successfully"` stdout verification, live `certify.alsilabs.com` validation, and cryptographic RFC 3161 `.tsr` verification (`openssl ts -verify` using bundled FreeTSA CA/TSA certificates).
+
+### Full 15/15 ONNX Suite Reproducibility & CI
+- **Expanded `repro/run_suite.py` (`10 -> 15/15` ONNX suites):** Added open-licensed (`Apache-2.0 / MIT / BSD-3-Clause`) environments & MJCF scenes for **`S01` (P2B G1 Heavy Loco-Manip), `S02` (Unitree G1), `S03` (Unitree Go2), `S05` (FR3 + ORCA Hand v2), and `S06` (3-AGV Logistics Cell)** alongside `S07–S16`, plus `--compare-published` sampling-envelope validation.
+- **Expanded GitHub Actions CI (`.github/workflows/verify-locks.yml`):** Added `S02` (Unitree G1) and `S03` (Unitree Go2) to `repro-physics-ci`, added live Certify Cloud Ed25519 endpoint verification, and added `docker-repro-ci` building `alsi/gauntlet:4.6.1` and executing real physics suites inside the container.
+
+### Arithmetic, Standards & Documentation Reconciliation
+- **Exact `7,850`-Row Parquet & 50-Ep PyBullet Sync:** Synchronized `PyBullet` (`50/50 PASS` on M1 Drone only; rest of fleet validated across 2 independent rigid-body physics families: `MuJoCo/Newton/SolverSteel` + `Genesis`) across `main`, Hugging Face Parquet (`6,000 + 400 + 1,400 + 50 = 7,850`), web, `/brief`, and `docs/ALSI_Labs_Technical_Report_v4.6.1_2026.pdf`.
+- **Technical Report & Standards Precision:** Renamed Technical Report to `ALSI_Labs_Technical_Report_v4.6.1_2026.pdf`, separated single-proportion Wilson [2] (Eq. 1) from pairwise Newcombe-Wilson [3], clarified `2,000 nominal + 2,000 stress = 4,000 total`, documented the `347/350` legacy wave breakdown, disclosed reference CPU (`Intel Core 3 100U`, `< 0.50 ms` local vs `< 1.0 ms p95` portable cross-CPU target), standardized `ISO 25785-1 (Draft)`, and aligned UL 3115 language to *"aligned with published UL 3115 AI safety pillars (robustness, reliability, lifecycle traceability)"* (simulation pre-screening only).
+
+### Transparent Sanitization Re-Seal (`v4.6.0 -> v4.6.1`)
+Replaced legacy internal folder identifier (`alsi-baseline-v1`) in 3 `judge/` files and internal worker labels in `repro/judges/fleet_v4_protocol_spec.json`. **Zero seeds, zero physics tolerances, zero ONNX expectations, and zero thresholds were altered.**
+
+| File (`judge/`) | `v4.6.0` SHA-256 | Re-Sealed `v4.6.1` SHA-256 |
+| :--- | :--- | :--- |
+| `gauntlet_protocol_spec.json` | `aafa81a9bae584472ca4f3bb11f6941bfa6088641726f1db20dd916dc28df1b8` | `2ab412b4f4d191508c8022fa08398590e2b168ccdc4cb1aeaee9a9c8903c5434` |
+| `make_strip.py` | `059b71621272e338cddb2b216d47336a30af55902556181d5d33f8620ccfb1c9` | `a633f032599813925e5ed403d5fc10b700d2fb5bd9dbc33aff4a318dfc805233` |
+| `eval_p3_cross_engine_judge.py` | `dc117a5a62b32cc49f01f5d519d9cabae008491b4332359618fd9571c9543902` | `7c8588db9dad35536c833678ac16beb2ca431f7ec7b741376ef4330c52845816` |
+
+## [4.6.0] — 2027-01-01 (Security, Privacy & Hygiene Re-Seal)
 
 ### Security & Privacy Hygiene
 - **Removed plaintext personal emails from integrity tests (`tests/test_release_integrity.py`):** Replaced literal personal email regexes with opaque SHA-256 digest checks (`BLOCKED_EMAIL_SHA256S`) plus a generic personal-domain blocklist, so personal addresses are blocked without ever appearing in source code.
-- **Removed all workstation home paths across the entire repository (including `judge/`):** Replaced local workstation absolute path strings in `judge/gauntlet_protocol_spec.json` with portable relative identifiers (`alsi-baseline-v1`, `models/unitree_go2_rough_policy.onnx`, `models/unitree_g1_rough_policy.onnx`) and removed the `judge/` exemption from `tests/test_release_integrity.py`.
+- **Removed all workstation paths across the entire repository (including `judge/`):** Replaced local workstation absolute path strings in `judge/gauntlet_protocol_spec.json` with portable relative identifiers (`alsi-baseline-v1`, `models/unitree_go2_rough_policy.onnx`, `models/unitree_g1_rough_policy.onnx`) and removed the `judge/` exemption from `tests/test_release_integrity.py`.
 - **Standardized audit role metadata:** Replaced internal workflow handles in `judge/*.py`, `judge/gauntlet_protocol_spec.json`, `results/cert_*.json`, and `results/failure_autopsy_*.json` with neutral technical role identifiers (`automated_audit_verifier`, `independent_review_gate`, `locomotion_engineering_team`).
 - **Redacted internal identifiers in legacy autopsy artifacts:** Removed an archived S3 bucket account ID from `results/failure_autopsy_gauntlet_p1b_r4.json` and an internal session token from `results/cert_p1b_e1e_vla_ood.json`.
 
 ### Transparent Lock Re-Seal (`v4.5.0 -> v4.6.0`)
-Because sanitizing host-local path strings and internal role labels modifies bytes inside `judge/`, `judge/GAUNTLET_LOCK.sha256` was transparently re-sealed for `v4.6.0`. **Zero evaluation seeds, zero physics tolerances, zero ONNX SHA-256 expectations, zero episode counts, and zero scoring thresholds were altered.** Every legacy certificate in `results/cert_*.json` preserves the original `v4.5.0` hashes under `legacy_v45_gauntlet_lock_verified` alongside the re-sealed `v4.6.0` hashes in `gauntlet_lock_verified`.
+Because sanitizing host-local path strings and internal role labels modifies bytes inside `judge/`, `judge/GAUNTLET_LOCK.sha256` was transparently re-sealed for `v4.6.0`. **Zero evaluation seeds, zero physics tolerances, zero ONNX SHA-256 expectations, zero episode counts, and zero scoring thresholds were altered.**
 
 | File (`judge/`) | Legacy `v4.5.0` SHA-256 | Re-Sealed `v4.6.0` SHA-256 |
 | :--- | :--- | :--- |

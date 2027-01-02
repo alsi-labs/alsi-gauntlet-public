@@ -1,10 +1,10 @@
-# Multi-Engine Verification Honesty & 28-Cell Solver Autopsy (`v4.6.0`)
+# Multi-Engine Verification Honesty & 28-Cell Solver Autopsy (`v4.6.1`)
 
 ## 1. Transparent Physics-Family Taxonomy (Correction of Prior Framing)
 
-Earlier `v4.5` summaries referred to four "independent physics engines." In `v4.6.0`, ALSI Labs corrects this terminology for strict solver-architecture accuracy:
+Earlier `v4.5` summaries referred to four "independent physics engines." In `v4.6.0/v4.6.1`, ALSI Labs corrects this terminology for strict solver-architecture accuracy:
 
-> **Exact Architecture (`v4.6.0`):** Our 28-cell benchmark spans **4 simulator backends across 2 genuinely independent rigid-body physics families**, plus a **3rd independent physics family CPU prototype (`PyBullet` / Bullet 3.x)** added in `v4.6.0`:
+> **Exact Architecture (`v4.6.1`):** Our 28-cell benchmark spans **4 simulator backends across 2 genuinely independent rigid-body physics families**, plus **PyBullet (Bullet 3.x)** validated **50/50 PASS on M1 Drone only** (rest of fleet remains validated across 2 independent physics families):
 
 | Physics Family | Backend | Execution Target | Relationship / Solver Lineage |
 | :--- | :--- | :--- | :--- |
@@ -12,7 +12,7 @@ Earlier `v4.5` summaries referred to four "independent physics engines." In `v4.
 | **Family 1: MuJoCo Solver Lineage (`SolverMuJoCo`)** | `NVIDIA Newton / MuJoCo-Warp (MJWarp)` | GPU (`CUDA / Warp float32`) | Shares the `SolverMuJoCo` MJCF formulation and solver family; tests GPU `float32` / Warp contact implementation parity against CPU `float64`. |
 | **Family 1: MuJoCo Solver Lineage (`SolverMuJoCo`)** | `Skild AI SolverSteel` | GPU (`CUDA`) | Shares MJCF asset/solver conventions with MuJoCo while executing a distinct GPU solver implementation. |
 | **Family 2: Independent Rigid-Body Engine** | `Genesis 1.7` | GPU (`Taichi CUDA`) | **Independent physics solver family** (non-MuJoCo rigid-body & contact formulation). |
-| **Family 3 (v4.6.0 CPU Prototype): Bullet Physics 3.x** | `PyBullet` (`repro/pybullet_adapter_prototype.py`) | CPU (`C++ Featherstone / LCP`) | **Genuinely independent 3rd rigid-body physics family** (Featherstone multibody + Bullet sequential-impulse LCP) verified on CPU at zero cloud cost. |
+| **Family 3 (M1 Drone Only): Bullet Physics 3.x** | `PyBullet` (`repro/pybullet_adapter_prototype.py`) | CPU (`C++ Featherstone / LCP`) | **Genuinely independent 3rd rigid-body physics family** validated **50/50 PASS (`100.0%`, 95% CI `[92.9%, 100.0%]`, `p50 = 0.0106 ms`) on M1 Drone only**; rest of fleet remains validated across Families 1 & 2. |
 
 ---
 

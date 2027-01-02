@@ -11,3 +11,6 @@ __pycache__/
 *.tar
 *.mp4
 .DS_Store
+
+# Public FreeTSA Root CA certificate for RFC 3161 .tsr verification
+!keys/freetsa_cacert.pem
